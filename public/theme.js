@@ -1,10 +1,13 @@
-/* Tema da interface NEXFIS: acompanha a preferência do sistema operacional. */
+/* Tema da interface NEXFIS: alternância automática pelo horário local. */
 (() => {
   'use strict';
   const KEY = 'NEXFIS-theme';
   const valid = new Set(['system', 'light', 'dark']);
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const systemTheme = () => media.matches ? 'dark' : 'light';
+  // Das 06h às 17h59 usa o tema claro; das 18h às 05h59, o escuro.
+  const systemTheme = () => {
+    const hour = new Date().getHours();
+    return hour >= 6 && hour < 18 ? 'light' : 'dark';
+  };
   let preference = 'system';
   try {
     const saved = window.localStorage.getItem(KEY);
@@ -74,8 +77,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
   else initialize();
   const refreshSystemTheme = () => { if (preference === 'system') apply(); };
-  if (media.addEventListener) media.addEventListener('change', refreshSystemTheme);
-  else if (media.addListener) media.addListener(refreshSystemTheme);
+  // Atualiza também quando a página permanece aberta na mudança de horário.
+  window.setInterval(refreshSystemTheme, 30 * 1000);
   window.addEventListener('storage', event => {
     if (event.key !== KEY) return;
     preference = valid.has(event.newValue) ? event.newValue : 'system';
