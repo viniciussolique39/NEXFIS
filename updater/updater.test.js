@@ -25,6 +25,6 @@ function pkg(){
 }
 test('assinatura Ed25519 e SHA-256 válidos',()=>{setup();const entries=core.unzip(fs.readFileSync(pkg()));assert.equal(core.manifest(entries).to,'1.0.17')});
 test('bloqueia alteração em dados e path traversal',()=>{assert.throws(()=>core.safe('sistema/data/NEXFIS.db'));assert.throws(()=>core.safe('../outro'));assert.throws(()=>core.safe('sistema/../../etc/passwd'))});
-test('bloqueia pacote adulterado',()=>{const file=pkg(),data=fs.readFileSync(file);data[40]^=0x20;assert.throws(()=>core.manifest(core.unzip(data)))});
+test('bloqueia pacote adulterado',()=>{const entries=core.unzip(fs.readFileSync(pkg()));entries.set('sistema/app.txt',Buffer.from('adulterado'));assert.throws(()=>core.manifest(entries))});
 test('atualização real em sandbox Linux',async()=>{setup();const r=await core.apply(pkg());assert.equal(r.ok,true);assert.equal(core.version(),'1.0.17');assert.equal(fs.readFileSync(path.join(tmp,'sistema','app.txt'),'utf8'),'depois')});
 test('rollback restaura arquivos após falha simulada',async()=>{setup();process.env.NEXFIS_TEST_FAIL='1';await assert.rejects(()=>core.apply(pkg()),/Falha simulada/);delete process.env.NEXFIS_TEST_FAIL;assert.equal(core.version(),'1.0.16');assert.equal(fs.readFileSync(path.join(tmp,'sistema','app.txt'),'utf8'),'antes')});
