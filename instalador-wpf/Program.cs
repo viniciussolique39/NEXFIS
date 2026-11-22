@@ -205,6 +205,22 @@ public sealed class InstallerWindow : Window
         Foreground = color ?? Brushes.White, TextWrapping = TextWrapping.Wrap,
         HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center
     };
+    static string IconLabel(string icon, string text) => icon + "   " + text;
+    Border IconTile(string glyph, Brush fill, Brush foreground, int size=58) => new() {
+        Width=size, Height=size, CornerRadius=new CornerRadius(12), Background=fill,
+        Child=new TextBlock { Text=glyph, FontSize=size*0.70, FontWeight=FontWeights.Black,
+            Foreground=foreground, HorizontalAlignment=HorizontalAlignment.Center,
+            VerticalAlignment=VerticalAlignment.Center }
+    };
+    StackPanel InfoLine(string glyph, string label, Brush? fg=null)
+    {
+        var row=new StackPanel { Orientation=Orientation.Horizontal, Margin=new Thickness(0,0,0,8) };
+        row.Children.Add(new TextBlock { Text=glyph, FontSize=17, Width=30,
+            Foreground=fg ?? (lightMode ? B(70,82,99) : Brushes.White) });
+        row.Children.Add(new TextBlock { Text=label, FontSize=14.5, TextWrapping=TextWrapping.Wrap,
+            Foreground=fg ?? Ink, VerticalAlignment=VerticalAlignment.Center });
+        return row;
+    }
     Button ActionButton(string label, Brush bg, Brush fg)
     {
         var button = new Button { Content = label, Height = 51, FontSize = 17, FontWeight = FontWeights.SemiBold,
@@ -219,21 +235,20 @@ public sealed class InstallerWindow : Window
         stage = 0; stageHost.Children.Clear();
         var body = Body(); stageHost.Children.Add(body);
         var logo = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-        logo.Children.Add(new Border { Width = 58, Height = 58, CornerRadius = new CornerRadius(12), Background = Orange,
-            Child = new TextBlock { Text = "N", FontSize = 43, FontWeight = FontWeights.Black, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+        logo.Children.Add(IconTile("N",Orange,Brushes.Black));
         logo.Children.Add(new TextBlock { Text = " NEXFIS", FontSize = 35, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
         body.Children.Add(logo);
         var title = Text(Remove ? "Remoção do serviço NEXFIS" : "Instalador do sistema NEXFIS", 22, true);
-        title.Margin = new Thickness(0,24,0,13); body.Children.Add(title);
+        title.Margin = new Thickness(0,22,0,13); body.Children.Add(title);
         var description = Text(Remove
             ? "Remove o serviço do Windows sem apagar os arquivos do sistema, o banco de dados ou o histórico de validações."
             : "Instala o NEXFIS como serviço do Windows, configura a inicialização automática e mantém o servidor local (porta 4100).", 16, false, Muted);
         description.LineHeight = 25; body.Children.Add(description);
-        start.Content = Remove ? "Desinstalar NEXFIS" : "Instalar NEXFIS";
+        start.Content = Remove ? IconLabel("▤", "Desinstalar NEXFIS") : IconLabel("⬡", "Instalar NEXFIS");
         start.Height = 53; start.FontSize = 17; start.FontWeight = FontWeights.Bold;
         start.Background = Remove ? new SolidColorBrush(Color.FromRgb(190,35,43)) : Orange;
         start.Foreground = Brushes.White; start.BorderThickness = new Thickness(0);
-        start.Margin = new Thickness(22,31,22,10);
+        start.Margin = new Thickness(22,24,22,10);
         start.Click -= Execute; start.Click += Execute;
         StyleButton(start);
         body.Children.Add(start);
@@ -297,22 +312,22 @@ public sealed class InstallerWindow : Window
         title.Margin = new Thickness(0,20,0,12); body.Children.Add(title);
         var description = Text(message,15,false,Muted); description.LineHeight = 24;
         body.Children.Add(description);
-        var info = new Border { Margin = new Thickness(0,24,0,18), Padding = new Thickness(18),
+        var info = new Border { Margin = new Thickness(0,18,0,12), Padding = new Thickness(14),
             CornerRadius = new CornerRadius(9), BorderBrush = new SolidColorBrush(Color.FromRgb(69,79,91)),
             BorderThickness = new Thickness(1), Background = new SolidColorBrush(Color.FromRgb(20,25,32)) };
         var lines = new StackPanel();
         if(success && !Remove)
         {
-            lines.Children.Add(Text("Serviço: NEXFIS",15,true));
-            lines.Children.Add(Text("Status: Em execução",15));
-            lines.Children.Add(Text("Inicialização: Automática",15));
-            lines.Children.Add(Text("Acesso: http://localhost:4100",15,false,new SolidColorBrush(Color.FromRgb(59,164,255))));
+            lines.Children.Add(InfoLine("⚙", "Serviço: NEXFIS"));
+            lines.Children.Add(InfoLine("▶", "Status: Em execução"));
+            lines.Children.Add(InfoLine("⏻", "Inicialização: Automática"));
+            lines.Children.Add(InfoLine("↗", "Acesso: http://localhost:4100", B(59,164,255)));
         }
         else
         {
-            lines.Children.Add(Text("Banco SQLite preservado",15,true));
-            lines.Children.Add(Text("Histórico de validações preservado",15));
-            lines.Children.Add(Text("Arquivos do sistema preservados",15));
+            lines.Children.Add(InfoLine("▤", "Banco SQLite preservado"));
+            lines.Children.Add(InfoLine("✓", "Histórico de validações preservado", Green));
+            lines.Children.Add(InfoLine("✓", "Arquivos do sistema preservados", Green));
         }
         info.Child = lines; body.Children.Add(info);
         body.Children.Add(MakeLogExpander());
