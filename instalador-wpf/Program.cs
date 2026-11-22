@@ -273,15 +273,65 @@ public sealed class InstallerWindow : Window
             Copy(dir,Path.Combine(dest,name));
         }
     }
+    bool ConfirmRemoval()
+    {
+        bool accepted = false;
+        var dialog = new Window {
+            Title = "Confirmar remoção — NEXFIS",
+            Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false, Width = 420, Height = 305,
+            Background = new SolidColorBrush(Color.FromRgb(12,16,23)),
+            Foreground = Brushes.White, FontFamily = new FontFamily("Segoe UI")
+        };
+        var border = new Border {
+            BorderBrush = new SolidColorBrush(Color.FromRgb(77,89,105)),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
+            Background = new SolidColorBrush(Color.FromRgb(17,23,32)), Padding = new Thickness(24)
+        };
+        dialog.Content = border;
+        var layout = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        border.Child = layout;
+        var warning = new Border {
+            Width = 52, Height = 52, CornerRadius = new CornerRadius(26),
+            BorderThickness = new Thickness(3), BorderBrush = Orange,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Child = new TextBlock { Text = "!", FontSize = 30, FontWeight = FontWeights.Bold,
+                Foreground = Orange, HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center }
+        };
+        layout.Children.Add(warning);
+        var title = Text("Remover serviço NEXFIS?", 21, true);
+        title.Margin = new Thickness(0,15,0,9);
+        layout.Children.Add(title);
+        var description = Text("O serviço do Windows será removido. O sistema, o banco SQLite e o histórico serão preservados.", 14, false, Muted);
+        description.LineHeight = 21;
+        layout.Children.Add(description);
+        var actions = new Grid { Margin = new Thickness(0,24,0,0) };
+        actions.ColumnDefinitions.Add(new ColumnDefinition());
+        actions.ColumnDefinitions.Add(new ColumnDefinition());
+        layout.Children.Add(actions);
+        var cancelButton = ActionButton("Cancelar", new SolidColorBrush(Color.FromRgb(43,52,65)), Brushes.White);
+        cancelButton.Height = 44; cancelButton.FontSize = 14; cancelButton.Margin = new Thickness(0,0,7,0);
+        cancelButton.Click += (_,_) => dialog.Close();
+        actions.Children.Add(cancelButton);
+        var confirmButton = ActionButton("Confirmar remoção", new SolidColorBrush(Color.FromRgb(190,35,43)), Brushes.White);
+        confirmButton.Height = 44; confirmButton.FontSize = 14; confirmButton.Margin = new Thickness(7,0,0,0);
+        confirmButton.Click += (_,_) => { accepted = true; dialog.Close(); };
+        Grid.SetColumn(confirmButton,1); actions.Children.Add(confirmButton);
+        dialog.KeyDown += (_,e) => { if(e.Key == System.Windows.Input.Key.Escape) dialog.Close(); };
+        dialog.ShowDialog();
+        return accepted;
+    }
     async void Execute(object sender,RoutedEventArgs e)
     {
+        if(Remove && !ConfirmRemoval()) return;
         start.IsEnabled=false;
         RenderProgress();
         try
         {
             if(Remove)
             {
-                if(MessageBox.Show("Remover somente o serviço NEXFIS? Os dados serão preservados.","Confirmação",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes) return;
                 Set("Localizando serviço...",15);
                 var name=await Service();
                 if(name is null) { Set("Serviço não encontrado. Nenhum dado foi alterado.",100); return; }
