@@ -1,0 +1,2690 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root {
+  color-scheme:dark;
+  --bg:#090e12;
+  --panel:#111b21;
+  --line:#26333a;
+  --muted:#84959f;
+  --ice:#b5e0ef;
+  --white:#f1f8fa
+}
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:'DM Sans',Arial,sans-serif
+}
+button,input,select {
+  font:inherit
+}
+button {
+  cursor:pointer
+}
+.layout {
+  display:flex;
+  min-height:100vh
+}
+.sidebar {
+  width:258px;
+  flex-shrink:0;
+  background:#0d1519;
+  border-right:1px solid #203039;
+  padding:31px 19px;
+  display:flex;
+  flex-direction:column;
+  position:sticky;
+  top:0;
+  height:100vh
+}
+.brand {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin:0 8px 64px
+}
+.brandmark {
+  width:43px;
+  height:43px;
+  border-radius:13px;
+  background:linear-gradient(140deg,#b5e0ef,#00677d);
+  color:#071218;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  font-size:26px
+}
+.brand strong {
+  font-family:Manrope;
+  font-size:17px
+}
+.brand small {
+  display:block;
+  font-size:9px;
+  letter-spacing:2px;
+  color:#718a97;
+  margin-top:4px
+}
+.navlabel,.eyebrow {
+  font-size:10px;
+  letter-spacing:2.5px;
+  font-weight:700;
+  color:#7893a0
+}
+.navlabel {
+  margin:0 14px 19px
+}
+.nav {
+  border:0;
+  background:transparent;
+  color:#8ea2ad;
+  text-align:left;
+  padding:16px;
+  border-radius:10px;
+  margin-bottom:6px;
+  font-size:13px
+}
+.nav:hover,.nav.active {
+  background:linear-gradient(90deg,#183d49,#11232b);
+  color:var(--ice)
+}
+.sidebarbottom {
+  margin-top:auto;
+  border-top:1px solid var(--line);
+  padding:22px 12px;
+  color:#c4d6de;
+  font-size:12px;
+  line-height:2
+}
+.sidebarbottom small {
+  color:#6d8490
+}
+.dot {
+  display:inline-block;
+  background:#70c9b4;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:8px
+}
+.main {
+  flex:1;
+  min-width:0;
+  padding:0 55px
+}
+header {
+  height:90px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #1e2b32
+}
+.breadcrumb {
+  font-size:12px;
+  color:#8496a0
+}
+.breadcrumb span {
+  padding:0 12px;
+  color:#4a606d
+}
+.breadcrumb b {
+  color:#d4e5ed;
+  font-weight:500
+}
+.header-right {
+  display:flex;
+  gap:25px;
+  align-items:center
+}
+.local {
+  font-size:11px;
+  color:#91c8c8
+}
+.avatar {
+  background:#193e49;
+  border:1px solid #386777;
+  border-radius:50%;
+  padding:12px;
+  font-size:11px;
+  color:var(--ice)
+}
+.page {
+  display:none;
+  padding:50px 0
+}
+.page.active {
+  display:block
+}
+.eyebrow {
+  color:#8ebccc
+}
+.eyebrow .line {
+  display:inline-block;
+  width:30px;
+  border-top:1px solid #477381;
+  margin:0 10px 3px
+}
+h1 {
+  font-family:Manrope,Arial;
+  font-size:clamp(32px,4vw,51px);
+  letter-spacing:-2px;
+  line-height:1.18;
+  margin:17px 0 13px;
+  font-weight:800
+}
+h1 em {
+  font-style:normal;
+  color:var(--ice)
+}
+.subtitle {
+  font-size:14px;
+  color:#8b9fa9;
+  margin-bottom:34px;
+  line-height:1.8
+}
+.hero {
+  background:radial-gradient(ellipse at 80% 45%,#14475a 0%,#10252f 32%,#101b21 68%);
+  border:1px solid #25424d;
+  border-radius:17px;
+  min-height:284px;
+  display:flex;
+  justify-content:space-between;
+  overflow:hidden;
+  padding:39px 45px
+}
+.hero-tag {
+  color:#91cdd8;
+  font-size:10px;
+  letter-spacing:1.5px;
+  font-weight:700
+}
+.hero h2 {
+  font:800 32px/1.25 Manrope;
+  margin:18px 0
+}
+.hero h2 span {
+  color:var(--ice)
+}
+.hero p {
+  max-width:400px;
+  font-size:12px;
+  color:#98b0bb;
+  line-height:1.8
+}
+.primary {
+  background:var(--ice);
+  color:#07161d;
+  border:0;
+  border-radius:8px;
+  font-weight:800;
+  font-size:12px;
+  padding:15px 21px;
+  box-shadow:0 4px 20px #8bd5ec16
+}
+.primary:hover {
+  background:#d3f0fa
+}
+.hero .primary {
+  margin-top:12px
+}
+.hero-graphic {
+  position:relative;
+  min-width:250px;
+  display:grid;
+  place-items:center
+}
+.orbit {
+  position:absolute;
+  border:1px solid #4a89994d;
+  border-radius:50%;
+  width:240px;
+  height:240px
+}
+.o2 {
+  width:175px;
+  height:175px;
+  border-color:#74a8b04d
+}
+.center-x {
+  background:linear-gradient(140deg,#c5eff7,#317d91);
+  color:#0c2933;
+  width:120px;
+  height:120px;
+  border-radius:29px;
+  display:grid;
+  place-items:center;
+  font:900 73px Manrope;
+  transform:rotate(-10deg);
+  box-shadow:0 15px 65px #5fcee638
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin:25px 0 42px
+}
+.stat {
+  background:linear-gradient(150deg,#141f25,#0e171c);
+  border:1px solid #27353d;
+  border-radius:12px;
+  padding:22px
+}
+.stat span {
+  font-size:11px;
+  color:#95a8b2
+}
+.stat strong {
+  font:800 31px Manrope;
+  display:block;
+  margin:13px 0;
+  color:#e7f6fa
+}
+.stat small {
+  color:#68818d;
+  font-size:10px
+}
+.sectionhead {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:30px 0 18px
+}
+.sectionhead h3 {
+  font:700 19px Manrope;
+  margin:0
+}
+.sectionhead span {
+  font-size:10px;
+  color:#7894a2;
+  letter-spacing:2px
+}
+.steps {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px
+}
+.steps>div,.panel,.tablepanel {
+  background:#10191e;
+  border:1px solid #26353c;
+  border-radius:12px
+}
+.steps>div {
+  padding:26px
+}
+.steps b {
+  color:#89c6d6;
+  font-size:12px
+}
+.steps h4 {
+  font-size:16px;
+  margin:16px 0 9px
+}
+.steps p {
+  color:#8399a3;
+  font-size:12px;
+  line-height:1.7;
+  margin:0
+}
+.uploadgrid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px
+}
+.panel {
+  padding:24px
+}
+.panelhead {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:flex-start
+}
+.panelhead h3 {
+  font-size:16px;
+  margin:0 0 6px
+}
+.panelhead p {
+  color:#8297a1;
+  font-size:11px;
+  margin:0
+}
+.pill {
+  font-size:9px;
+  letter-spacing:1px;
+  color:#b5e0ef;
+  background:#193943;
+  border-radius:30px;
+  padding:8px
+}
+.pill.muted {
+  color:#b6c1c6;
+  background:#29353b
+}
+.drop {
+  border:1px dashed #42616e;
+  border-radius:10px;
+  min-height:188px;
+  margin-top:23px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:10px;
+  background:#111f26;
+  cursor:pointer;
+  text-align:center;
+  padding:15px
+}
+.drop:hover {
+  border-color:var(--ice)
+}
+.drop input {
+  display:none
+}
+.uploadicon {
+  font-size:29px;
+  color:#9dd3e3
+}
+.drop b {
+  font-size:12px
+}
+.drop small,.fileinfo {
+  font-size:11px;
+  color:#7e9aa8
+}
+.fileinfo {
+  margin-top:15px;
+  overflow-wrap:anywhere
+}
+.actionbar {
+  margin:20px 0 28px;
+  background:#15252d;
+  border:1px solid #2b4956;
+  border-radius:12px;
+  padding:20px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+.actionbar b {
+  font-size:14px
+}
+.actionbar small {
+  display:block;
+  color:#8099a6;
+  margin-top:6px
+}
+.tablepanel {
+  overflow:hidden
+}
+.tabletools {
+  display:flex;
+  gap:12px;
+  padding:20px
+}
+.tabletools input,.tabletools select {
+  background:#0b151a;
+  color:#d4e8ef;
+  border:1px solid #2b404a;
+  border-radius:8px;
+  padding:12px;
+  font-size:12px
+}
+.tabletools input {
+  flex:1
+}
+.tablewrap {
+  overflow-x:auto
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:12px;
+  text-align:left;
+  white-space:nowrap
+}
+th {
+  background:#16252d;
+  color:#9eb7c1;
+  font-size:10px;
+  letter-spacing:.6px;
+  font-weight:600
+}
+th,td {
+  padding:16px;
+  border-bottom:1px solid #26353d
+}
+td {
+  color:#c4d7df;
+  max-width:250px;
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+.tag {
+  border-radius:30px;
+  padding:5px 9px;
+  font-size:10px;
+  background:#244450;
+  color:#b5e0ef
+}
+.tag.FALTANTE,.tag.DIVERGENTE {
+  background:#482e33;
+  color:#ffadb2
+}
+.tag.CONFERIR {
+  background:#473d2c;
+  color:#f6d08b
+}
+.outline {
+  background:transparent;
+  border:1px solid #3a5866;
+  border-radius:8px;
+  color:var(--ice);
+  padding:12px 17px;
+  font-size:12px
+}
+#message {
+  font-size:12px;
+  color:#9fcfe0;
+  margin:15px 0;
+  line-height:1.8
+}
+#errors {
+  color:#f0a4a9;
+  font-size:12px;
+  line-height:1.8;
+  margin-top:18px
+}
+@media(max-width:1050px) {
+  .main {
+    padding:0 24px
+  }
+  .sidebar {
+    width:205px
+  }
+  .stats {
+    grid-template-columns:repeat(2,1fr)
+  }
+  .hero-graphic {
+    min-width:170px
+  }
+  .orbit {
+    width:170px;
+    height:170px
+  }
+  .o2 {
+    width:140px;
+    height:140px
+  }
+}
+@media(max-width:700px) {
+  .layout {
+    display:block
+  }
+  .sidebar {
+    position:relative;
+    width:100%;
+    height:auto;
+    padding:14px;
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:5px
+  }
+  .brand {
+    width:100%;
+    margin:0 0 8px
+  }
+  .navlabel,.sidebarbottom {
+    display:none
+  }
+  .nav {
+    padding:10px;
+    font-size:11px
+  }
+  .main {
+    padding:0 16px
+  }
+  header {
+    height:65px
+  }
+  .page {
+    padding-top:30px
+  }
+  .hero {
+    padding:25px
+  }
+  .hero-graphic {
+    display:none
+  }
+  .stats,.uploadgrid,.steps {
+    grid-template-columns:1fr
+  }
+  .actionbar {
+    gap:15px;
+    align-items:flex-start;
+    flex-direction:column
+  }
+  .tabletools {
+    flex-direction:column
+  }
+}
+.chartpanel {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:22px 26px;
+  background:linear-gradient(120deg,#101b20,#102820);
+  border:1px solid #29473d;
+  border-radius:13px;
+  margin:20px 0 26px
+}
+.chartpanel h3 {
+  margin:0 0 8px;
+  color:#eaf7f3
+}
+.chartpanel p {
+  margin:0;
+  color:#91a9a5
+}
+.chartwrap {
+  display:flex;
+  align-items:center;
+  gap:20px
+}
+.chartwrap canvas {
+  max-width:250px;
+  height:180px
+}
+.legendrow {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:160px;
+  margin:12px 0;
+  color:#dcece7
+}
+.legendrow i {
+  width:10px;
+  height:10px;
+  border-radius:3px
+}
+.legendrow span {
+  flex:1
+}
+.legendrow b {
+  font-variant-numeric:tabular-nums
+}
+@media(max-width:850px) {
+  .chartpanel,.chartwrap {
+    flex-direction:column;
+    align-items:flex-start
+  }
+}
+/* Gráficos interativos — versão 4.1 */
+.chartpanel {
+  display:block;
+  padding:26px 30px;
+  background:linear-gradient(125deg,#101a1d 0%,#10231e 70%,#0d1a19 100%);
+  border:1px solid #29483d
+}
+.charttop {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:18px
+}
+.chart-eyebrow {
+  display:block;
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:2px;
+  color:#48d5a2;
+  margin-bottom:12px
+}
+.chartcontrols {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  white-space:nowrap
+}
+.chartcontrols label {
+  font-size:12px;
+  color:#a3bdb6
+}
+.chartcontrols select {
+  background:#172a27;
+  color:#e3f9f1;
+  border:1px solid #365a4c;
+  border-radius:9px;
+  padding:10px 14px;
+  min-width:185px;
+  cursor:pointer
+}
+.chartcontent {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 260px;
+  gap:30px;
+  align-items:center
+}
+.chartvisual {
+  min-width:0;
+  min-height:290px;
+  display:flex;
+  align-items:center;
+  justify-content:center
+}
+.chartvisual canvas {
+  display:block;
+  max-width:100%;
+  height:290px!important
+}
+.chartaside {
+  border-left:1px solid #29443b;
+  padding-left:25px
+}
+.chartaside-title {
+  font-size:12px;
+  font-weight:700;
+  color:#e1f6ec;
+  margin-bottom:18px
+}
+.chartaside .legendrow {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin:15px 0;
+  min-width:0;
+  font-size:13px
+}
+.chartaside .legendrow i {
+  width:10px;
+  height:10px;
+  flex-shrink:0;
+  border-radius:3px
+}
+.chartaside .legendrow span {
+  flex:1
+}
+.chartaside .legendrow b {
+  font-size:15px
+}
+.chartaside .legendrow small {
+  width:43px;
+  text-align:right;
+  color:#87a69b;
+  font-size:11px
+}
+.charttotal {
+  display:flex;
+  justify-content:space-between;
+  border-top:1px solid #29443b;
+  padding-top:16px;
+  margin-top:20px;
+  color:#9bb7ae;
+  font-size:12px
+}
+.charttotal strong {
+  color:#e7fff5;
+  font-size:20px
+}
+.chartnote {
+  margin-top:16px;
+  color:#88a79d;
+  font-size:11px;
+  line-height:1.5
+}
+@media(max-width:1000px) {
+  .chartcontent {
+    grid-template-columns:1fr
+  }
+  .chartaside {
+    border-left:0;
+    border-top:1px solid #29443b;
+    padding:18px 0 0
+  }
+  .charttop {
+    flex-wrap:wrap
+  }
+}
+@media(max-width:600px) {
+  .chartpanel {
+    padding:18px
+  }
+  .chartcontrols {
+    width:100%;
+    justify-content:space-between
+  }
+  .chartcontrols select {
+    min-width:0;
+    width:60%
+  }
+}
+.auth-overlay {
+  position:fixed;
+  inset:0;
+  background:#070c0deF;
+  z-index:1000;
+  display:grid;
+  place-items:center;
+  padding:20px
+}
+.auth-overlay[hidden] {
+  display:none
+}
+.auth-card {
+  background:linear-gradient(140deg,#142622,#0c1517);
+  border:1px solid #295147;
+  border-radius:20px;
+  padding:36px;
+  width:min(420px,100%);
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  box-shadow:0 24px 80px #0009
+}
+.auth-card h2 {
+  margin:0;
+  color:#e7f8f0
+}
+.auth-card p {
+  color:#91b8aa;
+  margin:0
+}
+.auth-card input {
+  background:#091316;
+  border:1px solid #315349;
+  border-radius:9px;
+  color:#fff;
+  padding:14px
+}
+.auth-card #authError {
+  color:#ff8a9c
+}
+.auth-card .primary {
+  width:100%
+}
+#auditBody td {
+  max-width:340px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+#auditBody code {
+  font-size:11px;
+  color:#9bd7c1
+}
+/* Resumo financeiro — 5.00.02a */
+.financial-panel {
+  margin:0 0 25px;
+  padding:25px 28px;
+  border:1px solid #2b5145;
+  border-radius:13px;
+  background:linear-gradient(125deg,#101c1e,#10251f 75%,#0d181a)
+}
+.financial-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:18px;
+  margin-bottom:20px
+}
+.financial-heading h3 {
+  font:750 19px Manrope;
+  margin:0 0 8px
+}
+.financial-heading p,.finance-note {
+  color:#94b3a8;
+  font-size:12px;
+  line-height:1.6;
+  margin:0
+}
+.financial-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px
+}
+.financial-card {
+  background:#0d191b;
+  border:1px solid #29443d;
+  border-radius:11px;
+  padding:19px;
+  min-width:0
+}
+.financial-card span {
+  display:block;
+  font-size:11px;
+  color:#9bbeb2;
+  min-height:30px
+}
+.financial-card strong {
+  display:block;
+  font:750 clamp(17px,1.6vw,25px) Manrope;
+  color:#e5fff4;
+  margin:9px 0;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums
+}
+.financial-card small {
+  font-size:10px;
+  color:#80a196;
+  line-height:1.5
+}
+.finance-note {
+  margin-top:18px
+}
+.finance-badge {
+  white-space:nowrap;
+  padding:8px 12px;
+  border-radius:50px;
+  background:#263632;
+  color:#b5c9bf;
+  font-size:11px
+}
+.finance-badge.finance-ok {
+  background:#184b3b;
+  color:#65e3b0
+}
+.finance-badge.finance-warn {
+  background:#493d25;
+  color:#f2c978
+}
+@media(max-width:1150px) {
+  .financial-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+}
+@media(max-width:650px) {
+  .financial-panel {
+    padding:18px
+  }
+  .financial-heading {
+    align-items:flex-start;
+    flex-direction:column
+  }
+  .financial-grid {
+    grid-template-columns:1fr
+  }
+}
+/* Estados unificados com a legenda dos gráficos */
+:root {
+  --result-ok:#50d3a1;
+  --result-missing:#f3bc64;
+  --result-bad:#fa7188;
+  --result-review:#a8ddeb
+}
+.tag.OK,.tag.VALIDADO {
+  color:var(--result-ok);
+  background:#183a30
+}
+.tag.FALTANTE {
+  color:var(--result-missing);
+  background:#44351e
+}
+.tag.DIVERGENTE {
+  color:var(--result-bad);
+  background:#482630
+}
+.tag.CONFERIR {
+  color:var(--result-review);
+  background:#233d45
+}
+.status-ok {
+  color:var(--result-ok)
+}
+.status-missing {
+  color:var(--result-missing)
+}
+.status-bad {
+  color:var(--result-bad)
+}
+.history-open {
+  padding:8px 12px;
+  white-space:nowrap
+}
+.document-dialog {
+  background:#0e1c1b;
+  color:#e7f6f0;
+  border:1px solid #36765d;
+  border-radius:16px;
+  width:min(1000px,92vw);
+  max-height:88vh;
+  padding:26px
+}
+.document-dialog::backdrop {
+  background:#000b
+}
+.document-dialog table {
+  width:100%
+}
+.document-dialog td,.document-dialog th {
+  padding:8px;
+  border-bottom:1px solid #244238
+}
+.xml-preview {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  max-height:280px;
+  overflow:auto;
+  color:#a6e6c9
+}
+.doc-row {
+  cursor:pointer
+}
+.doc-row:hover {
+  background:#17372e
+}
+.management-form {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:16px 0
+}
+.management-form input,.management-form select {
+  min-width:170px;
+  flex:1;
+  background:#10241e;
+  color:#e8f5ed;
+  border:1px solid #315746;
+  border-radius:8px;
+  padding:11px
+}
+.management-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid #254238
+}
+.management-row button {
+  flex-shrink:0
+}
+[hidden] {
+  display:none!important
+}
+/* 5.00.06b — campos de seleção uniformes, legíveis e responsivos */
+.mapping-panel,.company-panel {
+  margin:16px 0;
+  padding:24px!important;
+  border:1px solid #29473f;
+  border-radius:15px;
+  background:linear-gradient(135deg,#0e1b1c,#101c1e)
+}
+.company-panel {
+  margin-bottom:18px
+}
+.form-section-head {
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  margin-bottom:20px
+}
+.form-section-head h3 {
+  margin:0 0 6px;
+  font-size:17px;
+  color:#effcf6
+}
+.form-section-head p {
+  margin:0;
+  line-height:1.55;
+  color:#9fb7ae;
+  font-size:13px
+}
+.form-section-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 40px;
+  height:40px;
+  border:1px solid #2b6250;
+  border-radius:11px;
+  background:#15392e;
+  color:#69dbaa;
+  font-size:21px
+}
+.fiscal-form-row {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:14px
+}
+.fiscal-field {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+  flex:1 1 280px;
+  max-width:510px
+}
+.fiscal-field>label {
+  font-size:13px;
+  font-weight:650;
+  color:#d9f2e8
+}
+.fiscal-field>small {
+  font-size:11px;
+  line-height:1.45;
+  color:#87a99c
+}
+.select-shell {
+  position:relative;
+  width:100%;
+  min-width:0
+}
+.select-shell::after {
+  content:"";
+  position:absolute;
+  right:17px;
+  top:50%;
+  width:8px;
+  height:8px;
+  border-right:2px solid #91cbb6;
+  border-bottom:2px solid #91cbb6;
+  transform:translateY(-70%) rotate(45deg);
+  pointer-events:none
+}
+.select-shell select {
+  appearance:none;
+  -webkit-appearance:none;
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:11px 42px 11px 14px;
+  border:1px solid #355a4d;
+  border-radius:10px;
+  background:#0a1718;
+  color:#effcf6;
+  font:500 13px inherit;
+  line-height:1.4;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  overflow:hidden;
+  cursor:pointer;
+  transition:border-color .2s,box-shadow .2s
+}
+.select-shell select:hover {
+  border-color:#58b68f
+}
+.select-shell select:focus-visible {
+  outline:none;
+  border-color:#68d8aa;
+  box-shadow:0 0 0 3px #49c58e33
+}
+.select-shell select option {
+  background:#10221e;
+  color:#f1fff7
+}
+.fiscal-save {
+  min-height:46px;
+  padding:11px 18px!important;
+  white-space:nowrap;
+  border-radius:10px!important
+}
+.optional-field {
+  display:inline-block;
+  margin-left:6px;
+  font-weight:500;
+  font-size:11px;
+  color:#8ca99e
+}
+.company-field {
+  max-width:600px
+}
+@media(max-width:680px) {
+  .mapping-panel,.company-panel {
+    padding:18px!important
+  }
+  .form-section-head {
+    gap:10px
+  }
+  .form-section-icon {
+    flex-basis:34px;
+    height:34px
+  }
+  .fiscal-field {
+    flex-basis:100%;
+    max-width:none
+  }
+  .fiscal-save {
+    width:100%
+  }
+}
+/* 5.00.06c — filtro de resultados: dropdown próprio, sem estilos nativos do Windows */
+.tabletools {
+  align-items:stretch;
+  position:relative;
+  overflow:visible;
+  gap:14px
+}
+.tabletools input#search {
+  min-width:0;
+  min-height:48px;
+  padding:13px 16px;
+  border-radius:11px;
+  background:#0b191c;
+  border:1px solid #315047;
+  color:#eaf9f3;
+  font-size:13px
+}
+.tabletools input#search:focus-visible {
+  outline:none;
+  border-color:#63d5a2;
+  box-shadow:0 0 0 3px #55c99b26
+}
+.result-filter {
+  position:relative;
+  flex:0 0 220px;
+  min-width:200px;
+  z-index:12
+}
+.result-filter .native-filter {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  padding:0!important;
+  border:0!important
+}
+.result-filter .filter-trigger {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  width:100%;
+  min-height:48px;
+  padding:12px 15px;
+  border-radius:11px;
+  border:1px solid #315047;
+  background:#0b191c;
+  color:#e8f8f0;
+  font-size:13px;
+  font-weight:600;
+  text-align:left;
+  cursor:pointer;
+  transition:background .15s,border-color .15s
+}
+.result-filter .filter-trigger:hover,.result-filter.is-open .filter-trigger {
+  border-color:#58c997;
+  background:#102821
+}
+.result-filter .filter-trigger:focus-visible {
+  outline:2px solid #65dbac;
+  outline-offset:2px
+}
+.filter-chevron {
+  width:9px;
+  height:9px;
+  border-right:2px solid #8bdcb7;
+  border-bottom:2px solid #8bdcb7;
+  transform:rotate(45deg) translateY(-2px);
+  transition:transform .15s;
+  flex-shrink:0
+}
+.result-filter.is-open .filter-chevron {
+  transform:rotate(225deg) translate(-2px,-1px)
+}
+.result-filter .filter-options {
+  position:absolute;
+  top:calc(100% + 7px);
+  right:0;
+  left:0;
+  z-index:40;
+  padding:6px;
+  border:1px solid #35614f;
+  border-radius:12px;
+  background:#10201e;
+  box-shadow:0 18px 42px #0009;
+  max-height:310px;
+  overflow-y:auto
+}
+.result-filter .filter-options[hidden] {
+  display:none!important
+}
+.result-filter .filter-options button {
+  display:block;
+  width:100%;
+  text-align:left;
+  background:transparent;
+  border:0;
+  border-radius:7px;
+  color:#d6f0e6;
+  padding:11px 12px;
+  font-size:12px;
+  font-weight:550;
+  cursor:pointer
+}
+.result-filter .filter-options button:hover,.result-filter .filter-options button:focus-visible {
+  background:#204638;
+  color:#fff;
+  outline:none
+}
+.result-filter .filter-options button[aria-selected="true"] {
+  background:#1b4736;
+  color:#78e5b4;
+  font-weight:750
+}
+@media(max-width:700px) {
+  .result-filter {
+    width:100%;
+    flex:1 1 100%
+  }
+  .tabletools input#search {
+    width:100%;
+    flex:1 1 100%
+  }
+}
+/* 5.00.06d — padronização da área de Gestão e Segurança */
+.management-page .management-panel {
+  padding:26px 28px!important;
+  margin:0 0 18px!important;
+  border:1px solid #29473f;
+  border-radius:15px;
+  background:linear-gradient(135deg,#0e1b1c,#101c1e)
+}
+.management-heading {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:23px
+}
+.management-heading h3 {
+  margin:0 0 5px;
+  font:750 18px Manrope,Arial,sans-serif;
+  color:#effcf6
+}
+.management-heading p {
+  margin:0;
+  font-size:12px;
+  line-height:1.6;
+  color:#94b5a7
+}
+.management-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 43px;
+  height:43px;
+  background:#15392e;
+  border:1px solid #2b6250;
+  border-radius:12px;
+  color:#69dbaa;
+  font-size:22px
+}
+.management-page .management-form {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  gap:14px;
+  align-items:end;
+  margin:0 0 17px
+}
+.management-page #userForm {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(180px,.85fr) auto
+}
+.management-field {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+  font-size:12px;
+  font-weight:650;
+  color:#d9f2e8
+}
+.management-page .management-field input,.management-page .management-field select {
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  margin:0;
+  padding:11px 14px;
+  background:#0a1718;
+  color:#effcf6;
+  border:1px solid #355a4d;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:500;
+  transition:border-color .2s,box-shadow .2s
+}
+.management-page .management-field select {
+  padding-right:42px
+}
+.management-page .management-field input::placeholder {
+  color:#78978c
+}
+.management-page .management-field input:focus-visible,.management-page .management-field select:focus-visible {
+  outline:none;
+  border-color:#68d8aa;
+  box-shadow:0 0 0 3px #49c58e33
+}
+.management-page .management-form>button {
+  min-height:46px;
+  padding:11px 18px!important;
+  border-radius:10px!important;
+  white-space:nowrap
+}
+.management-page .management-list {
+  margin-top:14px;
+  border-top:1px solid #29443b
+}
+.management-page .management-row {
+  padding:15px 2px;
+  gap:15px;
+  color:#e1f6ec;
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere
+}
+.management-page .management-row:last-child {
+  border-bottom:0
+}
+.management-page .management-row button {
+  border-radius:9px!important;
+  padding:10px 15px!important
+}
+.management-page #companyMessage,.management-page #userMessage,.management-page #backupMessage {
+  font-size:12px;
+  color:#8edbb9;
+  line-height:1.6;
+  margin:8px 0
+}
+.management-page #companyMessage:empty,.management-page #userMessage:empty,.management-page #backupMessage:empty {
+  display:none
+}
+.management-page .management-panel>p:not(.subtitle) {
+  font-size:13px;
+  color:#9cb9ae;
+  line-height:1.75;
+  margin:0 0 18px;
+  max-width:820px
+}
+.management-page .management-backup-btn {
+  min-height:46px;
+  border-radius:10px!important;
+  padding:12px 18px!important
+}
+@media(max-width:1200px) {
+  .management-page #userForm {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .management-page #userForm>button {
+    width:100%
+  }
+}
+@media(max-width:750px) {
+  .management-page .management-panel {
+    padding:19px!important
+  }
+  .management-page .management-form,.management-page #userForm {
+    grid-template-columns:minmax(0,1fr)
+  }
+  .management-page .management-form>button {
+    width:100%
+  }
+  .management-heading {
+    align-items:flex-start
+  }
+  .management-icon {
+    flex-basis:38px;
+    height:38px
+  }
+  .management-page .management-row {
+    align-items:flex-start;
+    flex-wrap:wrap
+  }
+  .management-page .management-row button {
+    margin-left:auto
+  }
+}
+/* 5.00.06f — seletor de empresa consistente com os demais menus */
+.company-field {
+  max-width:600px
+}
+.company-dropdown {
+  position:relative;
+  width:100%;
+  z-index:30
+}
+.company-native-select {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  opacity:0!important;
+  pointer-events:none!important
+}
+.company-trigger {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:100%;
+  min-height:48px;
+  padding:12px 15px;
+  background:#0b191c;
+  border:1px solid #355a4d;
+  border-radius:11px;
+  color:#eaf9f3;
+  text-align:left;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer
+}
+.company-trigger span:first-child {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.company-trigger:hover,.company-dropdown.is-open .company-trigger {
+  background:#102821;
+  border-color:#58c997
+}
+.company-trigger:focus-visible {
+  outline:2px solid #65dbac;
+  outline-offset:2px
+}
+.company-chevron {
+  width:9px;
+  height:9px;
+  flex-shrink:0;
+  border-right:2px solid #8bdcb7;
+  border-bottom:2px solid #8bdcb7;
+  transform:rotate(45deg) translateY(-2px)
+}
+.company-dropdown.is-open .company-chevron {
+  transform:rotate(225deg) translate(-2px,-1px)
+}
+.company-options {
+  position:absolute;
+  top:calc(100% + 7px);
+  left:0;
+  right:0;
+  z-index:80;
+  max-height:280px;
+  overflow-y:auto;
+  padding:6px;
+  border:1px solid #35614f;
+  border-radius:12px;
+  background:#10201e;
+  box-shadow:0 18px 42px #0009
+}
+.company-options[hidden] {
+  display:none!important
+}
+.company-options button {
+  display:block;
+  width:100%;
+  padding:12px;
+  text-align:left;
+  background:transparent;
+  border:0;
+  border-radius:7px;
+  color:#d6f0e6;
+  font-size:12px;
+  cursor:pointer;
+  overflow-wrap:anywhere
+}
+.company-options button:hover,.company-options button:focus-visible {
+  background:#204638;
+  color:white;
+  outline:none
+}
+.company-options button[aria-selected="true"] {
+  background:#1b4736;
+  color:#78e5b4;
+  font-weight:750
+}
+@media(max-width:680px) {
+  .company-field {
+    max-width:none
+  }
+  .company-trigger {
+    min-height:48px
+  }
+}
+/* 6.00.0 — consistência, foco, tabelas e telas estreitas */
+:root {
+  --qa-accent:#55d9a6;
+  --qa-focus:#80f0c4
+}
+:focus-visible {
+  outline:2px solid var(--qa-focus)!important;
+  outline-offset:3px
+}
+button:disabled {
+  opacity:.65;
+  cursor:progress
+}
+table {
+  font-variant-numeric:tabular-nums
+}
+thead th {
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:#14262d
+}
+tbody tr:hover {
+  background:rgba(85,217,166,.07)
+}
+td,th {
+  font-variant-numeric:tabular-nums
+}
+.table-wrap,.table-container {
+  overflow-x:auto;
+  max-width:100%
+}
+@media(max-width:850px) {
+  .filters,.toolbar,.actions,.form-row {
+    flex-wrap:wrap!important
+  }
+  main,.content {
+    min-width:0;
+    max-width:100%
+  }
+  table {
+    min-width:720px
+  }
+}
+
+/* 6.00.03 — formulário fiscal responsivo */
+.firebird-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
+.firebird-field{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;font-size:13px;font-weight:600;color:#dff5e9}
+.firebird-field select,.firebird-field input{box-sizing:border-box;width:100%;min-width:0;height:48px;padding:0 14px;border:1px solid #365b4e;border-radius:10px;background:#0c2420;color:#e6fff2;font:inherit}
+.firebird-field select:focus-visible,.firebird-field input:focus-visible{outline:2px solid #64dba7;outline-offset:2px}
+@media(max-width:720px){.firebird-form-grid{grid-template-columns:1fr}}
+/* Modal com controle no canto superior direito */
+.document-dialog .modal-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.document-dialog .modal-header h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.document-dialog .modal-close{flex:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid #416c59;border-radius:10px;background:#10241f;color:#e5fff2;font-size:28px;cursor:pointer}
+.document-dialog .modal-close:hover{background:#1b4936;border-color:#65dba7}
+.document-dialog .modal-close:focus-visible{outline:2px solid #65dba7;outline-offset:3px}
+/* Dropdown deslocado para o body */
+body > .filter-options{box-sizing:border-box;display:flex;flex-direction:column;background:#0b191c;border:1px solid #365b4e;border-radius:12px;box-shadow:0 15px 40px #000b;overflow:auto}
+body > .filter-options[hidden]{display:none!important}
+body > .filter-options button{padding:11px 14px;background:transparent;border:0;color:#e8f8f0;text-align:left;cursor:pointer}
+body > .filter-options button:hover,body > .filter-options button[aria-selected=true]{background:#1b4936;color:#85f0b8}
+
+/* 6.00.03b — alinhamento uniforme de ações e controles */
+.mapping-controls {
+  display:grid;
+  grid-template-columns:minmax(260px,510px) auto;
+  align-items:start;
+  column-gap:14px;
+  row-gap:12px;
+}
+.mapping-controls .fiscal-field {
+  width:100%;
+  max-width:none;
+}
+.mapping-action {
+  display:flex;
+  align-items:center;
+  padding-top:29px; /* altura do rótulo + espaçamento do campo */
+}
+.mapping-action .fiscal-save {
+  height:46px;
+  min-height:46px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+}
+/* Ações de formulários mantêm dimensão e alinhamento coerentes. */
+.management-form button,
+.actionbar button,
+.fiscal-form-row button {
+  box-sizing:border-box;
+  flex-shrink:0;
+}
+.management-form {align-items:center;}
+.management-form button {min-height:42px;}
+.actionbar {gap:16px;}
+@media(max-width:680px) {
+  .mapping-controls {grid-template-columns:minmax(0,1fr);}
+  .mapping-action {padding-top:0;}
+  .mapping-action .fiscal-save {width:100%;}
+  .actionbar button {max-width:100%;}
+}
+
+/* 6.00.03c: ação principal próxima aos arquivos importados */
+#validacao .uploadgrid { margin-bottom: 12px; }
+#validacao .actionbar { margin-top: 0; margin-bottom: 16px; }
+#validacao .actionbar #run { min-height: 46px; padding: 0 24px; }
+@media (max-width: 700px) {
+  #validacao .actionbar { flex-wrap: wrap; gap: 14px; }
+  #validacao .actionbar #run { width: 100%; }
+}
+
+/* =============================================================
+   APARÊNCIA — 6.00.03d
+   O tema escuro original permanece como referência. As regras de
+   modo claro ficam isoladas, sem interferir na lógica fiscal.
+   ============================================================= */
+.theme-preference { margin: 18px 8px 12px; display: grid; gap: 8px; }
+.theme-preference label { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.theme-preference select { width: 100%; min-width: 0; padding: 11px 30px 11px 12px; border-radius: 9px; border: 1px solid #365a4c; background: #10231e; color: #e6f9f0; cursor: pointer; }
+.theme-preference select:focus-visible { outline: 2px solid #36b77d; outline-offset: 2px; }
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f8f6;
+  --panel: #ffffff;
+  --line: #d3e0dc;
+  --muted: #526b66;
+  --ice: #086a50;
+  --white: #17332d;
+}
+html[data-theme="light"] body { background: var(--bg); color: var(--white); }
+html[data-theme="light"] .sidebar { background: #ffffff; border-color: #d5e4de; }
+html[data-theme="light"] .sidebarbottom { border-color: #d5e4de; }
+html[data-theme="light"] .nav, html[data-theme="light"] .navlabel, html[data-theme="light"] .sidebar small,
+html[data-theme="light"] .subtitle, html[data-theme="light"] .panelhead p,
+html[data-theme="light"] .financial-heading p, html[data-theme="light"] .finance-note { color: #536f68; }
+html[data-theme="light"] .nav.active { background: #e0f2e9; color: #075c45; }
+html[data-theme="light"] .nav:hover { background: #edf7f2; color: #075c45; }
+html[data-theme="light"] .main, html[data-theme="light"] .page { color: #17332d; }
+html[data-theme="light"] .topbar { border-color: #d5e4de; }
+html[data-theme="light"] .hero { background: linear-gradient(110deg,#e3f6ed,#f4faf8 70%); border-color: #c8e3d6; }
+html[data-theme="light"] .hero h2, html[data-theme="light"] .hero p { color: #174c3c; }
+html[data-theme="light"] .steps>div, html[data-theme="light"] .panel, html[data-theme="light"] .tablepanel,
+html[data-theme="light"] .stat, html[data-theme="light"] .financial-panel,
+html[data-theme="light"] .financial-card, html[data-theme="light"] .form-section,
+html[data-theme="light"] .company-panel, html[data-theme="light"] .section-card,
+html[data-theme="light"] .management-card { background: #fff; border-color: #d3e4dc; color: #17332d; box-shadow: 0 3px 14px #183b3010; }
+html[data-theme="light"] .panel h3, html[data-theme="light"] .stat strong,
+html[data-theme="light"] .financial-card strong, html[data-theme="light"] .financial-heading h3 { color: #17332d; }
+html[data-theme="light"] input, html[data-theme="light"] select,
+html[data-theme="light"] textarea, html[data-theme="light"] .tabletools input,
+html[data-theme="light"] .tabletools select, html[data-theme="light"] .theme-preference select {
+  background: #fff; color: #17332d; border-color: #abc9bb;
+}
+html[data-theme="light"] input::placeholder, html[data-theme="light"] textarea::placeholder { color: #6b827b; }
+html[data-theme="light"] .dropzone, html[data-theme="light"] .uploadbox,
+html[data-theme="light"] .upload-area { background: #f4faf6; border-color: #a7cfc0; color: #174e3d; }
+html[data-theme="light"] .tabletools, html[data-theme="light"] .tablewrap,
+html[data-theme="light"] table, html[data-theme="light"] tbody tr { background: #fff; color: #17332d; }
+html[data-theme="light"] thead, html[data-theme="light"] th { background: #e9f3ee; color: #285747; }
+html[data-theme="light"] td, html[data-theme="light"] th { border-color: #dce9e2; }
+html[data-theme="light"] tbody tr:hover { background: #f0f8f3; }
+html[data-theme="light"] .primary { background: #087455; color: #fff; }
+html[data-theme="light"] .primary:hover { background: #075c45; }
+html[data-theme="light"] .secondary, html[data-theme="light"] .outline,
+html[data-theme="light"] .btn-secondary { background: #fff; border-color: #a9c9bb; color: #075c45; }
+html[data-theme="light"] .auth-overlay { background: #e7f2edeb; }
+html[data-theme="light"] .auth-card { background: #fff; border-color: #c6e1d4; box-shadow: 0 24px 80px #173c3029; }
+html[data-theme="light"] .auth-card h2 { color: #17332d; }
+html[data-theme="light"] .auth-card p { color: #527569; }
+html[data-theme="light"] .auth-card input { background: #fff; border-color: #a9c9bb; color: #17332d; }
+html[data-theme="light"] .document-dialog { background: #fff; color: #17332d; border-color: #c7e0d4; }
+html[data-theme="light"] .document-dialog .modal-close { background: #edf7f1; color: #075c45; border-color: #b5d5c5; }
+html[data-theme="light"] .document-dialog .modal-close:hover { background: #d6efe2; }
+html[data-theme="light"] .local, html[data-theme="light"] .eyebrow, html[data-theme="light"] .breadcrumb { color: #396a5a; }
+html[data-theme="light"] .tag { border-color: #c3d8cc; }
+html[data-theme="light"] .tag.OK, html[data-theme="light"] .tag.VALIDADO { background: #d8f4e4; color: #12633d; }
+html[data-theme="light"] .tag.FALTANTE { background: #fff0cd; color: #815100; }
+html[data-theme="light"] .tag.DIVERGENTE { background: #ffe0e5; color: #a2263d; }
+html[data-theme="light"] .tag.CONFERIR { background: #d9eef7; color: #1c6079; }
+html[data-theme="light"] .custom-select-options, html[data-theme="light"] .dropdown-menu,
+html[data-theme="light"] [role="listbox"] { background: #fff; color: #17332d; border-color: #c6ded3; }
+html[data-theme="light"] .custom-select-options [role="option"]:hover,
+html[data-theme="light"] [role="option"]:hover { background: #e6f5ed; }
+@media (max-width: 800px) { .theme-preference { margin: 12px 0; } }
+
+/* 6.00.04a — contexto dos indicadores históricos */
+.cumulative-note { margin: 12px 0 24px; color: var(--muted, #8eacba); font-size: 12px; }
+
+/* 6.00.04b — menus de aparência e resultados padronizados */
+.theme-dropdown { position:relative; width:100%; min-width:0; }
+.theme-native-select { position:absolute!important; width:1px!important; height:1px!important; opacity:0!important; pointer-events:none!important; }
+.theme-trigger { width:100%; min-height:44px; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border:1px solid #365a4c; border-radius:10px; background:#10231e; color:#e6f9f0; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+.theme-trigger:hover,.theme-dropdown.is-open .theme-trigger { border-color:#53bf92; }
+.theme-trigger:focus-visible,.theme-options button:focus-visible { outline:2px solid #36b77d; outline-offset:2px; }
+.theme-chevron { width:9px; height:9px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translateY(-2px); flex-shrink:0; }
+.theme-dropdown.is-open .theme-chevron { transform:rotate(225deg) translateY(-2px); }
+.theme-options { position:absolute; z-index:1500; left:0; right:0; bottom:calc(100% + 6px); padding:5px; background:#0c1c1a; border:1px solid #365a4c; border-radius:11px; box-shadow:0 12px 32px #0007; }
+.theme-options[hidden] { display:none!important; }
+.theme-options button { display:block; width:100%; padding:11px 12px; border:0; border-radius:7px; background:transparent; color:#e6f9f0; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+.theme-options button:hover,.theme-options button:focus-visible,.theme-options button[aria-selected="true"] { background:#1b4936; color:#9df0bd; }
+html[data-theme="light"] .theme-trigger { background:#fff; color:#17332d; border-color:#9fc5b6; }
+html[data-theme="light"] .theme-options { background:#fff; border-color:#b8d4c8; box-shadow:0 12px 32px #163b2e2a; }
+html[data-theme="light"] .theme-options button { color:#17332d; }
+html[data-theme="light"] .theme-options button:hover,html[data-theme="light"] .theme-options button:focus-visible,html[data-theme="light"] .theme-options button[aria-selected="true"] { background:#d8f3e5; color:#086a50; }
+html[data-theme="light"] .result-filter .filter-trigger { background:#fff; color:#17332d; border-color:#9fc5b6; }
+html[data-theme="light"] .result-filter .filter-options { background:#fff; color:#17332d; border-color:#b8d4c8; }
+html[data-theme="light"] .result-filter .filter-options button { color:#17332d; }
+html[data-theme="light"] .result-filter .filter-options button:hover,html[data-theme="light"] .result-filter .filter-options button[aria-selected="true"] { background:#d8f3e5; color:#086a50; }
+
+/* 6.00.04c: filtro ancorado no botão, sem camada sobre links de exportação. */
+.tablepanel,.tabletools { overflow:visible; }
+.tabletools { position:relative; z-index:20; }
+.result-filter { position:relative; z-index:21; }
+.result-filter .filter-options { position:absolute!important; top:calc(100% + 6px)!important; left:0!important; right:0!important; width:100%!important; box-sizing:border-box; }
+
+
+/* 6.00.04d — contraste e superfícies consistentes no modo claro */
+html[data-theme="light"] .drop,
+html[data-theme="light"] .drop:hover,
+html[data-theme="light"] .uploadgrid .drop {
+  background:#f2faf6;
+  border-color:#a4cbb9;
+  color:#173c30;
+}
+html[data-theme="light"] .drop:hover { background:#e7f5ed; border-color:#14815e; }
+html[data-theme="light"] .drop b,
+html[data-theme="light"] .drop .uploadicon,
+html[data-theme="light"] .drop strong { color:#075f48; }
+html[data-theme="light"] .drop small,
+html[data-theme="light"] .fileinfo { color:#4c7062; }
+html[data-theme="light"] .actionbar {
+  background:#e9f5ef;
+  border-color:#c3dfd0;
+  color:#173c30;
+}
+html[data-theme="light"] .actionbar b,
+html[data-theme="light"] .actionbar strong { color:#173c30; }
+html[data-theme="light"] .actionbar small { color:#456b5b; }
+html[data-theme="light"] .tabletools input#search,
+html[data-theme="light"] .result-filter .filter-trigger,
+html[data-theme="light"] .company-dropdown .company-trigger,
+html[data-theme="light"] .company-dropdown .dropdown-trigger {
+  background:#fff;
+  border-color:#a8cabb;
+  color:#183d30;
+}
+html[data-theme="light"] .tabletools input#search::placeholder { color:#5a786c; opacity:1; }
+html[data-theme="light"] .tabletools input#search:focus-visible { border-color:#168563; box-shadow:0 0 0 3px #16856320; }
+html[data-theme="light"] .tabletools input#search,
+html[data-theme="light"] .result-filter .filter-trigger { color-scheme:light; }
+html[data-theme="light"] td { color:#26483b; }
+html[data-theme="light"] td a { color:#075f48; }
+html[data-theme="light"] tbody tr { background:#fff; }
+html[data-theme="light"] tbody tr:nth-child(even) { background:#f6faf8; }
+html[data-theme="light"] tbody tr:hover { background:#eaf6ef; }
+html[data-theme="light"] .panel label,
+html[data-theme="light"] .management-card label,
+html[data-theme="light"] .company-panel label,
+html[data-theme="light"] .form-section label { color:#22523f; }
+html[data-theme="light"] .panelhead p,
+html[data-theme="light"] .form-section p,
+html[data-theme="light"] .company-panel p,
+html[data-theme="light"] .management-card p { color:#527366; }
+html[data-theme="light"] .pill:not(.muted) { background:#dff3e9; color:#075c45; }
+html[data-theme="light"] .pill.muted { background:#e9f0ed; color:#52685f; }
+html[data-theme="light"] .tablepanel { background:#fff; }
+html[data-theme="light"] .tabletools { background:#fff; }
+html[data-theme="light"] .tag.OK,
+html[data-theme="light"] .tag.VALIDADO { background:#d8f4e4; color:#12633d; }
+html[data-theme="light"] .tag.FALTANTE { background:#fff0cd; color:#815100; }
+html[data-theme="light"] .tag.DIVERGENTE { background:#ffe0e5; color:#a2263d; }
+html[data-theme="light"] .tag.CONFERIR { background:#d9eef7; color:#1c6079; }
+
+/* Auditoria reversa e estado cancelado */
+.reverse-audit{padding:18px;margin:16px 0;border:1px solid var(--border,#b5d5c8);border-radius:12px;overflow:hidden}.reverse-audit table{width:100%;min-width:440px}.tag.CANCELADA{background:#e7eaf0;color:#334155}body[data-theme="dark"] .tag.CANCELADA{background:#334155;color:#e2e8f0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Histórico: mantém a mesma cor nas oito colunas, inclusive sem registros. */
+#historico .tablewrap {
+  background: var(--panel);
+  border-radius: inherit;
+  overflow-x: auto;
+}
+#historico table { width: 100%; border-collapse: collapse; }
+#historico tbody td { background: transparent; }
+#historico tbody tr { background: var(--panel); }
+html[data-theme="light"] #historico .tablewrap,
+html[data-theme="light"] #historico table,
+html[data-theme="light"] #historico tbody tr,
+html[data-theme="light"] #historico tbody td { background: #fff; color: #26483b; }
+html[data-theme="light"] #historico thead th { background: #e9f3ee; color: #285747; }
+html[data-theme="light"] #historico tbody tr:hover,
+html[data-theme="light"] #historico tbody tr:hover td { background: #f0f8f3; }
+
+/* Conferência inversa: resumo discreto quando não há pendências. */
+.reverse-audit-empty { margin: 16px 0 0; color: var(--green, #50d3a1); font-weight: 600; }
+.reverse-audit [hidden] { display: none !important; }
+
+/* Seletor de auditoria: cores consistentes no hover, sem menu nativo do Windows. */
+.audit-mode-dropdown{position:relative;display:inline-flex;min-width:185px;z-index:15}
+.audit-mode-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.audit-mode-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:43px;white-space:nowrap;cursor:pointer}
+.audit-mode-trigger span{font-size:18px;line-height:1}
+.audit-mode-options{position:absolute;top:calc(100% + 5px);left:0;right:0;padding:5px;background:#0e201b;border:1px solid #3b6a58;border-radius:10px;box-shadow:0 14px 32px #0009;z-index:200}
+.audit-mode-options[hidden]{display:none!important}
+.audit-mode-options button{display:block;width:100%;padding:10px 11px;border:0;border-radius:7px;text-align:left;background:transparent;color:#e9fff3;font:inherit;font-size:12px;cursor:pointer}
+.audit-mode-options button:hover,.audit-mode-options button:focus-visible{background:#245840;color:#fff;outline:none}
+.audit-mode-options button[aria-selected="true"]{color:#91efba}
+html[data-theme="light"] .audit-mode-options{background:#fff;border-color:#b3d8c6;box-shadow:0 14px 32px #173b2c33}
+html[data-theme="light"] .audit-mode-options button{color:#183b2f}
+html[data-theme="light"] .audit-mode-options button:hover,html[data-theme="light"] .audit-mode-options button:focus-visible{background:#d8f3e5;color:#075a3f}
+html[data-theme="light"] .audit-mode-options button[aria-selected="true"]{color:#086a50}
+
+/* Contador de resultados da busca */
+.search-count{padding:8px 18px;color:var(--muted,#88b5b5);font-size:12px;border-top:1px solid rgba(130,175,175,.12)}
+
+/* Layout adaptativo: preserva ações e rolagem dentro de tabelas */
+@media(max-width:900px){.layout{width:100%;max-width:100%;margin:0}.main,.content,main{min-width:0;max-width:100%;padding-left:12px;padding-right:12px}.tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:max-content}th:last-child,td:last-child{white-space:nowrap;min-width:105px}}
+
+/* Atalhos fiscais externos no menu lateral */
+.sidebar a.external-fiscal-link { display: flex; align-items: center; text-decoration: none; box-sizing: border-box; cursor: pointer; }
+.sidebar a.external-fiscal-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Melhorias de auditoria: badges consistentes em ambos os temas */
+.tag.CANCELADA, body[data-theme="dark"] .tag.CANCELADA, html[data-theme="light"] .tag.CANCELADA {background:rgba(239,68,68,.14);color:#ef4444;border:1px solid rgba(239,68,68,.48)}
+.tag.DIVERGENTE, body[data-theme="dark"] .tag.DIVERGENTE, html[data-theme="light"] .tag.DIVERGENTE {background:rgba(168,85,247,.14);color:#a855f7;border:1px solid rgba(168,85,247,.48)}
+.audit-mode-trigger {display:flex;align-items:center;justify-content:space-between;min-height:43px}
+.audit-mode-trigger span {display:inline-flex;align-items:center;justify-content:center;line-height:1;align-self:center;transform:none}
+
+/* Recuperação local de senha */
+.auth-overlay { gap: 0; }
+.auth-overlay > [hidden] { display: none !important; }
+.recovery-link { border: 0; background: transparent; color: #6bc8ed; cursor: pointer; padding: 10px; text-decoration: underline; }
+#recoveryForm { max-width: 390px; }
+#recoveryForm input { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+
+/* 6.2: histórico pesquisável e janela de documentos */
+.v62-search{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.v62-search input{flex:1;min-width:180px;padding:11px;border:1px solid #94a3b8;border-radius:8px;background:var(--surface,#fff);color:inherit}.v62-search select{padding:10px;border-radius:8px}.v62-search a{color:#2563eb;text-decoration:underline}.v62-modal{width:min(1100px,95vw);max-height:90vh;padding:24px;border-radius:16px;border:1px solid #64748b;background:var(--surface,#fff);color:inherit}.v62-modal::backdrop{background:#0009}.v62-scroll{max-height:50vh;overflow:auto}.v62-scroll table{width:100%;border-collapse:collapse}.v62-scroll td,.v62-scroll th{padding:9px;border-bottom:1px solid #94a3b855;text-align:left;overflow-wrap:anywhere}@media(max-width:600px){.v62-modal{padding:12px}.v62-search button{flex:1}}
+
+
+/* 6.2.1 — Correção de contraste: histórico e janela Documentos.
+   Usar seletores explícitos por tema porque o dialog não herda a cor do body,
+   e --surface não existe na paleta original. */
+html[data-theme="dark"] #v62HistoryQuery,
+html[data-theme="dark"] #v62DocumentModal .v62-search input,
+html[data-theme="dark"] #v62DocumentModal .v62-search select {
+  background-color: #10232b;
+  color: #f1f8fa;
+  border: 1px solid #426171;
+  color-scheme: dark;
+  caret-color: #a6e4fa;
+  -webkit-text-fill-color: #f1f8fa;
+}
+html[data-theme="dark"] #v62HistoryQuery::placeholder,
+html[data-theme="dark"] #v62DocumentModal input::placeholder {
+  color: #a8bbc6;
+  opacity: 1;
+}
+html[data-theme="dark"] #v62DocumentModal {
+  background: #111b21;
+  color: #f1f8fa;
+  border-color: #426171;
+  color-scheme: dark;
+}
+html[data-theme="dark"] #v62DocumentModal h2,
+html[data-theme="dark"] #v62DocCount,
+html[data-theme="dark"] #v62DocumentModal .v62-scroll,
+html[data-theme="dark"] #v62DocumentModal table,
+html[data-theme="dark"] #v62DocumentModal tbody,
+html[data-theme="dark"] #v62DocumentModal tbody tr,
+html[data-theme="dark"] #v62DocumentModal tbody td {
+  background-color: #111b21;
+  color: #e9f5fa;
+}
+html[data-theme="dark"] #v62DocumentModal thead th {
+  background: #19313b;
+  color: #d2effa;
+}
+html[data-theme="dark"] #v62DocumentModal tbody tr:hover,
+html[data-theme="dark"] #v62DocumentModal tbody tr:hover td {
+  background: #213b45;
+}
+html[data-theme="dark"] #v62DocumentModal a { color: #84d4f4; }
+html[data-theme="dark"] #v62DocumentModal .outline {
+  background: #13252e;
+  color: #d2effa;
+  border-color: #476a7b;
+}
+html[data-theme="dark"] #v62DocumentModal .outline:disabled {opacity: .5;}
+html[data-theme="light"] #v62HistoryQuery,
+html[data-theme="light"] #v62DocumentModal .v62-search input,
+html[data-theme="light"] #v62DocumentModal .v62-search select {
+  background: #fff;
+  color: #17332d;
+  border: 1px solid #a9c9bb;
+  caret-color: #075f48;
+  -webkit-text-fill-color: #17332d;
+  color-scheme: light;
+}
+html[data-theme="light"] #v62HistoryQuery::placeholder,
+html[data-theme="light"] #v62DocumentModal input::placeholder { color: #5c766b; opacity: 1; }
+html[data-theme="light"] #v62DocumentModal {
+  background: #fff;
+  color: #17332d;
+  border-color: #a9c9bb;
+  color-scheme: light;
+}
+html[data-theme="light"] #v62DocumentModal h2,
+html[data-theme="light"] #v62DocCount,
+html[data-theme="light"] #v62DocumentModal .v62-scroll,
+html[data-theme="light"] #v62DocumentModal table,
+html[data-theme="light"] #v62DocumentModal tbody,
+html[data-theme="light"] #v62DocumentModal tbody tr,
+html[data-theme="light"] #v62DocumentModal tbody td {
+  background: #fff;
+  color: #17332d;
+}
+html[data-theme="light"] #v62DocumentModal thead th {background:#e9f3ee;color:#285747;}
+html[data-theme="light"] #v62DocumentModal tbody tr:hover,
+html[data-theme="light"] #v62DocumentModal tbody tr:hover td {background:#f0f8f3;}
+html[data-theme="light"] #v62DocumentModal a {color:#075f9a;}
+html[data-theme="light"] #v62DocumentModal .outline {background:#fff;color:#075c45;border-color:#a9c9bb;}
+#v62DocumentModal input:focus-visible,
+#v62HistoryQuery:focus-visible {
+  outline: 2px solid #45b98f;
+  outline-offset: 2px;
+}
+
+/* 6.2.2 — Contraste consistente nos formulários, diálogos, listagens e seleção. */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] :is(input,textarea,select,dialog) { caret-color: #8fddff; }
+html[data-theme="dark"] :is(input,textarea,select):not([type="checkbox"]):not([type="radio"]) { color:#eaf5fa; -webkit-text-fill-color:#eaf5fa; }
+html[data-theme="dark"] :is(input,textarea)::placeholder { color:#9db3be; opacity:1; }
+html[data-theme="dark"] :is(dialog,.v62-modal) { background-color:#101e26; color:#eaf5fa; }
+html[data-theme="dark"] #v62DocumentModal :is(.v62-scroll,table,tbody,tr,td,h2,p) { color:#eaf5fa; }
+html[data-theme="dark"] #v62DocumentModal :is(input,select,button) { background-color:#122934; color:#f1faff; border-color:#547383; }
+html[data-theme="dark"] #v62DocumentModal a { color:#8cdcfb; }
+html[data-theme="dark"] #v62DocumentModal :is(input,select):focus-visible { outline:2px solid #62c7ec; outline-offset:2px; }
+html[data-theme="light"] #v62DocumentModal :is(input,select,button) { color:#163b32; }
+#v62DocumentModal { max-width: min(1100px, 96vw); box-sizing:border-box; }
+#v62DocumentModal .v62-scroll { scrollbar-color: #607c8b transparent; }
+@media(max-width:700px) { #v62DocumentModal .v62-search { align-items:stretch; } #v62DocumentModal .v62-search input { width:100%; } }
+
+/* Ajustes pontuais conforme NEXFIS_V2, itens 1 a 5. */
+.v2-history-actions{white-space:nowrap}.v2-history-actions button{width:106px;min-width:106px;height:36px;min-height:36px;box-sizing:border-box;text-align:center;display:inline-flex;justify-content:center;align-items:center;margin:2px}
+.v2-date-field{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}.v2-date-field input{width:136px;min-width:136px;flex:none}.v62-search input[type=date]{flex:none;width:155px;min-width:155px;min-height:42px;cursor:pointer}
+.v2-modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.v2-modal-header h2{margin:0}.v2-modal-close{width:42px;height:42px;display:grid;place-items:center;font-size:26px;line-height:1;padding:0;flex:none}
+.audit-mode-trigger span{display:flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;line-height:1!important;transform:translateY(-1px)!important;height:20px}
+
+
+/* NEXFIS V2 — identidade Grafite + Azul Aço.
+   Somente apresentação: nenhuma regra de negócio ou status foi modificada. */
+html[data-theme="dark"] {
+  --bg:#101820; --panel:#1d2935; --line:#33485b;
+  --muted:#a6b5c2; --ice:#a9c7dc; --white:#e9eef2;
+  --qa-accent:#7198b5; --qa-focus:#9dc3dc;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body {background:#101820;color:#e9eef2}
+html[data-theme="dark"] .sidebar {background:#141f29;border-color:#33485b}
+html[data-theme="dark"] .nav:hover,html[data-theme="dark"] .nav.active {background:#283b4c;color:#c7ddeb}
+html[data-theme="dark"] .brandmark {background:#7198b5;color:#101820}
+html[data-theme="dark"] :is(.hero,.panel,.stat,.steps>div,.financial-panel,.financial-card,.form-section,.company-panel,.section-card,.management-card,.tablepanel,.document-dialog,.auth-card) {background:#1d2935;border-color:#33485b;color:#e9eef2;box-shadow:none}
+html[data-theme="dark"] .hero {background:#233341}
+html[data-theme="dark"] :is(.tabletools,.tablewrap,.table-wrap,.table-container,table,tbody tr) {background:#1a2631;color:#e9eef2}
+html[data-theme="dark"] :is(thead,thead th,th) {background:#283b4c;color:#d4e5f1}
+html[data-theme="dark"] :is(td,th) {border-color:#33485b}
+html[data-theme="dark"] tbody tr:hover {background:#26394a}
+html[data-theme="dark"] :is(input,textarea,select,.tabletools input,.tabletools select,.theme-trigger,.theme-preference select,#v62HistoryQuery,#v62DocumentModal .v62-search input,#v62DocumentModal .v62-search select) {background:#15232e;color:#e9eef2;border-color:#496175;caret-color:#c7ddeb}
+html[data-theme="dark"] :is(input,textarea)::placeholder {color:#9aaebc}
+html[data-theme="dark"] :is(.primary,button.primary) {background:#527d9d;color:#fff;border-color:#527d9d}
+html[data-theme="dark"] :is(.primary,button.primary):hover {background:#658eac}
+html[data-theme="dark"] :is(.secondary,.outline,.btn-secondary) {background:#223443;color:#c9dce9;border-color:#4d6b80}
+html[data-theme="dark"] :is(.theme-options,.custom-select-options,.dropdown-menu,[role="listbox"]) {background:#1d2935;color:#e9eef2;border-color:#496175}
+html[data-theme="dark"] .theme-options button {color:#e9eef2}
+html[data-theme="dark"] .theme-options button:is(:hover,:focus-visible,[aria-selected="true"]) {background:#33485b;color:#fff}
+html[data-theme="dark"] :is(.eyebrow,.navlabel,.breadcrumb,.local) {color:#a9c7dc}
+html[data-theme="dark"] :is(.hero h2,.hero p,.panel h3,.financial-heading h3) {color:#e9eef2}
+html[data-theme="dark"] #v62DocumentModal {background:#1d2935;color:#e9eef2;border-color:#496175}
+html[data-theme="dark"] #v62DocumentModal :is(.v62-scroll,table,tbody,tr,td,h2,p) {background-color:#1d2935;color:#e9eef2}
+html[data-theme="dark"] #v62DocumentModal thead th {background:#283b4c;color:#d4e5f1}
+html[data-theme="dark"] #v62DocumentModal :is(input,select,button) {background:#15232e;color:#e9eef2;border-color:#496175}
+html[data-theme="dark"] #v62DocumentModal tbody tr:hover {background:#26394a}
+html[data-theme="light"] {
+  --bg:#f3f6f8;--panel:#ffffff;--line:#d7e0e7;
+  --muted:#53697b;--ice:#406e90;--white:#172c3a;
+  --qa-accent:#406e90;--qa-focus:#527f9d;
+  color-scheme:light;
+}
+html[data-theme="light"] body {background:#f3f6f8;color:#172c3a}
+html[data-theme="light"] .sidebar {background:#fff;border-color:#d7e0e7}
+html[data-theme="light"] .nav.active {background:#e5edf3;color:#24516a}
+html[data-theme="light"] .nav:hover {background:#edf2f6;color:#24516a}
+html[data-theme="light"] .brandmark {background:#7198b5;color:#101820}
+html[data-theme="light"] :is(.main,.page,.hero h2,.hero p,.panel h3,.stat strong,.financial-card strong,.financial-heading h3) {color:#172c3a}
+html[data-theme="light"] .hero {background:#eaf0f4;border-color:#cbd8e1}
+html[data-theme="light"] :is(.steps>div,.panel,.tablepanel,.stat,.financial-panel,.financial-card,.form-section,.company-panel,.section-card,.management-card,.document-dialog,.auth-card) {background:#fff;border-color:#d7e0e7;color:#172c3a;box-shadow:0 2px 8px #172c3a0b}
+html[data-theme="light"] :is(.nav,.navlabel,.sidebar small,.subtitle,.panelhead p,.financial-heading p,.finance-note) {color:#53697b}
+html[data-theme="light"] :is(.tabletools,.tablewrap,.table-wrap,.table-container,table,tbody tr) {background:#fff;color:#172c3a}
+html[data-theme="light"] :is(thead,thead th,th) {background:#e7edf2;color:#29485d}
+html[data-theme="light"] :is(td,th) {border-color:#d7e0e7}
+html[data-theme="light"] tbody tr:hover {background:#edf3f7}
+html[data-theme="light"] :is(input,textarea,select,.tabletools input,.tabletools select,.theme-trigger,.theme-preference select,#v62HistoryQuery,#v62DocumentModal .v62-search input,#v62DocumentModal .v62-search select) {background:#fff;color:#172c3a;border-color:#a9bdcb;caret-color:#24516a;-webkit-text-fill-color:#172c3a}
+html[data-theme="light"] :is(input,textarea)::placeholder {color:#62798b}
+html[data-theme="light"] :is(.primary,button.primary) {background:#356987;color:#fff;border-color:#356987}
+html[data-theme="light"] :is(.primary,button.primary):hover {background:#24516a}
+html[data-theme="light"] :is(.secondary,.outline,.btn-secondary) {background:#fff;color:#24516a;border-color:#a9bdcb}
+html[data-theme="light"] :is(.theme-options,.custom-select-options,.dropdown-menu,[role="listbox"]) {background:#fff;color:#172c3a;border-color:#a9bdcb}
+html[data-theme="light"] .theme-options button {color:#172c3a}
+html[data-theme="light"] .theme-options button:is(:hover,:focus-visible,[aria-selected="true"]) {background:#e5edf3;color:#24516a}
+html[data-theme="light"] :is(.eyebrow,.navlabel,.breadcrumb,.local) {color:#406e90}
+html[data-theme="light"] #v62DocumentModal {background:#fff;color:#172c3a;border-color:#a9bdcb}
+html[data-theme="light"] #v62DocumentModal :is(.v62-scroll,table,tbody,tr,td,h2,p) {background-color:#fff;color:#172c3a}
+html[data-theme="light"] #v62DocumentModal thead th {background:#e7edf2;color:#29485d}
+html[data-theme="light"] #v62DocumentModal :is(input,select,button) {background:#fff;color:#172c3a;border-color:#a9bdcb}
+html[data-theme="light"] #v62DocumentModal tbody tr:hover {background:#edf3f7}
+/* Preserva as cores semânticas de validação: verde, amarelo, vermelho e azul. */
+html[data-theme="dark"] :is(.tag.OK,.tag.VALIDADO) {background:#173d31;color:#70d9aa}
+html[data-theme="dark"] .tag.FALTANTE {background:#46351d;color:#f3bc64}
+html[data-theme="dark"] .tag.DIVERGENTE {background:#492632;color:#fa879a}
+html[data-theme="dark"] .tag.CONFERIR {background:#234251;color:#a8ddeb}
+html[data-theme="light"] :is(.tag.OK,.tag.VALIDADO) {background:#d8f4e4;color:#12633d}
+html[data-theme="light"] .tag.FALTANTE {background:#fff0cd;color:#815100}
+html[data-theme="light"] .tag.DIVERGENTE {background:#ffe0e5;color:#a2263d}
+html[data-theme="light"] .tag.CONFERIR {background:#d9eef7;color:#1c6079}
+/* Geometria mais discreta; mantém a responsividade existente. */
+:is(.panel,.stat,.steps>div,.financial-card,.form-section,.company-panel,.section-card,.management-card,.tablepanel) {border-radius:10px}
+:is(.primary,.secondary,.outline,.nav,input,select,textarea) {border-radius:7px}
+
+/* NEXFIS | Grafite natural baseado na amostra fornecida (#141615) */
+:root {--bg:#141615;--panel:#1c201e;--line:#38413e;--muted:#a1ada7;--ice:#a7c0cb;--white:#f1f4f1}
+body {background:var(--bg)}
+.layout {display:block;min-height:100vh}
+.main {width:100%;min-width:0;padding:0 34px 48px 76px}
+.nexfis-topbar {position:sticky;top:0;z-index:1100;min-height:72px;width:100%;padding:12px 28px 12px 78px;background:#202421;border-bottom:1px solid #3a433e;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nexfis-topbar-brand,.nexfis-topbar-actions {display:flex;align-items:center;gap:12px}
+.nexfis-topbar-brand {font-weight:750;font-size:16px;color:#f2f4f2}
+.nexfis-topbar-logo {width:34px;height:34px;border-radius:9px;background:#7895a5;color:#101615;display:grid;place-items:center;font-weight:900}
+.nexfis-topbar .theme-preference {display:flex;align-items:center;gap:9px;margin:0;padding:0;border:0;background:transparent}
+.nexfis-topbar .theme-preference label {font-size:12px;letter-spacing:0;color:#e1e8e3}
+.nexfis-topbar .theme-dropdown {min-width:175px}
+.nexfis-topbar .theme-trigger {min-height:37px;background:#252c29;border:1px solid #47544e;border-radius:8px;color:#f0f4f0}
+.nexfis-topbar .theme-options {z-index:1300}
+.nexfis-logout {background:transparent;border:1px solid #47544e;border-radius:8px;padding:9px 14px;color:#f0f4f0;font-weight:600}
+.nexfis-logout:hover {background:#333d37}
+.nexfis-original-header {display:none}
+.nexfis-menu-toggle {position:fixed;top:85px;left:12px;z-index:1301;width:43px;height:43px;background:#252c29;border:1px solid #7895a5;border-radius:11px;color:#bad0d8;font-size:22px;display:grid;place-items:center;box-shadow:0 4px 16px #0004}
+.nexfis-menu-toggle:hover,.nexfis-menu-toggle:focus-visible {background:#34423c;outline:2px solid #7895a5;outline-offset:2px}
+.nexfis-sidebar {position:fixed!important;top:80px!important;left:54px!important;z-index:1300;width:290px!important;max-width:calc(100vw - 65px);height:min(770px,calc(100dvh - 92px))!important;overflow-y:auto;background:#202421!important;border:1px solid #414b44!important;border-radius:15px;padding:23px 18px!important;box-shadow:0 18px 40px #0008;display:flex!important;flex-direction:column!important;transform:translateX(-10px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s}
+body.nexfis-menu-open .nexfis-sidebar {transform:translateX(0);opacity:1;visibility:visible;pointer-events:auto}
+.nexfis-sidebar .brand {margin:0 6px 22px}
+.nexfis-sidebar .brandmark {background:linear-gradient(135deg,#b0c5cd,#597c8e)}
+.nexfis-sidebar .nav {display:block;width:100%;padding:12px 14px;margin:2px 0;color:#d0dad3;border-radius:9px}
+.nexfis-sidebar .nav:hover {background:#303c36}
+.nexfis-sidebar .nav.active {background:#344c53;color:#dcecf0}
+.nexfis-sidebar .sidebarbottom {margin-top:auto}
+.nexfis-menu-backdrop {position:fixed;inset:0;z-index:1299;background:#0009}
+.nexfis-menu-backdrop[hidden] {display:none!important}
+html[data-theme="light"] .nexfis-topbar {background:#f4f6f3;border-color:#d4dbd5}
+html[data-theme="light"] .nexfis-topbar-brand,html[data-theme="light"] .nexfis-topbar .theme-preference label {color:#23302a}
+html[data-theme="light"] .nexfis-sidebar {background:#f4f6f3!important;border-color:#cbd5ce!important}
+html[data-theme="light"] .nexfis-menu-toggle {background:#f4f6f3;color:#314c59}
+html[data-theme="light"] .nexfis-logout {color:#23302a;border-color:#b9c8bf}
+html[data-theme="light"] .nexfis-topbar .theme-trigger {background:#fff;color:#23302a;border-color:#b9c8bf}
+html[data-theme="light"] .nexfis-sidebar .nav.active {background:#d9e7e9;color:#294d5e}
+@media(max-width:760px) {
+ .main {padding:0 14px 32px}
+ .nexfis-topbar {padding:10px 12px 10px 62px;min-height:62px}
+ .nexfis-menu-toggle {top:10px;left:9px}
+ .nexfis-sidebar {top:8px!important;left:7px!important;width:min(320px,calc(100vw - 14px))!important;max-width:calc(100vw - 14px);height:calc(100dvh - 16px)!important;padding-top:64px!important}
+ .nexfis-topbar .theme-preference label {display:none}
+ .nexfis-topbar .theme-dropdown {min-width:105px;width:125px}
+ .nexfis-topbar .theme-trigger {font-size:11px;padding:8px}
+ .nexfis-topbar-actions {gap:6px}
+ .nexfis-logout {padding:8px 10px}
+}
+@media(max-width:370px) {.nexfis-topbar-brand {font-size:13px}.nexfis-topbar .theme-dropdown {width:105px;min-width:105px}}
+@media(prefers-reduced-motion:reduce){.nexfis-sidebar{transition:none}}
+
+/* Correções da barra superior e menu de temas */
+.nexfis-topbar {position:sticky!important;top:0!important;margin:0!important;width:100%!important;min-height:72px;overflow:visible!important;isolation:isolate}
+.nexfis-topbar-actions {position:relative;z-index:3;align-self:center}
+.nexfis-topbar .theme-dropdown {position:relative;z-index:4}
+.nexfis-topbar .theme-options {position:absolute!important;top:calc(100% + 7px)!important;bottom:auto!important;left:auto!important;right:0!important;min-width:max(100%,210px);max-height:min(260px,60vh);overflow-y:auto;z-index:9999!important;background:#252c29!important;border:1px solid #52655d!important;box-shadow:0 12px 30px #0009!important}
+.nexfis-topbar .theme-options button {color:#eaf1ed!important}
+.nexfis-topbar .theme-options button:hover,.nexfis-topbar .theme-options button[aria-selected="true"] {background:#344c53!important;color:#f5fafb!important}
+.nexfis-topbar .theme-preference {margin:0!important}
+#validacao .actionbar.nexfis-run-only {display:flex!important;justify-content:flex-end!important;align-items:center!important;padding:12px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;margin-top:10px!important}
+#validacao .actionbar.nexfis-run-only #run {min-height:46px}
+html[data-theme="light"] .nexfis-topbar .theme-options {background:#fff!important;border-color:#b9c8bf!important}
+html[data-theme="light"] .nexfis-topbar .theme-options button {color:#23302a!important}
+html[data-theme="light"] .nexfis-topbar .theme-options button:hover,html[data-theme="light"] .nexfis-topbar .theme-options button[aria-selected="true"] {background:#d9e7e9!important;color:#294d5e!important}
+@media(max-width:760px){#validacao .actionbar.nexfis-run-only #run{width:100%}}
+
+/* Ajuste pontual: cabeçalho realmente de borda a borda, mantendo respiro no conteúdo. */
+html,body,.layout {width:100%;max-width:100%;margin:0}
+.main {width:100%;max-width:100%;padding:0 0 48px!important}
+.main > .page {padding-left:clamp(16px,4vw,76px);padding-right:clamp(16px,4vw,76px)}
+.main > .nexfis-topbar {left:0;right:0;width:100%!important;max-width:100%;margin:0!important;padding-left:clamp(72px,4.5vw,86px)!important;padding-right:clamp(16px,3vw,50px)!important;border-radius:0!important}
+/* Resultados: três controles de largura e altura idênticas. */
+.nexfis-audit-actions {display:grid!important;grid-template-columns:repeat(3,minmax(0,185px));align-items:stretch;gap:8px}
+.nexfis-audit-actions > #export,.nexfis-audit-actions > #exportPdf,.nexfis-audit-actions > #auditModeDropdown {width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;box-sizing:border-box}
+.nexfis-audit-actions > #export,.nexfis-audit-actions > #exportPdf,.nexfis-audit-actions .audit-mode-trigger {display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap;padding:0 10px!important;line-height:1.2!important}
+.nexfis-audit-actions .audit-mode-trigger {width:100%!important;height:44px!important;min-height:44px!important;justify-content:space-between!important}
+.nexfis-audit-actions .audit-mode-trigger span {flex:0 0 auto}
+@media(max-width:720px){.nexfis-results-heading{align-items:stretch;flex-direction:column}.nexfis-audit-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.nexfis-audit-actions > #export,.nexfis-audit-actions > #exportPdf,.nexfis-audit-actions .audit-mode-trigger{font-size:11px!important;white-space:normal}}
+@media(max-width:430px){.nexfis-audit-actions{grid-template-columns:1fr}.nexfis-audit-actions > #export,.nexfis-audit-actions > #exportPdf,.nexfis-audit-actions > #auditModeDropdown{width:100%!important}}
+
+/* NEXFIS - correções responsivas para celulares, tablets, dobráveis e desktop */
+html {box-sizing:border-box;overflow-x:clip}
+*,*::before,*::after {box-sizing:inherit}
+body,.layout,.main {min-width:0;max-width:100%}
+body {overflow-x:clip}
+.main > .page {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.main > .page :is(.panel,.stat,.card,.tablepanel,.tablewrap,.upload,.dropzone,.actionbar,.results,.v62-scroll) {max-width:100%;min-width:0}
+.main > .page :is(img,svg,canvas,video) {max-width:100%}
+.main > .page :is(input,select,textarea) {max-width:100%;min-width:0}
+.tablewrap,.tablepanel,.v62-scroll {overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.nexfis-topbar {box-sizing:border-box!important;min-width:0;max-width:100vw!important}
+.nexfis-topbar-brand {min-width:0;white-space:nowrap}
+.nexfis-topbar-actions {min-width:0;flex-shrink:0}
+.nexfis-menu-toggle {top:105px!important;left:12px!important;width:44px;height:44px;line-height:1;touch-action:manipulation}
+.nexfis-sidebar {box-sizing:border-box!important;top:105px!important;left:12px!important;width:min(330px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;max-height:calc(100vh - 117px)!important;max-height:calc(100dvh - 117px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#647c86 transparent;padding:20px 16px!important}
+.nexfis-sidebar .brand {padding-left:48px;margin:0 0 22px!important;min-height:46px}
+.nexfis-sidebar .brandmark {flex-shrink:0}
+.nexfis-sidebar .nav {white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.nexfis-sidebar .sidebarbottom {flex-shrink:0}
+body.nexfis-menu-open .nexfis-menu-toggle {top:115px!important;left:24px!important}
+.nexfis-menu-backdrop {touch-action:manipulation}
+@media (hover:none), (pointer:coarse) {.nexfis-menu-toggle,.nexfis-sidebar .nav {min-height:44px}}
+@media (max-width:1024px) {
+ .main > .page {padding-left:clamp(14px,3vw,30px)!important;padding-right:clamp(14px,3vw,30px)!important}
+ .main > .page :is(.stats,.stats-grid,.dashboard-stats,.summary-grid) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px) {
+ .nexfis-topbar {min-height:68px!important;padding:10px 14px 10px 64px!important;gap:8px!important}
+ .nexfis-topbar .theme-preference {gap:0!important}
+ .nexfis-topbar .theme-dropdown {min-width:0!important;width:clamp(112px,33vw,170px)!important}
+ .nexfis-topbar .theme-trigger {min-width:0;width:100%;white-space:normal;font-size:11px!important}
+ .nexfis-menu-toggle {top:82px!important;left:12px!important}
+ .nexfis-sidebar {top:82px!important;left:12px!important;max-height:calc(100dvh - 94px)!important;height:auto!important;padding:16px!important}
+ body.nexfis-menu-open .nexfis-menu-toggle {top:92px!important;left:24px!important}
+ .main > .page {padding:24px 14px 36px!important}
+ .main > .page h1 {font-size:clamp(28px,7vw,42px);line-height:1.14}
+ .main > .page :is(.form-grid,.formgrid,.upload-grid,.uploadgrid,.cards,.stats,.stats-grid,.dashboard-stats,.summary-grid) {grid-template-columns:repeat(1,minmax(0,1fr))}
+ .main > .page .actionbar {flex-wrap:wrap;gap:10px}
+ .main > .page .actionbar > * {min-width:0}
+ .v62-modal {width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;max-height:calc(100dvh - 20px)!important;overflow:auto}
+}
+@media (max-width:480px) {
+ .nexfis-topbar {padding-left:62px!important;padding-right:10px!important}
+ .nexfis-topbar-brand {font-size:13px;gap:7px}
+ .nexfis-topbar-logo {width:30px;height:30px}
+ .nexfis-topbar .theme-dropdown {width:120px!important}
+ .main > .page {padding:20px 12px 32px!important}
+ .main > .page :is(.panel,.card,.tablepanel) {max-width:100%}
+ .nexfis-audit-actions {grid-template-columns:minmax(0,1fr)!important}
+ .nexfis-audit-actions > * {width:100%!important}
+ .v62-search {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .v62-search > * {min-width:0!important;width:100%!important}
+}
+@media (max-width:320px) {.nexfis-topbar-brand span:last-child {font-size:11px}.nexfis-topbar .theme-dropdown {width:104px!important}}
+@media (max-height:440px) and (orientation:landscape) {
+ .nexfis-sidebar {top:12px!important;max-height:calc(100dvh - 74px)!important}
+ .nexfis-menu-toggle {top:75px!important}
+ body.nexfis-menu-open .nexfis-menu-toggle {top:80px!important}
+}
+
+/* NEXFIS - painel de trabalho compacto, sem banner promocional */
+#dashboard.nexfis-overview {max-width:1480px;margin:0 auto;padding-top:30px}
+.nexfis-overview .overview-heading {display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 24px}
+.nexfis-overview .overview-heading h1 {font-size:clamp(24px,2.3vw,32px);font-weight:700;line-height:1.2;margin:0 0 7px;letter-spacing:-.5px;color:var(--white)}
+.nexfis-overview .overview-heading p {margin:0;color:var(--muted);font-size:13px}
+.nexfis-overview .overview-heading .primary {flex-shrink:0;padding:12px 18px;border-radius:8px;box-shadow:none;font-size:13px;font-weight:650}
+.nexfis-overview .overview-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 8px}
+.nexfis-overview .overview-stats .stat {min-width:0;min-height:104px;padding:18px 20px;background:#202723;border:1px solid #3b4641;border-radius:9px;box-shadow:none}
+.nexfis-overview .overview-stats .stat span {display:block;color:#b1beb8;font-size:12px}
+.nexfis-overview .overview-stats .stat strong {display:block;margin:12px 0 0;font:700 27px/1.1 system-ui,sans-serif;color:#eef2ef}
+.nexfis-overview .cumulative-note {margin:10px 0 24px;color:var(--muted);font-size:12px}
+.nexfis-overview .overview-recent {border:1px solid #3b4641;border-radius:10px;padding:20px;background:#181d1a}
+.nexfis-overview .overview-recent-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.nexfis-overview .overview-recent h2 {margin:0;font-size:16px;font-weight:650;color:var(--white)}
+.nexfis-overview .overview-recent-head button {padding:8px 12px;font-size:12px}
+.nexfis-overview .overview-recent-scroll {max-width:100%;overflow-x:auto}
+.nexfis-overview .overview-recent table {width:100%;border-collapse:collapse;min-width:530px;font-size:12px}
+.nexfis-overview .overview-recent th,.nexfis-overview .overview-recent td {padding:13px 10px;text-align:left;border-bottom:1px solid #35403a;white-space:normal;overflow-wrap:anywhere}
+.nexfis-overview .overview-recent th {font-weight:500;color:#aebdb5}
+.nexfis-overview .overview-recent td {color:#d7e1dc}
+.nexfis-overview .overview-recent tr:last-child td {border-bottom:0}
+html[data-theme="light"] .nexfis-overview .overview-stats .stat,html[data-theme="light"] .nexfis-overview .overview-recent {background:#f6f8f6;border-color:#d0dad3}
+html[data-theme="light"] .nexfis-overview .overview-stats .stat strong,html[data-theme="light"] .nexfis-overview .overview-heading h1,html[data-theme="light"] .nexfis-overview .overview-recent h2 {color:#26332d}
+html[data-theme="light"] .nexfis-overview .overview-stats .stat span,html[data-theme="light"] .nexfis-overview .overview-recent td {color:#44584d}
+html[data-theme="light"] .nexfis-overview .overview-recent th,html[data-theme="light"] .nexfis-overview .overview-recent td {border-color:#d0dad3}
+@media(max-width:620px) {.nexfis-overview .overview-heading {align-items:flex-start;flex-direction:column}.nexfis-overview .overview-heading .primary {width:100%}.nexfis-overview .overview-stats {grid-template-columns:1fr}.nexfis-overview .overview-stats .stat {min-height:85px}.nexfis-overview .overview-recent {padding:14px}}
+
+/* NEXFIS — tela de validação, linguagem visual corporativa */
+#validacao {max-width:1480px;margin:0 auto;padding-top:30px}
+#validacao .nexfis-validation-heading {margin-bottom:26px}
+#validacao .nexfis-validation-heading h1 {font:700 clamp(24px,2.3vw,32px)/1.2 'DM Sans',Arial,sans-serif;letter-spacing:-.5px;margin:0 0 8px;color:var(--white)}
+#validacao .nexfis-validation-heading .subtitle {font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+#validacao .uploadgrid {gap:14px;align-items:stretch}
+#validacao .uploadgrid > .panel {padding:20px;background:#1d2529;border:1px solid #36464d;border-radius:9px;box-shadow:none}
+#validacao .panelhead {align-items:center}
+#validacao .panelhead h3 {font:650 15px/1.4 'DM Sans',Arial,sans-serif;margin:0 0 4px}
+#validacao .panelhead p {font-size:12px;line-height:1.5}
+#validacao .pill {font-size:10px;font-weight:600;letter-spacing:0;border-radius:5px;padding:5px 8px;background:#293b44;color:#a6c2cf}
+#validacao .pill.muted {background:#2b3438;color:#b1bdc3}
+#validacao .drop {min-height:112px;margin-top:18px;padding:18px 14px;gap:7px;background:#192227;border:1px dashed #4c606a;border-radius:7px;transition:background .15s,border-color .15s}
+#validacao .drop:hover,#validacao .drop:focus-within {background:#223039;border-color:#7895a5}
+#validacao .drop b {font-size:13px;font-weight:600;color:#dce6e9}
+#validacao .drop small {font-size:11px;color:#99adb8}
+#validacao .fileinfo {margin-top:12px;font-size:12px;color:#9fb1ba}
+#validacao .nexfis-run-only {padding:0;margin:18px 0 24px;background:none;border:0;box-shadow:none;justify-content:flex-end}
+#validacao .nexfis-run-only #run {min-height:42px;padding:10px 20px;border-radius:7px;box-shadow:none}
+html[data-theme="light"] #validacao .uploadgrid > .panel {background:#f7f9fa;border-color:#c9d4da}
+html[data-theme="light"] #validacao .drop {background:#f0f4f6;border-color:#a7b9c3}
+html[data-theme="light"] #validacao .drop:hover {background:#e8f0f3;border-color:#6c8b9b}
+html[data-theme="light"] #validacao .drop b {color:#253b48}
+html[data-theme="light"] #validacao .drop small,html[data-theme="light"] #validacao .fileinfo {color:#58707e}
+html[data-theme="light"] #validacao .nexfis-validation-heading h1 {color:#26333d}
+@media(max-width:760px) {#validacao .uploadgrid {grid-template-columns:minmax(0,1fr)}#validacao .nexfis-run-only #run {width:100%}}
+
+/* NEXFIS: remove o rodape decorativo em todas as telas. */
+footer, .app-footer, .page-footer, .site-footer { display: none !important; }
+
+/* NEXFIS — Histórico corporativo, sem alterações nas rotas ou dados fiscais */
+.nexfis-history {max-width:none;}
+.nexfis-history .history-shell {width:100%;max-width:1400px;margin:0 auto;padding:8px 0 32px;color:var(--white,#eef2f3)}
+.nexfis-history .history-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line,#35423e)}
+.nexfis-history .history-heading h1 {font-family:inherit;font-size:clamp(22px,2.1vw,29px);font-weight:700;letter-spacing:-.6px;line-height:1.25;margin:0 0 7px;color:inherit;background:none;-webkit-text-fill-color:currentColor}
+.nexfis-history .history-heading p {font-size:13px;color:var(--muted,#9da9a9);margin:0;line-height:1.5}
+.nexfis-history .history-total {flex:none;white-space:nowrap;background:#273740;color:#bfd3df;border-radius:8px;padding:9px 12px;font-size:12px}
+.nexfis-history .history-filters {padding:22px 0 16px}
+.nexfis-history .history-filters h2 {font-size:14px;font-weight:600;margin:0 0 12px;color:inherit}
+.nexfis-history .history-filter-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,260px);gap:10px}
+.nexfis-history .history-filter-fields input {width:100%;min-width:0;height:43px;padding:10px 12px;border:1px solid #43534f;border-radius:8px;background:#202725;color:#eef2f3;box-sizing:border-box}
+.nexfis-history .history-date-wrap {position:relative;min-width:0}
+.nexfis-history #v62HistoryDate {padding-right:46px}
+.nexfis-history #v62HistoryCalendar {position:absolute;right:3px;top:3px;width:37px;height:37px;min-width:0;padding:6px;background:transparent;border:0;color:inherit;cursor:pointer;color-scheme:dark}
+.nexfis-history .history-filter-actions {display:flex;justify-content:flex-end;margin-top:10px}
+.nexfis-history #v62HistorySearch {height:40px;padding:0 22px;background:#7895a5;border:1px solid #7895a5;border-radius:8px;color:#101820;font-weight:600}
+.nexfis-history .history-list {border:1px solid #3b4844;border-radius:12px;overflow:hidden;background:#141a18}
+.nexfis-history .history-list-header {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 16px;background:#26322e;font-size:12px;font-weight:700;color:#d8e2df}
+.nexfis-history .history-list-header span:last-child {text-align:right;min-width:224px}
+.nexfis-history .history-entry {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px;border-top:1px solid #35433e}
+.nexfis-history .history-entry:first-child {border-top:0}
+.nexfis-history .history-entry-info {min-width:0}
+.nexfis-history .history-entry-title {font-size:14px;font-weight:600;overflow-wrap:anywhere;color:#eef2f3}
+.nexfis-history .history-entry-meta {font-size:12px;color:#a4b4b5;margin-top:5px}
+.nexfis-history .history-entry-detail {font-size:11px;color:#829a9d;margin-top:6px;line-height:1.5}
+.nexfis-history .history-entry-actions {display:flex;gap:8px;align-items:center}
+.nexfis-history .history-entry-actions button {width:106px;min-width:106px;height:36px;min-height:36px;margin:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font-size:12px;border-radius:7px;background:#263b46;border:1px solid #476174;color:#d6e4ea}
+.nexfis-history .history-empty {padding:24px 16px;color:#a4b4b5;font-size:13px}
+.nexfis-history .history-pagination {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;color:var(--muted,#9da9a9);font-size:12px}
+.nexfis-history .history-page-buttons {display:flex;gap:8px}
+.nexfis-history .history-page-buttons button {min-height:36px;padding:6px 12px;border-radius:7px}
+.nexfis-history .history-page-buttons button:disabled {opacity:.4;cursor:default}
+html[data-theme="light"] .nexfis-history .history-list {background:#fff;border-color:#cbd5d8}
+html[data-theme="light"] .nexfis-history .history-list-header {background:#e8eff0;color:#263b42}
+html[data-theme="light"] .nexfis-history .history-entry {border-color:#dce5e6}
+html[data-theme="light"] .nexfis-history .history-entry-title {color:#172a30}
+html[data-theme="light"] .nexfis-history .history-entry-meta,html[data-theme="light"] .nexfis-history .history-entry-detail {color:#5e737c}
+html[data-theme="light"] .nexfis-history .history-total {background:#e8eff0;color:#344f5b}
+html[data-theme="light"] .nexfis-history .history-filter-fields input {background:#fff;color:#172a30;border-color:#b5c5cb}
+html[data-theme="light"] .nexfis-history #v62HistoryCalendar {color-scheme:light}
+@media(max-width:700px) {
+ .nexfis-history .history-heading {gap:10px}
+ .nexfis-history .history-total {padding:7px 9px;font-size:11px}
+ .nexfis-history .history-filter-fields {grid-template-columns:1fr}
+ .nexfis-history .history-list-header span:last-child {min-width:0}
+ .nexfis-history .history-entry {grid-template-columns:1fr;gap:12px}
+ .nexfis-history .history-entry-actions {flex-wrap:wrap}
+ .nexfis-history .history-entry-actions button {flex:1;min-width:0;width:auto}
+ .nexfis-history .history-entry-detail {overflow-wrap:anywhere}
+}
+
+/* NEXFIS — auditoria corporativa */
+.nexfis-audit .audit-shell{background:var(--panel,#151b1a);border:1px solid var(--line,#36413f);border-radius:16px;padding:22px;max-width:100%;color:var(--text,#e9eeee)}
+.nexfis-audit .audit-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line,#36413f);padding-bottom:20px}
+.nexfis-audit .audit-heading h1{font-size:clamp(21px,2vw,27px);font-weight:700;line-height:1.3;letter-spacing:-.025em;margin:0;color:var(--text,#e9eeee);background:none;-webkit-text-fill-color:currentColor}
+.nexfis-audit .audit-heading p{font-size:13px;color:var(--muted,#9caaaa);margin:6px 0 0}
+.nexfis-audit .audit-heading button{flex-shrink:0}
+.nexfis-audit .audit-status{font-size:13px;margin:12px 0;color:var(--muted,#9caaaa)}
+.nexfis-audit .audit-status:empty{display:none}
+.nexfis-audit .audit-subheading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
+.nexfis-audit .audit-subheading h2{font-size:14px;font-weight:650;margin:0;color:var(--text,#e9eeee)}
+.nexfis-audit .audit-subheading span{font-size:12px;color:var(--muted,#9caaaa)}
+.nexfis-audit .audit-events{border:1px solid var(--line,#36413f);border-radius:10px;overflow:hidden}
+.nexfis-audit .audit-event{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px;border-bottom:1px solid var(--line,#36413f)}
+.nexfis-audit .audit-event:last-child{border-bottom:0}
+.nexfis-audit .audit-event-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.nexfis-audit .audit-event-main strong{font-size:13px;font-weight:650;color:var(--text,#e9eeee)}
+.nexfis-audit .audit-event-main span{font-size:12px;color:var(--muted,#9caaaa);overflow-wrap:anywhere}
+.nexfis-audit .audit-detail-button{flex-shrink:0;min-width:90px}
+.nexfis-audit .audit-empty{padding:18px;color:var(--muted,#9caaaa)}
+.nexfis-audit .audit-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;color:var(--muted,#9caaaa);font-size:12px}
+.audit-details-dialog{background:var(--panel,#202725);color:var(--text,#e9eeee);border:1px solid var(--line,#465350);border-radius:12px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:85vh;overflow:auto}
+.audit-details-dialog::backdrop{background:rgba(0,0,0,.65)}
+.audit-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.audit-dialog-head h2{font-size:19px;margin:0}
+.audit-details-dialog dl{display:grid;grid-template-columns:125px minmax(0,1fr);gap:12px;margin-top:20px;font-size:13px}
+.audit-details-dialog dt{color:var(--muted,#9caaaa)}
+.audit-details-dialog dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.nexfis-audit .audit-shell{padding:14px}.nexfis-audit .audit-heading{align-items:flex-start;flex-direction:column}.nexfis-audit .audit-heading button{width:100%}.audit-details-dialog dl{grid-template-columns:1fr;gap:5px}.audit-details-dialog dd{margin-bottom:12px}}
+
+/* NEXFIS — Gestão e segurança: interface corporativa, sem alterações funcionais */
+.nexfis-management{max-width:none;min-width:0}
+.nexfis-management .management-shell{width:100%;max-width:1400px;margin:0 auto;padding:8px 0 40px}
+.nexfis-management .management-topline{padding:0 0 22px;border-bottom:1px solid #35433f;margin-bottom:24px}
+.nexfis-management .management-topline h1{margin:0 0 7px;font:700 clamp(23px,2.1vw,30px)/1.25 Manrope,Arial,sans-serif;letter-spacing:-.6px;color:#e8eded;background:none;-webkit-text-fill-color:currentColor}
+.nexfis-management .management-topline p{margin:0;font-size:13px;line-height:1.6;color:#a5b2b4}
+.nexfis-management .management-backup-card{background:#1e2624;border:1px solid #3b4a46;border-radius:11px;overflow:hidden;max-width:100%}
+.nexfis-management .management-backup-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px;border-bottom:1px solid #3b4a46}
+.nexfis-management .management-backup-header h2{margin:0 0 5px;color:#e8eded;font-size:16px;font-weight:700;line-height:1.4}
+.nexfis-management .management-backup-header p{margin:0;color:#a8b5b7;font-size:12px;line-height:1.6}
+.nexfis-management .management-backup-tag{flex:none;color:#bbced6;background:#293b43;border-radius:6px;padding:7px 10px;font-size:11px;white-space:nowrap}
+.nexfis-management .management-backup-body{padding:20px 24px 24px}
+.nexfis-management .management-backup-body>p:first-child{font-size:13px;color:#b5c1c2;line-height:1.65;max-width:690px;margin:0 0 20px}
+.nexfis-management .management-backup-btn{background:#7895a5!important;border:1px solid #7895a5!important;border-radius:7px!important;color:#101b21!important;font-size:12px;font-weight:700;min-height:40px;padding:9px 18px!important;box-shadow:none!important}
+.nexfis-management .management-backup-btn:hover{background:#94afbe!important}
+.nexfis-management #backupMessage{margin:12px 0 0;color:#a7c8d5;font-size:12px}
+.nexfis-management #backupMessage:empty{display:none}
+html[data-theme="light"] .nexfis-management .management-topline{border-color:#d2dbdc}
+html[data-theme="light"] .nexfis-management .management-topline h1,html[data-theme="light"] .nexfis-management .management-backup-header h2{color:#1d3037}
+html[data-theme="light"] .nexfis-management .management-topline p,html[data-theme="light"] .nexfis-management .management-backup-header p,html[data-theme="light"] .nexfis-management .management-backup-body>p:first-child{color:#536b73}
+html[data-theme="light"] .nexfis-management .management-backup-card{background:#f6f8f8;border-color:#cbd7da}
+html[data-theme="light"] .nexfis-management .management-backup-header{border-color:#d6e0e2}
+html[data-theme="light"] .nexfis-management .management-backup-tag{background:#e4eef1;color:#3d5864}
+@media(max-width:600px){.nexfis-management .management-shell{padding:0 0 24px}.nexfis-management .management-backup-header{padding:17px;flex-wrap:wrap}.nexfis-management .management-backup-body{padding:17px}.nexfis-management .management-backup-btn{width:100%}}
+
+/* NEXFIS — identidade visual oficial conforme proposta de redesign (21/11/2026). */
+html[data-theme="dark"]{--bg:#07080a;--panel:#151820;--line:rgba(255,255,255,.07);--muted:#9aa3b2;--ice:#ff9a55;--white:#f3f5f8;--text:#f3f5f8;--accent:#ff6a00;color-scheme:dark}
+html[data-theme="dark"] body{background:linear-gradient(145deg,#07080a 0%,#101219 56%,#161920 100%) fixed;color:#f3f5f8}
+html[data-theme="dark"] .layout,html[data-theme="dark"] .main{background:transparent}
+html[data-theme="dark"] .nexfis-sidebar{background:linear-gradient(160deg,#090a0d,#151820 75%,#1c202b)!important;border-color:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] .nexfis-topbar{background:linear-gradient(105deg,#101218,#1b1d24)!important;border-color:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] .brandmark,html[data-theme="dark"] .nexfis-topbar-logo{background:linear-gradient(135deg,#ff7b1c,#e85300)!important;color:#090a0d!important;font-weight:900!important;box-shadow:none!important}
+/* Emblema vetorial completo em todos os pontos de identificação. */
+html[data-theme="dark"] .brandmark,html[data-theme="dark"] .nexfis-topbar-logo{background:#101219 url('/nexfis-logo.svg') center/contain no-repeat!important;font-size:0!important;color:transparent!important}
+html[data-theme="dark"] .nexfis-sidebar .nav{position:relative;color:#b7bec9!important;transition:background .15s,color .15s}
+html[data-theme="dark"] .nexfis-sidebar .nav:hover{background:rgba(255,106,0,.08)!important;color:#f3f5f8!important}
+html[data-theme="dark"] .nexfis-sidebar .nav.active{background:rgba(255,106,0,.14)!important;color:#ffad73!important}
+html[data-theme="dark"] .nexfis-sidebar .nav.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:#ff6a00}
+html[data-theme="dark"] .navlabel,html[data-theme="dark"] .eyebrow{color:#b1a7a0!important}
+html[data-theme="dark"] .sidebarbottom{border-color:rgba(255,255,255,.07)!important;color:#9aa3b2!important}
+html[data-theme="dark"] :is(.panel,.stat,.card,.tablepanel,.overview-recent,.history-list,.audit-shell,.management-backup-card,.uploadgrid>.panel){background:#151820!important;border-color:rgba(255,255,255,.07)!important;box-shadow:none!important}
+html[data-theme="dark"] .nexfis-overview .overview-stats .stat,html[data-theme="dark"] .nexfis-overview .overview-recent,html[data-theme="dark"] .nexfis-management .management-backup-card,html[data-theme="dark"] .nexfis-audit .audit-shell,html[data-theme="dark"] .nexfis-history .history-list{background:#1c202b!important;border-color:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] .nexfis-overview .overview-stats .stat span,html[data-theme="dark"] :is(.overview-heading,.history-heading,.audit-heading,.management-topline) p{color:#9aa3b2!important}
+html[data-theme="dark"] .nexfis-overview .overview-stats .stat strong{color:#f3f5f8!important;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] :is(.stat strong,td,.history-entry-meta,.audit-event-main span){font-variant-numeric:tabular-nums}
+html[data-theme="dark"] :is(.primary,button.primary,.management-backup-btn){background:linear-gradient(135deg,#ff7b1c,#e85300)!important;border:1px solid #e85300!important;color:#090a0d!important;box-shadow:none!important;font-weight:700!important}
+html[data-theme="dark"] :is(.primary,button.primary,.management-backup-btn):hover{filter:brightness(1.12)}
+html[data-theme="dark"] :is(.theme-trigger,.theme-options,.history-filter-fields input,input,select,textarea){background-color:#1c202b;color:#f3f5f8;border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] :is(input,select,textarea,button):focus-visible{outline:2px solid #ff7b1c;outline-offset:2px}
+html[data-theme="dark"] :is(.history-list-header,thead th){background:#242833!important;color:#cbd1da!important}
+html[data-theme="dark"] :is(.history-entry,.audit-event,tbody tr){border-color:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] :is(.history-entry-title,.audit-event-main strong,.management-backup-header h2){color:#f3f5f8!important}
+html[data-theme="dark"] :is(.history-entry-meta,.history-entry-detail,.audit-event-main span,.management-backup-header p,.management-backup-body>p:first-child){color:#9aa3b2!important}
+html[data-theme="dark"] .management-backup-header{border-color:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] .management-backup-tag{background:rgba(255,106,0,.12)!important;color:#ffad73!important}
+html[data-theme="dark"] #validacao .drop{background:#10131a!important;border-color:#3b3f49!important}
+html[data-theme="dark"] #validacao .drop:hover{border-color:#ff6a00!important;background:#191a20!important}
+html[data-theme="dark"] .nexfis-menu-toggle{background:#1c202b!important;border-color:#45434a!important;color:#f3f5f8!important}
+html[data-theme="dark"] .nexfis-topbar .theme-trigger:hover{border-color:#ff6a00!important}
+html[data-theme="dark"] :is(.history-total,.history-entry-actions button,.audit-detail-button){border-color:#45434a!important}
+@media(max-width:700px){html[data-theme="dark"] .nexfis-sidebar{box-shadow:12px 10px 30px rgba(0,0,0,.45)!important}}
+
+/* NEXFIS — ajuste pontual de espaçamento entre Gestão e segurança e Acessos fiscais. */
+.nexfis-sidebar #navGestao + .navlabel {
+  margin-top: 18px;
+  margin-bottom: 5px;
+}
+.nexfis-sidebar #navGestao + .navlabel + .external-fiscal-link {
+  margin-top: 0;
+}
+
+
+/* NEXFIS: identidade unificada e contraste acessivel no modo claro. */
+html[data-theme="light"] {
+  --bg:#f5f6f7;
+  --panel:#ffffff;
+  --line:#cbd3d9;
+  --muted:#4e5c68;
+  --ice:#b94a00;
+  --white:#17212a;
+  --text:#17212a;
+  --accent:#e85300;
+  color-scheme:light;
+}
+html[data-theme="light"] body {background:#f5f6f7;color:#17212a}
+html[data-theme="light"] .brandmark,
+html[data-theme="light"] .nexfis-topbar-logo {
+  background:#101219 url('/nexfis-logo.svg') center/contain no-repeat!important;
+  color:transparent!important;
+  font-size:0!important;
+  box-shadow:none!important;
+}
+html[data-theme="light"] .nexfis-sidebar .nav.active {
+  background:rgba(255,106,0,.12)!important;
+  color:#a94300!important;
+  position:relative;
+}
+html[data-theme="light"] .nexfis-sidebar .nav.active::before {
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
+  border-radius:3px;background:#e85300;
+}
+html[data-theme="light"] .nexfis-sidebar .nav:hover {background:rgba(255,106,0,.07)!important;color:#8d3900!important}
+html[data-theme="light"] :is(.primary,button.primary,.management-backup-btn) {
+  background:linear-gradient(135deg,#ff7b1c,#e85300)!important;
+  border:1px solid #d94d00!important;
+  color:#090a0d!important;
+  font-weight:700!important;
+  box-shadow:none!important;
+}
+html[data-theme="light"] :is(input,select,textarea,button):focus-visible {outline:2px solid #e85300;outline-offset:2px}
+html[data-theme="light"] .nexfis-audit .audit-shell,
+html[data-theme="light"] .nexfis-audit .audit-events {background:#fff!important;color:#17212a!important;border-color:#cbd3d9!important}
+html[data-theme="light"] .nexfis-audit :is(.audit-heading h1,.audit-subheading h2,.audit-event-main strong) {
+  color:#17212a!important;-webkit-text-fill-color:#17212a!important;
+}
+html[data-theme="light"] .nexfis-audit :is(.audit-heading p,.audit-subheading span,.audit-event-main span,.audit-status,.audit-pagination) {color:#4e5c68!important}
+html[data-theme="light"] .nexfis-audit .audit-event {background:#fff!important;border-color:#d5dde2!important}
+html[data-theme="light"] .nexfis-audit .audit-event:nth-child(even){background:#f7f9fa!important}
+html[data-theme="light"] .audit-details-dialog {
+  background:#fff!important;
+  color:#17212a!important;
+  border-color:#b9c7d0!important;
+  --text:#17212a;
+  --muted:#4e5c68;
+  --panel:#fff;
+  --line:#cbd3d9;
+  color-scheme:light;
+}
+html[data-theme="light"] .audit-details-dialog :is(h2,dd,pre,code,strong) {color:#17212a!important;-webkit-text-fill-color:#17212a!important}
+html[data-theme="light"] .audit-details-dialog dt {color:#435463!important}
+html[data-theme="light"] .audit-details-dialog button {color:#253b49!important;border-color:#a8bbc8!important;background:#fff!important}
+html[data-theme="light"] .audit-details-dialog button:hover {background:#eef2f5!important}
+html[data-theme="light"] .audit-details-dialog::backdrop {background:rgba(0,0,0,.55)}
+
+/* NEXFIS — histórico: substituir integralmente os tons azulados antigos no tema claro. */
+html[data-theme="light"] .nexfis-history .history-shell{color:#202326!important}
+html[data-theme="light"] .nexfis-history .history-heading{border-bottom-color:#d8d8d6!important}
+html[data-theme="light"] .nexfis-history .history-heading h1{color:#202326!important;-webkit-text-fill-color:#202326!important}
+html[data-theme="light"] .nexfis-history .history-heading p,
+html[data-theme="light"] .nexfis-history .history-pagination{color:#5c6064!important}
+html[data-theme="light"] .nexfis-history .history-total{background:#fff1e7!important;color:#a54400!important;border:1px solid #f4d1b8!important}
+html[data-theme="light"] .nexfis-history .history-filters h2{color:#252525!important}
+html[data-theme="light"] .nexfis-history .history-filter-fields input{background:#fff!important;border:1px solid #c8c9c7!important;color:#242424!important;box-shadow:none!important}
+html[data-theme="light"] .nexfis-history .history-filter-fields input::placeholder{color:#727579!important;opacity:1}
+html[data-theme="light"] .nexfis-history .history-filter-fields input:focus{border-color:#e85300!important;outline:2px solid rgba(232,83,0,.17)!important;outline-offset:0}
+html[data-theme="light"] .nexfis-history #v62HistoryCalendar{background:transparent!important;border:0!important;color-scheme:light}
+html[data-theme="light"] .nexfis-history #v62HistorySearch{background:#f16a12!important;border-color:#df5b07!important;color:#171717!important;box-shadow:none!important}
+html[data-theme="light"] .nexfis-history #v62HistorySearch:hover{background:#ff812b!important}
+html[data-theme="light"] .nexfis-history .history-list{background:#fff!important;border-color:#d7d8d6!important}
+html[data-theme="light"] .nexfis-history .history-list-header{background:#f0efec!important;color:#3c3d3c!important}
+html[data-theme="light"] .nexfis-history .history-entry{background:#fff!important;border-color:#e2e1df!important}
+html[data-theme="light"] .nexfis-history .history-entry:nth-child(even){background:#faf9f7!important}
+html[data-theme="light"] .nexfis-history .history-entry-title{color:#232629!important}
+html[data-theme="light"] .nexfis-history .history-entry-meta{color:#555c60!important}
+html[data-theme="light"] .nexfis-history .history-entry-detail{color:#686d71!important}
+html[data-theme="light"] .nexfis-history .history-entry-actions button{background:#25282b!important;border-color:#25282b!important;color:#fff!important;box-shadow:none!important}
+html[data-theme="light"] .nexfis-history .history-entry-actions button:hover{background:#393d41!important;border-color:#393d41!important}
+html[data-theme="light"] .nexfis-history .history-page-buttons button{background:#fff!important;color:#303336!important;border:1px solid #c9c9c7!important}
+html[data-theme="light"] .nexfis-history .history-page-buttons button:disabled{background:#f4f4f2!important;color:#747779!important;opacity:.65}
+html[data-theme="light"] .nexfis-history .history-empty{color:#606367!important}
+
+/* A marca funciona como atalho para a visão geral. */
+button.nexfis-home-link {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+button.nexfis-topbar-brand {padding: 0;}
+button.nexfis-home-link:focus-visible {outline: 2px solid #ff6b0b;outline-offset: 5px;border-radius: 6px;}
+
+/* Histórico de validações: controles padronizados entre os temas claro e escuro. */
+html[data-theme="dark"] .nexfis-history .history-total {
+  background:#fff1e7!important;
+  color:#a54400!important;
+  border:1px solid #f4d1b8!important;
+}
+html[data-theme="dark"] .nexfis-history #v62HistorySearch {
+  background:#f16a12!important;
+  border:1px solid #df5b07!important;
+  color:#171717!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] .nexfis-history #v62HistorySearch:hover {
+  background:#ff812b!important;
+}
+html[data-theme="dark"] .nexfis-history .history-entry-actions button {
+  background:#25282b!important;
+  border:1px solid #45434a!important;
+  color:#fff!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] .nexfis-history .history-entry-actions button:hover {
+  background:#393d41!important;
+  border-color:#55585b!important;
+}
+html[data-theme="dark"] .nexfis-history :is(#v62HistorySearch,.history-entry-actions button):focus-visible {
+  outline:2px solid #ff812b!important;
+  outline-offset:2px;
+}
+
+/* Ajuste exclusivo para telas responsivas: menu acima do título, sem sobreposição. */
+@media (max-width:760px) {
+  .nexfis-menu-toggle {top:15px!important;left:12px!important;}
+  body.nexfis-menu-open .nexfis-menu-toggle {top:15px!important;left:24px!important;}
+}
+@media (max-width:760px) and (max-height:440px) and (orientation:landscape) {
+  .nexfis-menu-toggle,body.nexfis-menu-open .nexfis-menu-toggle {top:12px!important;}
+}
+
+/* Erros individuais de importação */
+.validation-file-errors {margin:16px 0;padding:16px;border:1px solid #9b6040;border-radius:10px;background:rgba(150,85,40,.08);color:inherit;}
+.validation-file-errors[hidden]{display:none;}
+.validation-file-errors ul{max-height:260px;overflow:auto;margin:10px 0 0;padding-left:22px;}
+.validation-file-errors li{margin:8px 0;overflow-wrap:anywhere;line-height:1.5;}
+
+/* Visao geral: historico recente recolhivel */
+.nexfis-overview .overview-recent-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nexfis-overview #overviewRecentContent[hidden]{display:none!important}
+@media(max-width:620px){.nexfis-overview .overview-recent-head{align-items:flex-start;flex-wrap:wrap}}
+
+/* Consulta de logs: tabela compacta, filtros e paginação responsivos */
+.nexfis-audit .audit-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:22px 0 14px}
+.nexfis-audit .audit-toolbar label{display:flex;flex:1 1 145px;flex-direction:column;gap:7px;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--muted,#87949f)}
+.nexfis-audit .audit-toolbar .audit-search{flex:2 1 240px}
+.nexfis-audit .audit-toolbar :is(input,select){width:100%;min-width:0;min-height:40px;padding:8px 11px;border:1px solid var(--line,#36413f);border-radius:8px;background:var(--panel,#151b1a);color:var(--text,#e9eeee);font:inherit;font-size:13px;letter-spacing:normal}
+.nexfis-audit .audit-toolbar button{min-height:40px;white-space:nowrap}
+.nexfis-audit .audit-table-scroll{overflow-x:auto;border:1px solid var(--line,#36413f);border-radius:10px}
+.nexfis-audit .audit-log-table{width:100%;min-width:690px;border-collapse:collapse;font-size:12px}
+.nexfis-audit .audit-log-table th{text-align:left;padding:13px 14px;background:rgba(125,145,160,.09);font-size:10px;letter-spacing:.06em;color:var(--muted,#9caaaa)}
+.nexfis-audit .audit-log-table td{padding:12px 14px;border-top:1px solid var(--line,#36413f);vertical-align:middle;color:var(--text,#e9eeee)}
+.nexfis-audit .audit-log-table td small{display:block;color:var(--muted,#9caaaa);margin-top:4px}
+.nexfis-audit .audit-log-table td:last-child{text-align:right}
+.nexfis-audit .audit-type-chip{display:inline-block;padding:5px 8px;border-radius:6px;background:rgba(125,145,160,.12);font-weight:600}
+.nexfis-audit .audit-empty{text-align:center;padding:55px 16px!important;color:var(--muted,#9caaaa)!important}
+.nexfis-audit .audit-pager{display:flex;align-items:center;gap:12px}
+.nexfis-audit .audit-pager button{min-width:36px}
+.nexfis-audit .audit-pager button:disabled{opacity:.35;cursor:default}
+html[data-theme="light"] .nexfis-audit .audit-toolbar :is(input,select){background:#fff;color:#17212a;border-color:#cbd3d9}
+html[data-theme="light"] .nexfis-audit .audit-log-table td{color:#17212a;border-color:#d5dde2}
+html[data-theme="light"] .nexfis-audit .audit-log-table th{background:#edf1f4;color:#526474}
+@media(max-width:650px){.nexfis-audit .audit-toolbar label{flex-basis:calc(50% - 8px)}.nexfis-audit .audit-toolbar .audit-search{flex-basis:100%}.nexfis-audit .audit-pagination{flex-wrap:wrap}}
+
+/* NEXFIS - Paleta unificada da conferência (gráfico, filtro e resultados) */
+:root {--result-ok:#22c55e;--result-missing:#f59e0b;--result-bad:#a855f7;--result-review:#06b6d4;--result-canceled:#ef4444}
+html[data-theme="dark"] :is(.tag.OK,.tag.VALIDADO), html[data-theme="light"] :is(.tag.OK,.tag.VALIDADO), .tag.OK,.tag.VALIDADO {background:rgba(34,197,94,.14);color:#22c55e;border:1px solid rgba(34,197,94,.4)}
+html[data-theme="dark"] .tag.FALTANTE,html[data-theme="light"] .tag.FALTANTE,.tag.FALTANTE {background:rgba(245,158,11,.14);color:#f59e0b;border:1px solid rgba(245,158,11,.4)}
+html[data-theme="dark"] .tag.DIVERGENTE,html[data-theme="light"] .tag.DIVERGENTE,.tag.DIVERGENTE {background:rgba(168,85,247,.14);color:#a855f7;border:1px solid rgba(168,85,247,.4)}
+html[data-theme="dark"] .tag.CONFERIR,html[data-theme="light"] .tag.CONFERIR,.tag.CONFERIR {background:rgba(6,182,212,.14);color:#06b6d4;border:1px solid rgba(6,182,212,.4)}
+html[data-theme="dark"] .tag.CANCELADA,html[data-theme="light"] .tag.CANCELADA,.tag.CANCELADA {background:rgba(239,68,68,.14);color:#ef4444;border:1px solid rgba(239,68,68,.4)}
+.result-filter .filter-options button[data-value="VALIDADO"]{border-left:3px solid #22c55e}
+.result-filter .filter-options button[data-value="FALTANTE"]{border-left:3px solid #f59e0b}
+.result-filter .filter-options button[data-value="DIVERGENTE"]{border-left:3px solid #a855f7}
+.result-filter .filter-options button[data-value="CONFERIR"]{border-left:3px solid #06b6d4}
+.result-filter .filter-options button[data-value="CANCELADA"]{border-left:3px solid #ef4444}
+
+/* Configurações: visual consistente com o portal */
+.settings-wrap{max-width:1060px;margin:0 auto;padding:22px 0 40px;display:grid;gap:18px}
+.settings-header h1{margin:0 0 6px;font-size:clamp(24px,3vw,32px)}
+.settings-header p,.settings-muted{color:var(--muted,#91a4b5);font-size:13px;line-height:1.6}
+.settings-card{background:var(--panel,#151b24);border:1px solid var(--border,#354454);border-radius:13px;padding:22px}
+.settings-card h2{font-size:17px;margin:0 0 6px}
+.settings-facts{margin:16px 0;display:grid;gap:0}
+.settings-facts>div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--border,#354454)}
+.settings-facts dt{color:var(--muted,#91a4b5)}.settings-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere;text-align:right}
+.settings-theme{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.settings-theme button{border:1px solid var(--border,#354454);border-radius:9px;padding:11px 18px;background:transparent;color:inherit;cursor:pointer}
+.settings-theme button.selected{border-color:#fb6b12;box-shadow:0 0 0 1px #fb6b12 inset}
+@media(max-width:600px){.settings-card{padding:16px}.settings-facts>div{flex-direction:column;gap:4px}.settings-facts dd{text-align:left}}
+
+/* Painel de configurações — organização minimalista */
+.nexfis-settings .settings-wrap{max-width:1100px;gap:16px}
+.nexfis-settings .settings-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.nexfis-settings .settings-card{padding:22px 24px}
+.nexfis-settings .settings-card h2{font-size:15px;font-weight:750;letter-spacing:.01em;margin-bottom:5px}
+.nexfis-settings .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.nexfis-settings .settings-field{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border,#354454);border-radius:10px;padding:14px 16px;min-width:0}
+.nexfis-settings .settings-field span{font-size:11px;color:var(--muted,#91a4b5);text-transform:uppercase;letter-spacing:.045em}
+.nexfis-settings .settings-field strong{font-size:15px;overflow-wrap:anywhere}
+.nexfis-settings .settings-note{font-size:12px;line-height:1.65;color:var(--muted,#91a4b5);margin:15px 0 0}
+.nexfis-settings .settings-theme button{min-width:120px}
+.nexfis-settings .settings-theme button.selected{background:rgba(249,115,22,.09)}
+@media(max-width:650px){.nexfis-settings .settings-grid{grid-template-columns:1fr}.nexfis-settings .settings-card{padding:17px}.nexfis-settings .settings-header h1{font-size:24px}}
+
+/* Controles compactos do cabeçalho: configurações + tema claro/escuro */
+.nexfis-topbar-actions{display:flex!important;align-items:center;justify-content:flex-end}
+.nexfis-header-controls{display:flex;align-items:center;gap:9px}
+.nexfis-icon-button{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:8px;border:1px solid var(--line,#39434c);border-radius:10px;background:var(--panel,#1e2024);color:var(--white,#f5f5f5);cursor:pointer;transition:background .15s,border-color .15s}
+.nexfis-icon-button:hover{border-color:var(--ice,#fb6500);background:color-mix(in srgb,var(--panel,#1e2024) 85%,var(--ice,#fb6500))}
+.nexfis-icon-button:focus-visible{outline:2px solid var(--ice,#fb6500);outline-offset:3px}
+.nexfis-icon-button svg{width:19px;height:19px;flex:none}
+html[data-theme="dark"] .nexfis-icon-moon,html[data-theme="light"] .nexfis-icon-sun{display:none}
+html[data-theme="dark"] .nexfis-icon-sun,html[data-theme="light"] .nexfis-icon-moon{display:block}
+
+/* Cabeçalho minimalista: log de consultas e atualização funcional */
+.nexfis-header-log-button{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:7px 13px;border:1px solid var(--line,#39434c);border-radius:10px;background:var(--panel,#1e2024);color:var(--white,#f5f5f5);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.nexfis-header-log-button svg{width:18px;height:18px;flex:none}
+.nexfis-header-log-button:hover{border-color:var(--ice,#fb6500)}
+.nexfis-header-log-button:focus-visible,.nexfis-refresh-button:focus-visible{outline:2px solid var(--ice,#fb6500);outline-offset:2px}
+.nexfis-refresh-button.is-refreshing svg{animation:nexfis-refresh-spin .8s linear infinite}
+.nexfis-refresh-button:disabled{opacity:.65;cursor:wait}
+@keyframes nexfis-refresh-spin{to{transform:rotate(360deg)}}
+@media(max-width:650px){.nexfis-header-log-button{padding:8px}.nexfis-header-log-button span{display:none}.nexfis-topbar-actions{gap:5px!important}}
+
+/* Boas-vindas e cadastro único, sem seletor de usuários */
+.nexfis-welcome{display:flex;align-items:center;gap:20px;min-width:0}
+.nexfis-welcome h1{font-size:clamp(24px,2.7vw,37px);letter-spacing:-.035em;margin:0 0 7px}
+#nexfisWelcomeName{color:#ff8906}
+.nexfis-welcome-avatar{width:66px;height:66px;flex:none;border-radius:17px;background:linear-gradient(145deg,#ff9900,#d95600);display:grid;place-items:center;color:white;font-size:33px;box-shadow:0 8px 24px #ff7c002c}
+.nexfis-profile-overlay[hidden]{display:none!important}
+.nexfis-profile-overlay{position:fixed;inset:0;z-index:99999;background:rgba(4,7,12,.9);backdrop-filter:blur(12px);display:grid;place-items:center;padding:18px}
+.nexfis-profile-dialog{background:#151a22;color:#f7f8fa;border:1px solid #343d4b;border-radius:22px;padding:32px;width:min(100%,450px);box-shadow:0 30px 100px #000a;display:flex;flex-direction:column;gap:14px}
+.nexfis-profile-dialog h2{font-size:26px;margin:0}
+.nexfis-profile-dialog p{color:#b3c0ce;margin:0;line-height:1.55}
+.nexfis-profile-dialog label{font-weight:650;margin-top:8px}
+.nexfis-profile-dialog label span,.nexfis-profile-error{color:#ffad51!important}
+.nexfis-profile-dialog input{width:100%;padding:14px 15px;border-radius:12px;background:#0e1218;border:1px solid #475160;color:white;font:inherit;box-sizing:border-box}
+.nexfis-profile-dialog input:focus{outline:2px solid #ff8906;outline-offset:1px}
+.nexfis-profile-dialog button{min-height:44px}
+.nexfis-profile-dialog small{color:#8896a8;text-align:center}
+.nexfis-profile-symbol{background:#ff8906;color:#121212;font-size:24px;font-weight:900;border-radius:13px;width:50px;height:50px;display:grid;place-items:center}
+body.nexfis-profile-locked{overflow:hidden}
+@media(max-width:720px){.nexfis-welcome-avatar{width:46px;height:46px;font-size:24px}.nexfis-welcome{gap:12px}.nexfis-profile-dialog{padding:23px}.overview-heading{gap:14px;flex-wrap:wrap}}
+
+/* Ícone de pessoa na saudação do dashboard */
+.nexfis-welcome-avatar svg{display:block;width:36px;height:36px}
+@media(max-width:720px){.nexfis-welcome-avatar svg{width:27px;height:27px}}
+
+/* Direitos autorais — rodapé discreto e responsivo */
+.nexfis-copyright-footer{padding:18px 12px 22px;text-align:center;color:#9099a8;font-size:11px;line-height:1.6;letter-spacing:.01em;}
+@media(max-width:600px){.nexfis-copyright-footer{font-size:10px;padding:14px 10px 20px;}}

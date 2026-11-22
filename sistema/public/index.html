@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta name="theme-color" content="#07080a"/>
+  <title>
+   NEXFIS | Portal
+  </title>
+  <link href="/favicon.ico?v=3" rel="icon" type="image/x-icon"/>
+  <link href="/favicon.png?v=3" rel="icon" sizes="512x512" type="image/png"/>
+  <link href="/style.css?v=20261121-menu-mobile-fix" rel="stylesheet"/>
+ </head>
+ <body>
+  <div class="layout">
+   <button class="nexfis-menu-toggle" id="nexfisMenuToggle" type="button" aria-controls="nexfisSidebar" aria-expanded="false" aria-label="Abrir menu">☰</button>
+   <div class="nexfis-menu-backdrop" id="nexfisMenuBackdrop" hidden></div>
+   <aside class="sidebar nexfis-sidebar" id="nexfisSidebar">
+    <button class="brand nexfis-home-link" id="nexfisSidebarHome" type="button" aria-label="Voltar à visão geral">
+     <div class="brandmark">
+      N
+     </div>
+     <div>
+      <strong>
+       NEXFIS
+      </strong>
+      <small>
+       PORTAL DE VALIDA&Ccedil;&Atilde;O
+      </small>
+     </div>
+    </button>
+    <div class="navlabel">
+     MENU PRINCIPAL
+    </div>
+    <button class="nav active" data-page="dashboard">
+     ◈ &nbsp; Vis&atilde;o geral
+    </button>
+    <button class="nav" data-page="validacao">
+     ▤ &nbsp; Validar documentos
+    </button>
+    <button class="nav" data-page="historico">
+     ◷ &nbsp; Hist&oacute;rico
+    </button>
+    <button class="nav" data-page="configuracoes">⚙ &nbsp; Configurações</button>
+    <div class="navlabel">ACESSOS FISCAIS</div>
+    <a class="nav external-fiscal-link" href="https://www.nfe.fazenda.gov.br/portal/consulta.aspx?tipoConsulta=completa&amp;AspxAutoDetectCookieSupport=1" target="_blank" rel="noopener noreferrer" aria-label="Abrir consulta completa no Portal Nacional da NF-e em nova aba">↗ &nbsp; Portal Nacional NF-e</a>
+    <a class="nav external-fiscal-link" href="https://managersaas.tecnospeed.com.br:8081/" target="_blank" rel="noopener noreferrer" aria-label="Abrir eDoc TecnoSpeed em nova aba">↗ &nbsp; eDoc TecnoSpeed</a>
+<div class="sidebarbottom">
+     <span class="dot">
+     </span>
+     Servidor local ativo
+     <br/>
+    </div>
+   </aside>
+   <main class="main">
+    <header class="nexfis-topbar">
+      <button class="nexfis-topbar-brand nexfis-home-link" id="nexfisTopbarHome" type="button" aria-label="Voltar à visão geral"><span class="nexfis-topbar-logo">N</span><span>NEXFIS</span></button>
+      <div class="nexfis-topbar-actions">
+        <button type="button" id="headerLogsButton" class="nexfis-header-log-button" title="Abrir log de consultas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Log de consultas</span></button>
+        <button type="button" id="headerRefreshButton" class="nexfis-icon-button nexfis-refresh-button" aria-label="Atualizar dados da tela atual" title="Atualizar dados da tela atual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 18.5 6.5L20 12"/><path d="M4 12l1.5 5.5A7.5 7.5 0 0 0 18.4 15"/></svg></button>
+        <div class="nexfis-header-controls" role="group" aria-label="Configurações e aparência">
+          <button type="button" id="headerSettingsButton" class="nexfis-icon-button" aria-label="Abrir configurações" title="Configurações">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2 2-.06-.06A1.7 1.7 0 0 0 15.86 18a1.7 1.7 0 0 0-1.06 1.56V20h-2.8v-.44A1.7 1.7 0 0 0 10.94 18a1.7 1.7 0 0 0-1.88.34l-.06.06-2-2 .06-.06A1.7 1.7 0 0 0 7.4 14.46 1.7 1.7 0 0 0 5.84 13.4H5.4v-2.8h.44A1.7 1.7 0 0 0 7.4 9.54a1.7 1.7 0 0 0-.34-1.88L7 7.6l2-2 .06.06A1.7 1.7 0 0 0 10.94 6 1.7 1.7 0 0 0 12 4.44V4h2.8v.44A1.7 1.7 0 0 0 15.86 6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2 2-.06.06A1.7 1.7 0 0 0 19.4 9.54a1.7 1.7 0 0 0 1.56 1.06h.44v2.8h-.44A1.7 1.7 0 0 0 19.4 15Z" transform="translate(-1.4 0)"/></svg>
+          </button>
+          <button type="button" id="headerThemeButton" class="nexfis-icon-button" aria-label="Alternar tema" title="Alternar tema claro/escuro" aria-pressed="false">
+            <svg class="nexfis-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            <svg class="nexfis-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14.2A8.7 8.7 0 0 1 9.8 3.2 8.8 8.8 0 1 0 20.8 14.2Z"/></svg>
+          </button>
+        </div>
+</div>
+      <div class="nexfis-original-header">
+     <div class="breadcrumb">
+      Workspace
+      <span>
+       /
+      </span>
+      <b id="crumb">
+       Vis&atilde;o geral
+      </b>
+     </div>
+     <div class="header-right">
+      <span class="local">
+       ● Localhost
+      </span>
+      <div class="avatar">
+       XV
+      </div>
+     </div>
+      </div>
+    </header>
+    <section class="page active nexfis-overview" id="dashboard">
+      <div class="overview-heading">
+        <div class="nexfis-welcome"><span class="nexfis-welcome-avatar" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><div><h1>Seja bem-vindo, <span id="nexfisWelcomeName">!</span></h1><p>Acompanhe suas validações fiscais e conferências recentes.</p></div></div>
+        <button type="button" class="primary" id="heroStart">Nova validação</button>
+      </div>
+      <div class="stats overview-stats">
+        <div class="stat"><span>XMLs processados</span><strong id="sTotal">0</strong></div>
+        <div class="stat"><span>Documentos validados</span><strong id="sOk">0</strong></div>
+        <div class="stat"><span>Faltantes</span><strong id="sMissing">0</strong></div>
+        <div class="stat"><span>Inconsistências</span><strong id="sBad">0</strong></div>
+      </div>
+      <p id="cumulativeNote" class="cumulative-note" aria-live="polite">Carregando histórico...</p>
+      <section class="overview-recent" aria-labelledby="recentTitle">
+        <div class="overview-recent-head"><h2 id="recentTitle">Validações recentes</h2><div class="overview-recent-actions"><button type="button" class="outline" id="overviewRecentToggle" aria-expanded="false" aria-controls="overviewRecentContent">Exibir recentes ▾</button><button type="button" class="outline" id="overviewHistory">Ver histórico</button></div></div>
+        <div class="overview-recent-scroll" id="overviewRecentContent" hidden><table><thead><tr><th>Data</th><th>Relatório</th><th>Documentos</th><th>Resultado</th></tr></thead><tbody id="overviewRecentBody"><tr><td colspan="4">Carregando validações...</td></tr></tbody></table></div>
+      </section>
+    </section>
+    <section class="page" id="validacao">
+     <div class="nexfis-validation-heading">
+      <h1>Validar documentos</h1>
+      <p class="subtitle">Importe arquivos XML e, se necessário, um relatório fiscal para comparação.</p>
+     </div>
+     <div class="uploadgrid">
+      <div class="panel">
+       <div class="panelhead">
+        <div>
+         <h3>
+          Arquivos XML / ZIP
+         </h3>
+         <p>
+          Selecione v&aacute;rios arquivos de uma vez
+         </p>
+        </div>
+        <span class="pill">
+         OBRIGAT&Oacute;RIO
+        </span>
+       </div>
+       <label class="drop">
+        <input accept=".xml,.zip,.rar,.7z" id="xmlFiles" multiple="" type="file"/>
+
+        <b>
+         Selecionar arquivos XML / ZIP
+        </b>
+        <small>
+         XML e ZIP &bull; at&eacute; 35 MB por arquivo
+        </small>
+       </label>
+       <div class="fileinfo" id="xmlInfo">
+        Nenhum arquivo selecionado
+       </div>
+      </div>
+      <div class="panel">
+       <div class="panelhead">
+        <div>
+         <h3>
+          Relat&oacute;rio fiscal
+         </h3>
+         <p>
+          Para compara&ccedil;&atilde;o de documentos
+         </p>
+        </div>
+        <span class="pill muted">
+         OPCIONAL
+        </span>
+       </div>
+       <label class="drop">
+        <input accept=".pdf,.csv" id="reportFile" type="file"/>
+
+        <b>
+         Selecionar relatório PDF / CSV
+        </b>
+        <small>
+         Relat&oacute;rio fiscal com n&uacute;mero, s&eacute;rie e valor
+        </small>
+       </label>
+       <div class="fileinfo" id="reportInfo">
+        Sem relat&oacute;rio &mdash; validar somente XMLs
+       </div>
+      </div>
+     </div>
+<div class="actionbar nexfis-run-only">
+      <button class="primary" id="run">
+       Executar validação
+      </button>
+      <button class="outline" id="reprocess" type="button" title="Executar novamente a conferência com os arquivos selecionados">↻ Reprocessar lote</button>
+     </div>
+     <div id="message" role="status">
+     </div>
+     <div id="validationFileErrors" class="validation-file-errors" hidden></div>
+     <div hidden="" id="resultsArea">
+      <div class="sectionhead nexfis-results-heading">
+       <h3>
+        Resultados da an&aacute;lise
+       </h3>
+       <div class="nexfis-audit-actions">
+        <button class="outline" id="export">
+         &darr; Exportar CSV
+        </button>
+        <div class="audit-mode-dropdown" id="auditModeDropdown">
+          <select id="auditPdfMode" class="audit-mode-native" aria-label="Tipo do relatório de auditoria" tabindex="-1"><option value="sintetico">Auditoria sintética</option><option value="analitico">Auditoria analítica</option></select>
+          <button type="button" class="outline audit-mode-trigger" id="auditModeTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="auditModeOptions">Auditoria sintética <span aria-hidden="true">⌄</span></button>
+          <div class="audit-mode-options" id="auditModeOptions" role="listbox" aria-label="Tipo do relatório de auditoria" hidden>
+            <button type="button" role="option" aria-selected="true" data-audit-mode="sintetico">Auditoria sintética</button>
+            <button type="button" role="option" aria-selected="false" data-audit-mode="analitico">Auditoria analítica</button>
+          </div>
+        </div>
+        <button class="outline" id="exportPdf">
+         &darr; Auditoria PDF
+        </button>
+       </div>
+      </div>
+      <div class="stats resultsstats">
+       <div class="stat">
+        <span>
+         Analisados
+        </span>
+        <strong id="rTotal">
+         0
+        </strong>
+       </div>
+       <div class="stat">
+        <span>
+         Validado
+        </span>
+        <strong id="rOk">
+         0
+        </strong>
+       </div>
+       <div class="stat">
+        <span>
+         Faltantes
+        </span>
+        <strong id="rMissing">
+         0
+        </strong>
+       </div>
+       <div class="stat">
+        <span>
+         Divergentes
+        </span>
+        <strong id="rBad">
+         0
+        </strong>
+       </div>
+      </div>
+      <section aria-label="Resumo financeiro da confer&ecirc;ncia" class="financial-panel">
+       <div class="financial-heading">
+        <div>
+         <span class="chart-eyebrow">
+          CONFER&Ecirc;NCIA FINANCEIRA
+         </span>
+         <h3>
+          Totais dos documentos
+         </h3>
+         <p>
+          Compare os valores totais dos XMLs com o relat&oacute;rio fiscal importado.
+         </p>
+        </div>
+        <span class="finance-badge" id="financeStatus">
+         Aguardando an&aacute;lise
+        </span>
+       </div>
+       <div class="financial-grid">
+        <div class="financial-card">
+         <span>
+          Total dos XMLs (vNF)
+         </span>
+         <strong id="financeXml">
+          &mdash;
+         </strong>
+         <small id="financeXmlCount">
+          Documentos analisados
+         </small>
+        </div>
+        <div class="financial-card">
+         <span>
+          Total do relat&oacute;rio fiscal
+         </span>
+         <strong id="financeReport">
+          &mdash;
+         </strong>
+         <small id="financeReportCount">
+          Total Documento no PDF/CSV
+         </small>
+        </div>
+        <div class="financial-card">
+         <span>
+          Diferen&ccedil;a geral (XML &minus; relat&oacute;rio)
+         </span>
+         <strong id="financeDiff">
+          &mdash;
+         </strong>
+         <small>
+          Totais de todos os documentos de cada fonte
+         </small>
+        </div>
+        <div class="financial-card">
+         <span>
+          Diferen&ccedil;a nos documentos vinculados
+         </span>
+         <strong id="financeMatched">
+          &mdash;
+         </strong>
+         <small id="financeMatchedCount">
+          Compara&ccedil;&atilde;o por n&uacute;mero e s&eacute;rie
+         </small>
+        </div>
+       </div>
+       <p class="finance-note" id="financeNote">
+        Os valores ser&atilde;o apresentados ap&oacute;s a valida&ccedil;&atilde;o. Diferen&ccedil;a geral pode incluir documentos ausentes em uma das fontes.
+       </p>
+      </section>
+      <div class="chartpanel">
+       <div class="charttop">
+        <div>
+         <span class="chart-eyebrow">
+          AN&Aacute;LISE VISUAL
+         </span>
+         <h3>
+          Distribui&ccedil;&atilde;o da confer&ecirc;ncia
+         </h3>
+         <p>
+          Distribui&ccedil;&atilde;o das situa&ccedil;&otilde;es no gr&aacute;fico de rosca
+         </p>
+        </div>
+       </div>
+       <div class="chartcontent">
+        <div class="chartvisual">
+         <input id="chartType" type="hidden" value="donut"/>
+         <canvas aria-label="Gr&aacute;fico de resultados da confer&ecirc;ncia" id="resultChart" role="img">
+         </canvas>
+        </div>
+        <div class="chartaside">
+         <div class="chartaside-title">
+          Resumo da confer&ecirc;ncia
+         </div>
+         <div id="chartLegend">
+         </div>
+         <div class="chartnote" id="chartNote">
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="tablepanel">
+       <div class="tabletools">
+        <input id="search" placeholder="&telrec;  Buscar NF, s&eacute;rie, emitente..."/>
+        <div class="result-filter" id="resultFilterWidget">
+         <select aria-hidden="true" class="native-filter" id="filter" tabindex="-1">
+          <option value="">
+           Todos os resultados
+          </option>
+          <option value="VALIDADO">
+           Validado
+          </option>
+          <option value="FALTANTE">
+           Faltante
+          </option>
+          <option value="DIVERGENTE">
+           Divergente
+          </option>
+          <option value="CONFERIR">
+           Conferir
+          </option>
+          <option value="CANCELADA">Cancelada</option>
+         </select>
+         <button aria-expanded="false" aria-haspopup="listbox" aria-label="Filtrar resultados" class="filter-trigger" id="filterTrigger" type="button">
+          <span id="filterLabel">
+           Todos os resultados
+          </span>
+          <span aria-hidden="true" class="filter-chevron">
+          </span>
+         </button>
+         <div aria-label="Situa&ccedil;&atilde;o dos resultados" class="filter-options" hidden="" id="filterOptions" role="listbox">
+          <button aria-selected="true" data-value="" role="option" type="button">
+           Todos os resultados
+          </button>
+          <button aria-selected="false" data-value="VALIDADO" role="option" type="button">
+           Validado
+          </button>
+          <button aria-selected="false" data-value="FALTANTE" role="option" type="button">
+           Faltante
+          </button>
+          <button aria-selected="false" data-value="DIVERGENTE" role="option" type="button">
+           Divergente
+          </button>
+          <button aria-selected="false" data-value="CONFERIR" role="option" type="button">
+           Conferir
+          </button>
+          <button aria-selected="false" data-value="CANCELADA" role="option" type="button">Cancelada</button>
+         </div>
+        </div>
+       </div>
+       <div id="searchCount" class="search-count" role="status" aria-live="polite"></div>
+       <div class="tablewrap">
+        <table>
+         <thead>
+          <tr>
+           <th>
+            N&ordm; NF-e
+           </th>
+           <th>
+            S&eacute;rie
+           </th>
+           <th>
+            Emitente
+           </th>
+           <th>
+            Valor XML
+           </th>
+           <th>
+            Valor relat&oacute;rio
+           </th>
+           <th>
+            Situa&ccedil;&atilde;o NF-e
+           </th>
+           <th>
+            Resultado
+           </th>
+           <th>
+            Observa&ccedil;&otilde;es
+           </th>
+          </tr>
+         </thead>
+         <tbody id="resultBody">
+         </tbody>
+        </table>
+<div id="reverseAudit" class="reverse-audit" hidden><h3>Documentos do relatório sem XML importado</h3><p>Documentos presentes no relatório fiscal que não foram localizados entre os XMLs importados.</p><p id="reverseAuditEmpty" class="reverse-audit-empty" hidden>✓ Todos os documentos identificados no relatório possuem XML correspondente.</p><div id="reverseAuditTable" style="overflow-x:auto" hidden><table><thead><tr><th>Número</th><th>Série</th><th>Valor relatório</th><th>Linha</th></tr></thead><tbody id="reverseAuditRows"></tbody></table></div></div>
+       </div>
+      </div>
+      <div class="panel" hidden="" id="duplicates" style="margin-top:14px;padding:16px">
+      </div>
+      <div id="errors">
+      </div>
+     </div>
+    </section>
+
+    <section class="page nexfis-settings" id="configuracoes">
+      <div class="settings-wrap">
+        <header class="settings-header"><div><h1>⚙ Configurações</h1><p>Preferências, rede e informações desta instalação do NEXFIS.</p></div><button class="outline" type="button" id="cfgRefresh">↻ Atualizar</button></header>
+        <div class="settings-card"><h2>◉ Meu cadastro</h2><p class="settings-muted">Nome salvo no banco de dados local desta instalação. Não é um login nem comprova identidade.</p><p><strong id="nexfisProfileDisplay">Não cadastrado</strong></p><button type="button" class="outline" id="nexfisEditProfile">Alterar meu nome</button></div>
+        <div class="settings-card"><h2>▣ Servidor e rede</h2><p class="settings-muted">Dados consultados diretamente no computador onde o NEXFIS está em execução.</p>
+          <div class="settings-grid">
+            <div class="settings-field"><span>Nome do computador</span><strong id="cfgHostname">Carregando…</strong></div>
+            <div class="settings-field"><span>Porta TCP ativa</span><strong id="cfgPort">Carregando…</strong></div>
+            <div class="settings-field"><span>Endereço local</span><strong id="cfgAddress">Carregando…</strong></div>
+            <div class="settings-field"><span>Tempo em execução</span><strong id="cfgUptime">Carregando…</strong></div>
+          </div>
+          <p class="settings-note">ⓘ A porta é exibida para consulta. Sua alteração exige atualização da configuração e reinicialização controlada do serviço Windows.</p>
+        </div>
+        <div class="settings-card"><h2>◐ Aparência</h2><p class="settings-muted">Personalize o tema do portal. A escolha é armazenada neste navegador.</p>
+          <div class="settings-theme" role="group" aria-label="Tema do NEXFIS">
+            <button type="button" data-settings-theme="light">☀ Claro</button>
+            <button type="button" data-settings-theme="dark">☾ Escuro</button>
+          </div>
+        </div>
+        <div class="settings-card"><h2>▤ Histórico e auditoria</h2><p class="settings-muted">Informações sobre os registros de conferência e rastreabilidade.</p>
+          <p class="settings-note">Os registros são mantidos pelo servidor. Esta tela não apaga logs nem altera os prazos de retenção.</p>
+          <button class="outline" type="button" id="cfgOpenLogs">Abrir log de consultas</button>
+        </div>
+        <div class="settings-card"><h2>▥ Banco de dados e aplicativo</h2>
+          <div class="settings-grid">
+            <div class="settings-field"><span>Banco de dados</span><strong id="cfgDatabase">NEXFIS.db · SQLite</strong></div>
+            <div class="settings-field"><span>Versão do NEXFIS</span><strong id="cfgVersion">Carregando…</strong></div>
+          </div>
+          <p class="settings-note">Antes de atualizar o aplicativo, faça backup do arquivo NEXFIS.db e da instalação atual.</p>
+        </div>
+        <div class="settings-card"><h2>▦ Gestão e segurança</h2><p class="settings-muted">Backup e proteção dos dados locais.</p>
+          <div class="management-backup-header"><div><h3>Backup dos dados</h3><p>Exporte o histórico de validações e os registros de auditoria.</p></div><span class="management-backup-tag">Arquivo ZIP</span></div>
+          <p class="settings-note">O arquivo pode conter informações fiscais confidenciais. Armazene-o em local seguro.</p>
+          <button class="outline management-backup-btn" id="downloadBackup" type="button">Baixar backup</button>
+          <p id="backupMessage" role="status" aria-live="polite"></p>
+        </div>
+        <div class="settings-card" id="nexfis-about"><h2>ⓘ Sobre o NEXFIS</h2><p class="settings-muted">Software de validação e auditoria fiscal.</p><p><strong>© 2026 Vinícius de Souza Solique. Todos os direitos reservados.</strong></p><p class="settings-muted">O código-fonte, a identidade visual, a documentação e os componentes originais do NEXFIS são protegidos pela legislação aplicável, incluindo as Leis nº 9.609/1998 e nº 9.610/1998. A utilização do software não transfere a titularidade de direitos autorais. A reprodução, redistribuição, modificação ou comercialização sem autorização está sujeita à legislação e às licenças aplicáveis, respeitados os direitos sobre componentes de terceiros.</p><p class="settings-muted">Desenvolvido por Vinícius de Souza Solique.</p></div>
+        <p id="cfgStatus" role="status" aria-live="polite" class="settings-muted"></p>
+      </div>
+    </section>
+    <section class="page nexfis-audit" id="auditoria">
+      <div class="audit-shell">
+        <header class="audit-heading">
+          <div><h1>Log de consultas</h1><p>Registro de atividades e verificação de integridade.</p></div>
+          <button class="outline" id="verifyAudit">Verificar integridade</button>
+        </header>
+        <p class="audit-status" id="auditStatus" role="status" aria-live="polite"></p>
+        <div class="audit-toolbar" aria-label="Filtros de logs">
+          <label>TIPO<select id="auditType"><option value="">Todos os tipos</option></select></label>
+          <label>DATA INICIAL<input id="auditStart" type="date"></label>
+          <label>DATA FINAL<input id="auditEnd" type="date"></label>
+          <label class="audit-search">BUSCA<input id="auditSearch" type="search" placeholder="Ação, usuário, IP ou detalhes..."></label>
+          <button type="button" class="outline" id="auditClear" title="Limpar filtros">Limpar</button>
+          <button type="button" class="outline" id="auditRefresh" title="Atualizar registros">↻ Atualizar</button>
+        </div>
+        <div class="audit-table-scroll"><table class="audit-log-table"><thead><tr><th>DATA / HORA</th><th>USUÁRIO / IP</th><th>TIPO</th><th>RESULTADO DA ATIVIDADE</th><th></th></tr></thead><tbody id="auditBody"></tbody></table></div>
+        <div class="audit-pagination"><span id="auditCount" aria-live="polite"></span><div class="audit-pager"><button type="button" class="outline" id="auditPrev" aria-label="Página anterior">‹</button><span id="auditPage">Pág. 1 de 1</span><button type="button" class="outline" id="auditMore" aria-label="Próxima página">›</button></div></div>
+      </div>
+      <dialog id="auditDetails" class="audit-details-dialog" aria-labelledby="auditDetailsTitle">
+        <div class="audit-dialog-head"><h2 id="auditDetailsTitle">Detalhes do evento</h2><button type="button" class="outline" id="auditDetailsClose" aria-label="Fechar detalhes">✕</button></div>
+        <dl id="auditDetailsContent"></dl>
+      </dialog>
+    </section>
+    <section class="page nexfis-history" id="historico">
+      <div class="history-shell">
+        <header class="history-heading">
+          <div><h1>Histórico de validações</h1><p>Consulte e gerencie as validações realizadas.</p></div>
+          <span class="history-total" id="v62HistoryTotal">0 registros</span>
+        </header>
+        <form class="history-filters" id="v62HistoryForm" role="search">
+          <h2>Filtros</h2>
+          <div class="history-filter-fields">
+            <input id="v62HistoryQuery" type="search" placeholder="Pesquisar relatório" aria-label="Pesquisar relatório" />
+            <div class="history-date-wrap">
+              <input id="v62HistoryDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data da validação no formato dia mês ano" />
+              <input id="v62HistoryCalendar" type="date" aria-label="Escolher data no calendário" title="Escolher data no calendário" />
+            </div>
+          </div>
+          <div class="history-filter-actions"><button id="v62HistorySearch" type="submit">Pesquisar</button></div>
+        </form>
+        <div class="history-list" role="region" aria-label="Validações encontradas">
+          <div class="history-list-header"><span>Relatório / Data</span><span>Ações</span></div>
+          <div id="historyBody" class="history-list-body" aria-live="polite"></div>
+        </div>
+        <div class="history-pagination">
+          <span id="v62HistoryCount" aria-live="polite"></span>
+          <div class="history-page-buttons"><button id="v62HistoryPrev" class="outline" type="button">Anterior</button><button id="v62HistoryNext" class="outline" type="button">Próxima</button></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="nexfis-copyright-footer" aria-label="Direitos autorais do NEXFIS">© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.</footer>
+   </main>
+  </div>
+  <dialog class="document-dialog" id="docDialog">
+   <div class="modal-header">
+    <h2 id="docTitle">
+    </h2>
+    <button aria-label="Fechar" class="modal-close" id="closeDoc" title="Fechar" type="button">
+     &times;
+    </button>
+   </div>
+   <div id="docDetail">
+   </div>
+  </dialog>
+  <div id="nexfisProfileOverlay" class="nexfis-profile-overlay" hidden>
+    <form id="nexfisProfileForm" class="nexfis-profile-dialog" autocomplete="on">
+      <div class="nexfis-profile-symbol">N</div>
+      <h2 id="nexfisProfileTitle">Bem-vindo ao NEXFIS</h2>
+      <p>Para personalizar seu ambiente, informe seu nome completo. O cadastro é realizado uma única vez nesta instalação do NEXFIS.</p>
+      <label for="nexfisProfileInput">Nome completo <span aria-hidden="true">*</span></label>
+      <input id="nexfisProfileInput" name="name" autocomplete="name" maxlength="100" required placeholder="Digite seu nome completo" />
+      <p class="nexfis-profile-error" id="nexfisProfileError" role="alert" hidden>Informe seu nome completo (nome e sobrenome).</p>
+      <button type="submit" class="primary">Salvar e continuar</button>
+      <button type="button" class="outline" id="nexfisProfileCancel" hidden>Cancelar</button>
+      <small>O nome fica salvo no banco SQLite local do NEXFIS. Não substitui autenticação.</small>
+    </form>
+  </div>
+  <script src="/profile.js?v=2" defer></script>
+  <script src="/theme.js?v=20261121-icon-toggle"></script>
+  <script src="/settings.js" defer></script>
+  <script src="/core/api.js">
+  </script>
+  <script src="/core/state.js">
+  </script>
+  <script src="/core/render.js">
+  </script>
+  <script src="/bootstrap.js"></script>
+  <script src="/validation.js"></script>
+  <script src="/charts.js"></script>
+  <script src="/session.js"></script>
+  <script src="/details.js"></script>
+  <script src="/management.js"></script>
+  <script src="/advanced.js"></script>
+  <script src="/audit-select.js"></script>
+ <script src="/nexfis-menu.js" defer></script>
+ <script src="/limpar-pwa-antiga.js" defer></script>
+ </body>
+</html>
