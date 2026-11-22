@@ -26,6 +26,9 @@ jobs:
         run: |
           dotnet publish updater-wpf/Nexfis.Updater.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o bin-updater
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Gerar ícone NEXFIS
+        shell: pwsh
+        run: ./instalador-wpf/gerar-icone.ps1
       - name: Compilar Instalador e Desinstalador
         shell: pwsh
         run: |
@@ -37,7 +40,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path pacote/NEXFIS | Out-Null
           Copy-Item sistema,updater,updater-wpf,instalador-wpf,.github -Destination pacote/NEXFIS -Recurse
           Copy-Item bin-updater/NEXFIS-Updater.exe pacote/NEXFIS/
-          Get-ChildItem bin-instalador -Filter '*.exe' | Copy-Item -Destination pacote/NEXFIS/
+          Copy-Item bin-instalador/Nexfis-Instalar.exe pacote/NEXFIS/Nexfis-Instalar.exe
+          Copy-Item bin-instalador/Nexfis-Instalar.exe pacote/NEXFIS/Nexfis-Desinstalar.exe
           @'
           NEXFIS - PROJETO COMPLETO COM UPDATER AUTOMATICO
           Inclui portal, codigo fonte, instalador/desinstalador e updater Windows x64.
