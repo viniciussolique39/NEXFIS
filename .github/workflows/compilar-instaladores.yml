@@ -17,7 +17,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Gerar ícone NEXFIS\n        shell: pwsh\n        run: ./instalador-wpf/gerar-icone.ps1\n      - name: Compilar WPF para Windows x64 (self-contained)
+      - name: Gerar ícone NEXFIS
+        shell: pwsh
+        run: ./instalador-wpf/gerar-icone.ps1
+      - name: Compilar WPF para Windows x64 (self-contained)
         shell: pwsh
         run: |
           dotnet publish instalador-wpf/Nexfis.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build
