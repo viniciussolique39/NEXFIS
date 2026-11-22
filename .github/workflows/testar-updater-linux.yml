@@ -1,0 +1,21 @@
+name: Testar núcleo NEXFIS Updater Linux
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/wpf-installer-1.0.19
+    paths:
+      - 'updater/**'
+      - '.github/workflows/testar-updater-linux.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar sintaxe
+        run: node --check updater/updater.js
+      - name: Testes de segurança, atualização e rollback
+        run: node --test updater/updater.test.js
