@@ -24,7 +24,7 @@ public sealed class UpdaterWindow : Window {
  readonly TextBlock title=new(),subtitle=new(),version=new(),filename=new(),preview=new(),status=new();
  readonly TextBox logs=new();
  readonly ProgressBar progress=new();
- readonly Button pick=new(),check=new(),apply=new(),theme=new();
+ readonly Button pick=new(),check=new(),apply=new(),theme=new(),search=new(),download=new();
  readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(500)};
  public UpdaterWindow(){
   Title="NEXFIS Updater";Width=620;Height=660;MinWidth=560;MinHeight=580;WindowStartupLocation=WindowStartupLocation.CenterScreen;
@@ -47,6 +47,13 @@ public sealed class UpdaterWindow : Window {
   version.FontWeight=FontWeights.SemiBold;version.FontSize=14;info.Children.Add(version);
   filename.Text="Nenhum pacote selecionado";filename.TextWrapping=TextWrapping.Wrap;filename.Margin=new Thickness(0,8,0,0);info.Children.Add(filename);
   preview.TextWrapping=TextWrapping.Wrap;preview.Margin=new Thickness(0,8,0,0);info.Children.Add(preview);
+  var online=new Grid{Margin=new Thickness(0,18,0,0)};online.ColumnDefinitions.Add(new ColumnDefinition());online.ColumnDefinitions.Add(new ColumnDefinition());body.Children.Add(online);
+  Setup(search,"↻  Buscar atualizações",C(49,63,79));Setup(download,"↓  Baixar atualização",Orange);
+  search.Margin=new Thickness(0,0,7,0);download.Margin=new Thickness(7,0,0,0);
+  online.Children.Add(search);Grid.SetColumn(download,1);online.Children.Add(download);
+  download.IsEnabled=false;
+  search.Click+=async(_,_)=>await Online(false);
+  download.Click+=async(_,_)=>await Online(true);
   var actions=new Grid{Margin=new Thickness(0,19,0,0)};for(int i=0;i<3;i++)actions.ColumnDefinitions.Add(new ColumnDefinition());body.Children.Add(actions);
   Setup(pick,"Selecionar pacote",C(49,63,79));Setup(check,"Verificar",C(49,63,79));Setup(apply,"Aplicar atualização",Orange);
   pick.Margin=new Thickness(0,0,6,0);check.Margin=new Thickness(6,0,6,0);apply.Margin=new Thickness(6,0,0,0);
@@ -74,6 +81,31 @@ public sealed class UpdaterWindow : Window {
   top.Background=light?C(231,237,244):C(22,28,37);panel.Background=light?Brushes.White:C(23,30,40);panel.BorderBrush=light?C(201,211,223):C(67,82,100);
   foreach(var t in new[]{title,subtitle,version,filename,preview,status})t.Foreground=fg;
   logs.Background=light?C(233,239,246):C(17,22,31);logs.Foreground=fg;theme.Foreground=fg;theme.Background=Brushes.Transparent;theme.Content=light?"☾":"☀";
+ }
+ async Task Online(bool downloading){
+  if(busy)return;busy=true;search.IsEnabled=false;download.IsEnabled=false;pick.IsEnabled=false;
+  status.Text=downloading?"Baixando pacote assinado":"Consultando versões no GitHub";progress.Value=10;
+  try{
+   var script=Path.Combine(root,"updater","updater.js");if(!File.Exists(script))throw new FileNotFoundException("Núcleo do Updater ausente",script);
+   var psi=new ProcessStartInfo("node.exe"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,WorkingDirectory=root};
+   psi.ArgumentList.Add(script);psi.ArgumentList.Add(downloading?"--baixar":"--buscar");
+   using var proc=Process.Start(psi)??throw new Exception("Não foi possível iniciar Node.js");
+   var stdout=proc.StandardOutput.ReadToEndAsync();var stderr=proc.StandardError.ReadToEndAsync();
+   await proc.WaitForExitAsync();var output=await stdout;var errors=await stderr;
+   if(proc.ExitCode!=0)throw new Exception(errors.Trim());
+   using var doc=JsonDocument.Parse(output);var data=doc.RootElement;
+   if(downloading){
+    selected=data.GetProperty("file").GetString();filename.Text=Path.GetFileName(selected);
+    preview.Text="Pacote assinado baixado: "+data.GetProperty("from").GetString()+" → "+data.GetProperty("to").GetString();
+    check.IsEnabled=true;apply.IsEnabled=true;progress.Value=100;status.Text="Download verificado. Pronto para aplicar.";
+   }else{
+    var available=data.GetProperty("available").GetBoolean();
+    preview.Text="Versão atual: "+data.GetProperty("current").GetString()+" | GitHub: "+data.GetProperty("target").GetString();
+    status.Text=available?"Atualização disponível! Clique em Baixar atualização.":"Você já está na versão mais recente.";
+    download.IsEnabled=available;progress.Value=100;
+   }
+  }catch(Exception ex){status.Text="Não foi possível consultar ou baixar a atualização";logs.Text=ex.Message;}
+  finally{busy=false;search.IsEnabled=true;pick.IsEnabled=true;}
  }
  void Choose(){
   var picker=new OpenFileDialog{Title="Selecionar atualização NEXFIS",Filter="Pacotes NEXFIS (*.nexpkg)|*.nexpkg",CheckFileExists=true};
