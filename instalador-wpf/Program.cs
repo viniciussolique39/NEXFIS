@@ -34,6 +34,84 @@ public sealed class InstallerWindow : Window
     readonly TextBlock percentLabel = new();
     readonly Button cancel = new();
     int stage = 0;
+    bool lightMode = false;
+    Border? windowFrame;
+    Grid? titleBar;
+    TextBlock? versionLabel;
+    Button? themeToggle;
+    static Brush B(byte r, byte g, byte b) => new SolidColorBrush(Color.FromRgb(r,g,b));
+    Brush Surface => lightMode ? B(247,249,252) : B(11,15,21);
+    Brush SurfaceAlt => lightMode ? B(234,239,246) : B(20,25,33);
+    Brush Ink => lightMode ? B(29,38,51) : Brushes.White;
+    Brush SecondaryInk => lightMode ? B(84,97,113) : Muted;
+    static ControlTemplate RoundedButtonTemplate()
+    {
+        var border = new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.BackgroundProperty, new System.Windows.Data.TemplateBindingExtension(Control.BackgroundProperty));
+        border.SetValue(Border.BorderBrushProperty, new System.Windows.Data.TemplateBindingExtension(Control.BorderBrushProperty));
+        border.SetValue(Border.BorderThicknessProperty, new System.Windows.Data.TemplateBindingExtension(Control.BorderThicknessProperty));
+        border.SetValue(Border.CornerRadiusProperty, new CornerRadius(10));
+        var content = new FrameworkElementFactory(typeof(ContentPresenter));
+        content.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+        border.AppendChild(content);
+        return new ControlTemplate(typeof(Button)) { VisualTree = border };
+    }
+    void StyleButton(Button button)
+    {
+        button.Template = RoundedButtonTemplate();
+        button.BorderThickness = new Thickness(0);
+        button.Cursor = System.Windows.Input.Cursors.Hand;
+        button.Padding = new Thickness(12,6,12,6);
+    }
+    void ApplyTheme()
+    {
+        Background = Surface;
+        if(windowFrame != null) { windowFrame.Background = Surface; windowFrame.BorderBrush = lightMode ? B(184,194,207) : B(73,83,97); }
+        if(titleBar != null) titleBar.Background = SurfaceAlt;
+        if(themeToggle != null) { themeToggle.Content = lightMode ? "☾" : "☀"; themeToggle.Foreground = Ink; }
+        if(versionLabel != null) versionLabel.Foreground = SecondaryInk;
+        void Walk(DependencyObject parent)
+        {
+            for(int i=0;i<System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent,i);
+                if(child is TextBlock t)
+                {
+                    if(t.Foreground is SolidColorBrush fb)
+                    {
+                        var c = fb.Color;
+                        if(c == Colors.White || c == Color.FromRgb(190,198,207) || c == Color.FromRgb(167,180,197) || c == Color.FromRgb(172,186,201))
+                            t.Foreground = c == Colors.White ? Ink : SecondaryInk;
+                        else if(c == Color.FromRgb(29,38,51) || c == Color.FromRgb(84,97,113))
+                            t.Foreground = c == Color.FromRgb(29,38,51) ? Ink : SecondaryInk;
+                    }
+                }
+                if(child is Border bd && bd != windowFrame)
+                {
+                    if(bd.Background is SolidColorBrush bb)
+                    {
+                        if(bb.Color == Color.FromRgb(20,25,32) || bb.Color == Color.FromRgb(234,239,246)) bd.Background = SurfaceAlt;
+                    }
+                }
+                if(child is Button btn && btn != themeToggle)
+                {
+                    if(btn.Background is SolidColorBrush cb)
+                    {
+                        if(cb.Color == Color.FromRgb(39,46,54) || cb.Color == Color.FromRgb(43,52,65) || cb.Color == Color.FromRgb(220,226,234))
+                        { btn.Background = lightMode ? B(220,226,234) : B(43,52,65); btn.Foreground = Ink; }
+                    }
+                }
+                Walk(child);
+            }
+        }
+        if(Content is DependencyObject root) Walk(root);
+        if(currentLogViewer != null) {
+            currentLogViewer.Background = lightMode ? B(231,236,244) : B(15,20,28);
+            currentLogViewer.Foreground = SecondaryInk;
+        }
+    }
+    void ToggleTheme() { lightMode = !lightMode; ApplyTheme(); }
     readonly StringBuilder sessionLog = new();
     TextBox CreateLogViewer() => new() {
         IsReadOnly = true, TextWrapping = TextWrapping.NoWrap,
@@ -73,7 +151,7 @@ public sealed class InstallerWindow : Window
         Background = new SolidColorBrush(Color.FromRgb(9,12,17));
         Foreground = Brushes.White; FontFamily = new FontFamily("Segoe UI");
         var frame = new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(73,83,97)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.FromRgb(11,15,21)) };
-        Content = frame;
+        Content = frame; windowFrame = frame;
         var root = new Grid { ClipToBounds = true }; frame.Child = root;
         var waves = new System.Windows.Shapes.Ellipse {
             Width = 580, Height = 210, HorizontalAlignment = HorizontalAlignment.Right,
@@ -93,8 +171,8 @@ public sealed class InstallerWindow : Window
         main.RowDefinitions.Add(new RowDefinition());
         main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) });
         var top = new Grid { Background = new SolidColorBrush(Color.FromRgb(20,25,33)) };
-        top.ColumnDefinitions.Add(new ColumnDefinition()); top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
-        main.Children.Add(top);
+        top.ColumnDefinitions.Add(new ColumnDefinition()); top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) }); top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
+        main.Children.Add(top); titleBar = top;
         top.MouseLeftButtonDown += (_, e) => {
             if(e.ChangedButton == System.Windows.Input.MouseButton.Left && e.ClickCount == 1)
                 DragMove();
@@ -105,7 +183,10 @@ public sealed class InstallerWindow : Window
         brand.Children.Add(new TextBlock { Text = Remove ? "  NEXFIS — Desinstalador" : "  NEXFIS — Instalador", FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         var x = new Button { Content = "×", FontSize = 23, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand };
         x.Click += (_,_) => { if(start.IsEnabled) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
-        Grid.SetColumn(x,1); top.Children.Add(x);
+        Grid.SetColumn(x,2); top.Children.Add(x);
+        themeToggle = new Button { Content = "☀", FontSize = 20, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Alternar tema claro/escuro" };
+        themeToggle.Click += (_,_) => ToggleTheme();
+        Grid.SetColumn(themeToggle,1); top.Children.Add(themeToggle);
         var contentScroll = new ScrollViewer {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
@@ -114,8 +195,9 @@ public sealed class InstallerWindow : Window
         };
         Grid.SetRow(contentScroll,1); main.Children.Add(contentScroll);
         var footer = new TextBlock { Text = "v1.0.19", Margin = new Thickness(16,0,0,9), FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom };
-        Grid.SetRow(footer,2); main.Children.Add(footer);
+        Grid.SetRow(footer,2); main.Children.Add(footer); versionLabel = footer;
         RenderWelcome();
+        ApplyTheme();
     }
     TextBlock Text(string value, int fontSize, bool bold = false, Brush? color = null) => new()
     {
@@ -128,6 +210,7 @@ public sealed class InstallerWindow : Window
         var button = new Button { Content = label, Height = 51, FontSize = 17, FontWeight = FontWeights.SemiBold,
             Foreground = fg, Background = bg, BorderThickness = new Thickness(0),
             Cursor = System.Windows.Input.Cursors.Hand };
+        StyleButton(button);
         return button;
     }
     StackPanel Body() => new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(43,8,43,12) };
@@ -152,9 +235,11 @@ public sealed class InstallerWindow : Window
         start.Foreground = Brushes.White; start.BorderThickness = new Thickness(0);
         start.Margin = new Thickness(22,31,22,10);
         start.Click -= Execute; start.Click += Execute;
+        StyleButton(start);
         body.Children.Add(start);
         var close = ActionButton("Cancelar",new SolidColorBrush(Color.FromRgb(39,46,54)),Brushes.White);
         close.Margin = new Thickness(22,0,22,0); close.Click += (_,_) => Close(); body.Children.Add(close);
+        ApplyTheme();
     }
     void RenderProgress()
     {
@@ -179,6 +264,7 @@ public sealed class InstallerWindow : Window
         Grid.SetColumn(percentLabel,1); progressLine.Children.Add(percentLabel);
         body.Children.Add(MakeLogExpander());
         UpdateProgress(0);
+        ApplyTheme();
     }
     void UpdateProgress(int pct)
     {
@@ -232,6 +318,7 @@ public sealed class InstallerWindow : Window
         body.Children.Add(MakeLogExpander());
         var finish = ActionButton("Concluir",Orange,Brushes.White);
         finish.Margin = new Thickness(28,0,28,0); finish.Click += (_,_) => Close(); body.Children.Add(finish);
+        ApplyTheme();
     }
     void Log(string message)
     {
@@ -320,6 +407,7 @@ public sealed class InstallerWindow : Window
         confirmButton.Click += (_,_) => { accepted = true; dialog.Close(); };
         Grid.SetColumn(confirmButton,1); actions.Children.Add(confirmButton);
         dialog.KeyDown += (_,e) => { if(e.Key == System.Windows.Input.Key.Escape) dialog.Close(); };
+        StyleButton(cancelButton); StyleButton(confirmButton);
         dialog.ShowDialog();
         return accepted;
     }
