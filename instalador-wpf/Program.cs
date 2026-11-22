@@ -28,46 +28,176 @@ public sealed class InstallerWindow : Window
     readonly Button start = new() { Height = 50, FontWeight = FontWeights.SemiBold };
     static readonly Brush Panel = new SolidColorBrush(Color.FromRgb(23,29,39));
     static readonly Brush Orange = new SolidColorBrush(Color.FromRgb(255,136,0));
+    readonly Grid stageHost = new();
+    readonly TextBlock headerTitle = new();
+    readonly StackPanel steps = new();
+    readonly TextBlock percentLabel = new();
+    readonly Button cancel = new();
+    int stage = 0;
+    readonly string[] installSteps = { "Verificando pré-requisitos", "Copiando arquivos do sistema", "Instalando dependências (npm)", "Registrando o serviço do Windows", "Iniciando o serviço" };
+    readonly string[] removeSteps = { "Localizando o serviço do NEXFIS", "Parando o serviço do NEXFIS", "Removendo o registro do serviço", "Verificando a remoção" };
+    static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(190,198,207));
+    static readonly Brush Green = new SolidColorBrush(Color.FromRgb(28,188,83));
     public InstallerWindow()
     {
         Title = Remove ? "NEXFIS — Desinstalador" : "NEXFIS — Instalador";
-        Width = 760; Height = 540; MinWidth = 700; MinHeight = 490; WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        Background = new SolidColorBrush(Color.FromRgb(12,16,23)); Foreground = Brushes.White; FontFamily = new FontFamily("Segoe UI");
-        var outer = new Border { Background = Panel, BorderBrush = new SolidColorBrush(Color.FromRgb(48,60,76)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Margin = new Thickness(26), Padding = new Thickness(30) };
-        Content = outer;
-        var layout = new Grid();
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition());
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        outer.Child = layout;
-        var head = new StackPanel();
-        layout.Children.Add(head);
-        var brand = new StackPanel { Orientation = Orientation.Horizontal };
-        head.Children.Add(brand);
-        brand.Children.Add(new Border { Background = Orange, Width = 54, Height = 54, CornerRadius = new CornerRadius(12), Child = new TextBlock { Text = "N", FontSize = 31, FontWeight = FontWeights.Bold, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
-        var names = new StackPanel { Margin = new Thickness(16,0,0,0), VerticalAlignment = VerticalAlignment.Center };
-        brand.Children.Add(names);
-        names.Children.Add(new TextBlock { Text = "NEXFIS", FontSize = 26, FontWeight = FontWeights.Bold });
-        names.Children.Add(new TextBlock { Text = (Remove ? "DESINSTALADOR" : "INSTALADOR") + " WINDOWS  •  v1.0.18", FontSize = 11, Foreground = Brushes.LightGray });
-        head.Children.Add(new Border { Background = new SolidColorBrush(Color.FromRgb(52,61,75)), Height = 1, Margin = new Thickness(0,24,0,24) });
-        head.Children.Add(new TextBlock { Text = Remove ? "Remover serviço Windows" : "Instalar serviço Windows", FontSize = 25, FontWeight = FontWeights.Bold });
-        head.Children.Add(new TextBlock { Text = Remove ? "Remove apenas o serviço. Os arquivos, o banco SQLite e o histórico permanecem." : "Instala o portal local e registra o serviço para iniciar com o Windows.", FontSize = 14, Foreground = Brushes.LightGray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,10,0,0) });
-        var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetRow(middle, 1); layout.Children.Add(middle);
-        var box = new Border { Background = new SolidColorBrush(Color.FromRgb(35,44,58)), CornerRadius = new CornerRadius(10), Padding = new Thickness(20), Child = new StackPanel { Children = { status, detail } } };
-        middle.Children.Add(box); middle.Children.Add(progress);
-        middle.Children.Add(new TextBlock { Text = "Banco SQLite e histórico preservados.", Foreground = Brushes.LightGray, FontSize = 12, Margin = new Thickness(0,18,0,0) });
-        var foot = new StackPanel(); Grid.SetRow(foot, 2); layout.Children.Add(foot);
-        var actions = new Grid(); actions.ColumnDefinitions.Add(new ColumnDefinition()); actions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
-        foot.Children.Add(actions);
-        start.Content = Remove ? "Remover serviço" : "Instalar NEXFIS"; start.Background = Orange; start.Foreground = Brushes.Black; start.BorderThickness = new Thickness(0); start.Margin = new Thickness(0,0,12,0); start.Click += Execute;
-        actions.Children.Add(start);
-        var close = new Button { Content = "Fechar", Background = new SolidColorBrush(Color.FromRgb(54,66,82)), Foreground = Brushes.White, BorderThickness = new Thickness(0), Height = 50 };
-        close.Click += (_,_) => Close(); Grid.SetColumn(close,1); actions.Children.Add(close);
-        foot.Children.Add(new TextBlock { Text = "Localhost:4100  •  Sem console  •  Diagnóstico em arquivo", Foreground = Brushes.LightGray, FontSize = 11, Margin = new Thickness(0,15,0,0) });
+        Width = 480; Height = 505; MinWidth = 480; MinHeight = 505;
+        MaxWidth = 480; MaxHeight = 505; ResizeMode = ResizeMode.NoResize;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        WindowStyle = WindowStyle.None;
+        Background = new SolidColorBrush(Color.FromRgb(9,12,17));
+        Foreground = Brushes.White; FontFamily = new FontFamily("Segoe UI");
+        var frame = new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(73,83,97)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.FromRgb(11,15,21)) };
+        Content = frame;
+        var root = new Grid { ClipToBounds = true }; frame.Child = root;
+        var waves = new System.Windows.Shapes.Ellipse {
+            Width = 580, Height = 210, HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0,0,-235,-117),
+            Fill = new LinearGradientBrush(Color.FromRgb(255,103,0),Color.FromRgb(122,44,0),45)
+        };
+        root.Children.Add(waves);
+        var wave2 = new System.Windows.Shapes.Ellipse {
+            Width = 600, Height = 160, HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0,0,-220,-108),
+            Stroke = new SolidColorBrush(Color.FromRgb(255,145,24)), StrokeThickness = 12,
+            Fill = Brushes.Transparent
+        };
+        root.Children.Add(wave2);
+        var main = new Grid { Margin = new Thickness(0) }; root.Children.Add(main);
+        main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(43) });
+        main.RowDefinitions.Add(new RowDefinition());
+        main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) });
+        var top = new Grid { Background = new SolidColorBrush(Color.FromRgb(20,25,33)) };
+        top.ColumnDefinitions.Add(new ColumnDefinition()); top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
+        main.Children.Add(top);
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12,0,0,0) };
+        top.Children.Add(brand);
+        brand.Children.Add(new Border { Width = 23, Height = 23, Background = Orange, CornerRadius = new CornerRadius(5), Child = new TextBlock { Text = "N", Foreground = Brushes.Black, FontSize = 16, FontWeight = FontWeights.Black, TextAlignment = TextAlignment.Center } });
+        brand.Children.Add(new TextBlock { Text = Remove ? "  NEXFIS — Desinstalador" : "  NEXFIS — Instalador", FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        var x = new Button { Content = "×", FontSize = 23, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand };
+        x.Click += (_,_) => { if(start.IsEnabled) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
+        Grid.SetColumn(x,1); top.Children.Add(x);
+        Grid.SetRow(stageHost,1); main.Children.Add(stageHost);
+        var footer = new TextBlock { Text = "v1.0.19", Margin = new Thickness(16,0,0,9), FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom };
+        Grid.SetRow(footer,2); main.Children.Add(footer);
+        RenderWelcome();
+    }
+    TextBlock Text(string value, int fontSize, bool bold = false, Brush? color = null) => new()
+    {
+        Text = value, FontSize = fontSize, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal,
+        Foreground = color ?? Brushes.White, TextWrapping = TextWrapping.Wrap,
+        HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center
+    };
+    Button ActionButton(string label, Brush bg, Brush fg)
+    {
+        var button = new Button { Content = label, Height = 51, FontSize = 17, FontWeight = FontWeights.SemiBold,
+            Foreground = fg, Background = bg, BorderThickness = new Thickness(0),
+            Cursor = System.Windows.Input.Cursors.Hand };
+        return button;
+    }
+    StackPanel Body() => new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(43,8,43,12) };
+    void RenderWelcome()
+    {
+        stage = 0; stageHost.Children.Clear();
+        var body = Body(); stageHost.Children.Add(body);
+        var logo = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        logo.Children.Add(new Border { Width = 58, Height = 58, CornerRadius = new CornerRadius(12), Background = Orange,
+            Child = new TextBlock { Text = "N", FontSize = 43, FontWeight = FontWeights.Black, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+        logo.Children.Add(new TextBlock { Text = " NEXFIS", FontSize = 35, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
+        body.Children.Add(logo);
+        var title = Text(Remove ? "Remoção do serviço NEXFIS" : "Instalador do sistema NEXFIS", 22, true);
+        title.Margin = new Thickness(0,24,0,13); body.Children.Add(title);
+        var description = Text(Remove
+            ? "Remove o serviço do Windows sem apagar os arquivos do sistema, o banco de dados ou o histórico de validações."
+            : "Instala o NEXFIS como serviço do Windows, configura a inicialização automática e mantém o servidor local (porta 4100).", 16, false, Muted);
+        description.LineHeight = 25; body.Children.Add(description);
+        start.Content = Remove ? "Desinstalar NEXFIS" : "Instalar NEXFIS";
+        start.Height = 53; start.FontSize = 17; start.FontWeight = FontWeights.Bold;
+        start.Background = Remove ? new SolidColorBrush(Color.FromRgb(190,35,43)) : Orange;
+        start.Foreground = Brushes.White; start.BorderThickness = new Thickness(0);
+        start.Margin = new Thickness(22,31,22,10);
+        start.Click -= Execute; start.Click += Execute;
+        body.Children.Add(start);
+        var close = ActionButton("Cancelar",new SolidColorBrush(Color.FromRgb(39,46,54)),Brushes.White);
+        close.Margin = new Thickness(22,0,22,0); close.Click += (_,_) => Close(); body.Children.Add(close);
+    }
+    void RenderProgress()
+    {
+        stage = 1; stageHost.Children.Clear();
+        var body = Body(); body.VerticalAlignment = VerticalAlignment.Top; body.Margin = new Thickness(43,28,43,0);
+        stageHost.Children.Add(body);
+        headerTitle.Text = Remove ? "Removendo o NEXFIS" : "Instalando o NEXFIS";
+        headerTitle.FontSize = 23; headerTitle.FontWeight = FontWeights.Bold; headerTitle.Foreground = Brushes.White;
+        body.Children.Add(headerTitle);
+        var sub = Text("Aguarde, o processo pode levar alguns instantes.",15,false,Muted);
+        sub.HorizontalAlignment = HorizontalAlignment.Left; sub.TextAlignment = TextAlignment.Left;
+        sub.Margin = new Thickness(0,8,0,22); body.Children.Add(sub);
+        steps.Children.Clear(); body.Children.Add(steps);
+        var progressLine = new Grid { Margin = new Thickness(0,29,0,0) };
+        progressLine.ColumnDefinitions.Add(new ColumnDefinition()); progressLine.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(55) });
+        body.Children.Add(progressLine);
+        progress.Height = 13; progress.Margin = new Thickness(0,0,0,0);
+        progress.Background = new SolidColorBrush(Color.FromRgb(69,74,82)); progress.Foreground = Orange;
+        progressLine.Children.Add(progress);
+        percentLabel.FontSize = 15; percentLabel.Foreground = Brushes.White;
+        percentLabel.HorizontalAlignment = HorizontalAlignment.Right;
+        Grid.SetColumn(percentLabel,1); progressLine.Children.Add(percentLabel);
+        UpdateProgress(0);
+    }
+    void UpdateProgress(int pct)
+    {
+        if(stage != 1) return;
+        progress.Value = pct; percentLabel.Text = pct + "%";
+        steps.Children.Clear();
+        var labels = Remove ? removeSteps : installSteps;
+        int active = pct < 20 ? 0 : pct < 40 ? 1 : pct < 60 ? 2 : pct < 78 ? 3 : labels.Length - 1;
+        for(int i=0;i<labels.Length;i++)
+        {
+            bool done = i < active; bool current = i == active;
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,0,15) };
+            var circle = new Border { Width = 23, Height = 23, CornerRadius = new CornerRadius(12),
+                Background = done ? Green : Brushes.Transparent,
+                BorderBrush = current ? Orange : (done ? Green : Muted), BorderThickness = new Thickness(current ? 2 : 1) };
+            if(done) circle.Child = new TextBlock { Text = "✓", FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center };
+            row.Children.Add(circle);
+            row.Children.Add(new TextBlock { Text = "  " + labels[i], Foreground = Brushes.White, FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
+            steps.Children.Add(row);
+        }
+    }
+    void RenderComplete(string message, bool success)
+    {
+        stage = 2; stageHost.Children.Clear();
+        var body = Body(); stageHost.Children.Add(body);
+        var ring = new Border { Width = 72, Height = 72, BorderBrush = success ? Green : Orange, BorderThickness = new Thickness(5), CornerRadius = new CornerRadius(36), HorizontalAlignment = HorizontalAlignment.Center };
+        ring.Child = new TextBlock { Text = success ? "✓" : "!", FontSize = 43, FontWeight = FontWeights.Bold, Foreground = success ? Green : Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        body.Children.Add(ring);
+        var title = Text(success ? (Remove ? "Serviço removido!" : "Instalação concluída!") : "Operação não concluída",23,true);
+        title.Margin = new Thickness(0,20,0,12); body.Children.Add(title);
+        var description = Text(message,15,false,Muted); description.LineHeight = 24;
+        body.Children.Add(description);
+        var info = new Border { Margin = new Thickness(0,24,0,18), Padding = new Thickness(18),
+            CornerRadius = new CornerRadius(9), BorderBrush = new SolidColorBrush(Color.FromRgb(69,79,91)),
+            BorderThickness = new Thickness(1), Background = new SolidColorBrush(Color.FromRgb(20,25,32)) };
+        var lines = new StackPanel();
+        if(success && !Remove)
+        {
+            lines.Children.Add(Text("Serviço: NEXFIS",15,true));
+            lines.Children.Add(Text("Status: Em execução",15));
+            lines.Children.Add(Text("Inicialização: Automática",15));
+            lines.Children.Add(Text("Acesso: http://localhost:4100",15,false,new SolidColorBrush(Color.FromRgb(59,164,255))));
+        }
+        else
+        {
+            lines.Children.Add(Text("Banco SQLite preservado",15,true));
+            lines.Children.Add(Text("Histórico de validações preservado",15));
+            lines.Children.Add(Text("Arquivos do sistema preservados",15));
+        }
+        info.Child = lines; body.Children.Add(info);
+        var finish = ActionButton("Concluir",Orange,Brushes.White);
+        finish.Margin = new Thickness(28,0,28,0); finish.Click += (_,_) => Close(); body.Children.Add(finish);
     }
     void Log(string message) { Directory.CreateDirectory(Path.GetDirectoryName(LogPath)!); File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n", Encoding.UTF8); }
-    void Set(string message, int pct, string extra = "") { Dispatcher.Invoke(() => { status.Text = message; detail.Text = extra; progress.Value = pct; }); Log(message + " " + extra); }
+    void Set(string message, int pct, string extra = "") { Dispatcher.Invoke(() => { status.Text = message; detail.Text = extra; UpdateProgress(pct); if(pct == 100) RenderComplete(extra.Length > 0 ? extra : message, true); }); Log(message + " " + extra); }
     static async Task<(int Code,string Output)> Run(string cmd, string args, string dir)
     {
         var psi = new ProcessStartInfo(cmd,args) { WorkingDirectory = dir, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -100,6 +230,7 @@ public sealed class InstallerWindow : Window
     async void Execute(object sender,RoutedEventArgs e)
     {
         start.IsEnabled=false;
+        RenderProgress();
         try
         {
             if(Remove)
@@ -150,7 +281,7 @@ public sealed class InstallerWindow : Window
             if(!healthy) throw new InvalidOperationException("Serviço registrado, mas não respondeu em localhost:4100.");
             Set("NEXFIS instalado e funcionando!",100,"http://localhost:4100");
         }
-        catch(Exception ex) { Log(ex.ToString()); Set("Não foi possível concluir.",(int)progress.Value,ex.Message+"  Diagnóstico: "+LogPath); }
+        catch(Exception ex) { Log(ex.ToString()); RenderComplete(ex.Message + "  Diagnóstico: " + LogPath, false); }
         finally { start.IsEnabled=true; }
     }
 }
