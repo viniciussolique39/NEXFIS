@@ -1,23 +1,44 @@
 (() => {
-'use strict';
-const btn=document.getElementById('nexfisMenuToggle'),panel=document.getElementById('nexfisSidebar'),shade=document.getElementById('nexfisMenuBackdrop');
-if(!btn||!panel||!shade)return;
-let pinned=false;
-const canHover=()=>window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-const mobile=()=>matchMedia('(max-width: 760px)').matches;
-function setOpen(open){
- document.body.classList.toggle('nexfis-menu-open',open);
- btn.setAttribute('aria-expanded',String(open));
- btn.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');
- shade.hidden=!open||(!mobile()&&canHover());
-}
-btn.addEventListener('click',()=>{if(pinned){pinned=false;setOpen(false)}else{pinned=true;setOpen(true)}});
-btn.addEventListener('mouseenter',()=>{if(canHover()&&!mobile())setOpen(true)});
-panel.addEventListener('mouseenter',()=>{if(canHover()&&!mobile())setOpen(true)});
-function leave(e){if(!pinned&&canHover()&&!mobile()&&!panel.contains(e.relatedTarget)&&!btn.contains(e.relatedTarget))setOpen(false)}
-btn.addEventListener('mouseleave',leave);panel.addEventListener('mouseleave',leave);
-shade.addEventListener('click',()=>{pinned=false;setOpen(false)});
-panel.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>{pinned=false;setOpen(false)}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nexfis-menu-open')){pinned=false;setOpen(false);btn.focus()}});
-window.addEventListener('resize',()=>{shade.hidden=(!mobile()&&canHover())||!document.body.classList.contains('nexfis-menu-open')});
+  'use strict';
+  const button = document.getElementById('nexfisMenuToggle');
+  const menu = document.getElementById('nexfisSidebar');
+  const backdrop = document.getElementById('nexfisMenuBackdrop');
+  if (!button || !menu || !backdrop) return;
+
+  const hoverDesktop = () => window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches;
+  let opened = false;
+  const setOpen = value => {
+    opened = !!value;
+    document.body.classList.toggle('nexfis-menu-open', opened);
+    button.setAttribute('aria-expanded', String(opened));
+    button.setAttribute('aria-label', opened ? 'Fechar menu' : 'Abrir menu');
+    backdrop.hidden = !opened || hoverDesktop();
+  };
+  const insideControls = element => !!element && (button.contains(element) || menu.contains(element));
+  const leave = event => {
+    if (hoverDesktop() && !insideControls(event.relatedTarget)) setOpen(false);
+  };
+
+  button.addEventListener('mouseenter', () => { if (hoverDesktop()) setOpen(true); });
+  menu.addEventListener('mouseenter', () => { if (hoverDesktop()) setOpen(true); });
+  button.addEventListener('mouseleave', leave);
+  menu.addEventListener('mouseleave', leave);
+
+  button.addEventListener('click', () => {
+    if (hoverDesktop()) setOpen(!opened);
+    else setOpen(!opened);
+  });
+  backdrop.addEventListener('click', () => setOpen(false));
+  document.addEventListener('pointerdown', event => {
+    if (opened && !insideControls(event.target)) setOpen(false);
+  });
+  menu.querySelectorAll('[data-page], a.nav').forEach(item => item.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && opened) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  window.addEventListener('resize', () => setOpen(false));
+  setOpen(false);
 })();
