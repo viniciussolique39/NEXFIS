@@ -55,8 +55,8 @@ public sealed class InstallerWindow : Window
             Foreground = Muted, Background = Brushes.Transparent,
             Margin = new Thickness(0,15,0,0), Content = currentLogViewer
         };
-        expander.Expanded += (_,_) => { expander.Header = "Ocultar detalhes"; Height = 635; MaxHeight = 635; MinHeight = 635; };
-        expander.Collapsed += (_,_) => { expander.Header = "Ver detalhes"; Height = 505; MaxHeight = 505; MinHeight = 505; };
+        expander.Expanded += (_,_) => { expander.Header = "Ocultar detalhes"; };
+        expander.Collapsed += (_,_) => { expander.Header = "Ver detalhes"; };
         return expander;
     }
     readonly string[] installSteps = { "Verificando pré-requisitos", "Copiando arquivos do sistema", "Instalando dependências (npm)", "Registrando o serviço do Windows", "Iniciando o serviço" };
@@ -95,6 +95,10 @@ public sealed class InstallerWindow : Window
         var top = new Grid { Background = new SolidColorBrush(Color.FromRgb(20,25,33)) };
         top.ColumnDefinitions.Add(new ColumnDefinition()); top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
         main.Children.Add(top);
+        top.MouseLeftButtonDown += (_, e) => {
+            if(e.ChangedButton == System.Windows.Input.MouseButton.Left && e.ClickCount == 1)
+                DragMove();
+        };
         var brand = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12,0,0,0) };
         top.Children.Add(brand);
         brand.Children.Add(new Border { Width = 23, Height = 23, Background = Orange, CornerRadius = new CornerRadius(5), Child = new TextBlock { Text = "N", Foreground = Brushes.Black, FontSize = 16, FontWeight = FontWeights.Black, TextAlignment = TextAlignment.Center } });
@@ -102,7 +106,13 @@ public sealed class InstallerWindow : Window
         var x = new Button { Content = "×", FontSize = 23, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand };
         x.Click += (_,_) => { if(start.IsEnabled) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
         Grid.SetColumn(x,1); top.Children.Add(x);
-        Grid.SetRow(stageHost,1); main.Children.Add(stageHost);
+        var contentScroll = new ScrollViewer {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Background = Brushes.Transparent,
+            Content = stageHost
+        };
+        Grid.SetRow(contentScroll,1); main.Children.Add(contentScroll);
         var footer = new TextBlock { Text = "v1.0.19", Margin = new Thickness(16,0,0,9), FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom };
         Grid.SetRow(footer,2); main.Children.Add(footer);
         RenderWelcome();
@@ -149,7 +159,7 @@ public sealed class InstallerWindow : Window
     void RenderProgress()
     {
         stage = 1; stageHost.Children.Clear();
-        var body = Body(); body.VerticalAlignment = VerticalAlignment.Top; body.Margin = new Thickness(43,28,43,0);
+        var body = Body(); body.VerticalAlignment = VerticalAlignment.Top; body.Margin = new Thickness(43,28,43,20);
         stageHost.Children.Add(body);
         headerTitle.Text = Remove ? "Removendo o NEXFIS" : "Instalando o NEXFIS";
         headerTitle.FontSize = 23; headerTitle.FontWeight = FontWeights.Bold; headerTitle.Foreground = Brushes.White;
@@ -193,7 +203,7 @@ public sealed class InstallerWindow : Window
     void RenderComplete(string message, bool success)
     {
         stage = 2; stageHost.Children.Clear();
-        var body = Body(); stageHost.Children.Add(body);
+        var body = Body(); body.Margin = new Thickness(43,12,43,20); stageHost.Children.Add(body);
         var ring = new Border { Width = 72, Height = 72, BorderBrush = success ? Green : Orange, BorderThickness = new Thickness(5), CornerRadius = new CornerRadius(36), HorizontalAlignment = HorizontalAlignment.Center };
         ring.Child = new TextBlock { Text = success ? "✓" : "!", FontSize = 43, FontWeight = FontWeights.Bold, Foreground = success ? Green : Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         body.Children.Add(ring);
