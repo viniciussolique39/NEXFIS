@@ -6,6 +6,7 @@ on:
       - feature/wpf-installer-1.0.19
     paths:
       - 'updater-wpf/**'
+      - 'updater/**'
       - '.github/workflows/compilar-updater.yml'
 jobs:
   updater:
@@ -17,6 +18,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testar núcleo de atualização e rollback
+        run: node --test updater/updater.test.js
       - name: Compilar NEXFIS Updater x64
         shell: pwsh
         run: |
