@@ -34,6 +34,27 @@ public sealed class InstallerWindow : Window
     readonly TextBlock percentLabel = new();
     readonly Button cancel = new();
     int stage = 0;
+    readonly StringBuilder sessionLog = new();
+    readonly TextBox logViewer = new() {
+        IsReadOnly = true, TextWrapping = TextWrapping.NoWrap,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+        Height = 116, FontFamily = new FontFamily("Consolas"), FontSize = 11,
+        Background = new SolidColorBrush(Color.FromRgb(15,20,28)),
+        Foreground = new SolidColorBrush(Color.FromRgb(172,186,201)),
+        BorderThickness = new Thickness(0), Padding = new Thickness(8)
+    };
+    Expander MakeLogExpander()
+    {
+        var expander = new Expander {
+            Header = "Ver detalhes", IsExpanded = false,
+            Foreground = Muted, Background = Brushes.Transparent,
+            Margin = new Thickness(0,15,0,0), Content = logViewer
+        };
+        expander.Expanded += (_,_) => { expander.Header = "Ocultar detalhes"; Height = 635; MaxHeight = 635; MinHeight = 635; };
+        expander.Collapsed += (_,_) => { expander.Header = "Ver detalhes"; Height = 505; MaxHeight = 505; MinHeight = 505; };
+        return expander;
+    }
     readonly string[] installSteps = { "Verificando pré-requisitos", "Copiando arquivos do sistema", "Instalando dependências (npm)", "Registrando o serviço do Windows", "Iniciando o serviço" };
     readonly string[] removeSteps = { "Localizando o serviço do NEXFIS", "Parando o serviço do NEXFIS", "Removendo o registro do serviço", "Verificando a remoção" };
     static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(190,198,207));
@@ -142,6 +163,7 @@ public sealed class InstallerWindow : Window
         percentLabel.FontSize = 15; percentLabel.Foreground = Brushes.White;
         percentLabel.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(percentLabel,1); progressLine.Children.Add(percentLabel);
+        body.Children.Add(MakeLogExpander());
         UpdateProgress(0);
     }
     void UpdateProgress(int pct)
@@ -193,10 +215,21 @@ public sealed class InstallerWindow : Window
             lines.Children.Add(Text("Arquivos do sistema preservados",15));
         }
         info.Child = lines; body.Children.Add(info);
+        body.Children.Add(MakeLogExpander());
         var finish = ActionButton("Concluir",Orange,Brushes.White);
         finish.Margin = new Thickness(28,0,28,0); finish.Click += (_,_) => Close(); body.Children.Add(finish);
     }
-    void Log(string message) { Directory.CreateDirectory(Path.GetDirectoryName(LogPath)!); File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n", Encoding.UTF8); }
+    void Log(string message)
+    {
+        var entry = $"[{DateTime.Now:HH:mm:ss}] {message}";
+        Directory.CreateDirectory(Path.GetDirectoryName(LogPath)!);
+        File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n", Encoding.UTF8);
+        Dispatcher.Invoke(() => {
+            sessionLog.AppendLine(entry);
+            logViewer.Text = sessionLog.ToString();
+            logViewer.ScrollToEnd();
+        });
+    }
     void Set(string message, int pct, string extra = "") { Dispatcher.Invoke(() => { status.Text = message; detail.Text = extra; UpdateProgress(pct); if(pct == 100) RenderComplete(extra.Length > 0 ? extra : message, true); }); Log(message + " " + extra); }
     static async Task<(int Code,string Output)> Run(string cmd, string args, string dir)
     {
