@@ -287,10 +287,29 @@ public sealed class InstallerWindow : Window
                 return;
             }
             Set("Verificando instalação...",10);
-            if(File.Exists(Path.Combine(Dest,"sistema","server.js"))) throw new InvalidOperationException("Já existe instalação em C:\\NEXFIS. Nenhum arquivo foi substituído.");
-            if(!File.Exists(Path.Combine(Source,"sistema","server.js"))) throw new FileNotFoundException("Coloque o EXE junto da pasta sistema do pacote NEXFIS.");
-            if(await Service()!=null) throw new InvalidOperationException("Já existe um serviço NEXFIS registrado.");
-            Set("Copiando arquivos...",25); await Task.Run(()=>Copy(Source,Dest));
+            var existingServer = Path.Combine(Dest,"sistema","server.js");
+            var sourceServer = Path.Combine(Source,"sistema","server.js");
+            var existingService = await Service();
+            if(existingService != null)
+                throw new InvalidOperationException("O serviço NEXFIS já está registrado (" + existingService + "). Nenhum arquivo foi alterado.");
+            if(File.Exists(existingServer))
+            {
+                var existingPackage = Path.Combine(Dest,"sistema","package.json");
+                var existingInstaller = Path.Combine(Dest,"sistema","windows-service","install.js");
+                if(!File.Exists(existingPackage) || !File.Exists(existingInstaller))
+                    throw new InvalidOperationException("A pasta C:\\NEXFIS contém arquivos incompletos. Nenhum dado foi alterado.");
+                Set("Arquivos existentes identificados. Preservando a instalação...",25);
+                Log("Instalação reaproveitada em C:\\NEXFIS; cópia de arquivos ignorada.");
+            }
+            else
+            {
+                if(!File.Exists(sourceServer))
+                    throw new FileNotFoundException("Não encontrei sistema\\server.js no pacote nem em C:\\NEXFIS. Extraia o pacote completo.");
+                if(Directory.Exists(Dest) && Directory.EnumerateFileSystemEntries(Dest).Any())
+                    throw new InvalidOperationException("A pasta C:\\NEXFIS contém arquivos não reconhecidos. Por segurança, nenhum arquivo foi sobrescrito.");
+                Set("Copiando arquivos...",25);
+                await Task.Run(()=>Copy(Source,Dest));
+            }
             Set("Verificando Node.js...",40);
             var node=await Run("cmd.exe","/d /c node --version",Dest);
             var npm=await Run("cmd.exe","/d /c npm --version",Dest);
