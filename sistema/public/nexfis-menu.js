@@ -1,49 +1,44 @@
 (() => {
-'use strict';
-const btn = document.getElementById('nexfisMenuToggle');
-const panel = document.getElementById('nexfisSidebar');
-const shade = document.getElementById('nexfisMenuBackdrop');
-if (!btn || !panel || !shade) return;
+  'use strict';
+  const button = document.getElementById('nexfisMenuToggle');
+  const menu = document.getElementById('nexfisSidebar');
+  const backdrop = document.getElementById('nexfisMenuBackdrop');
+  if (!button || !menu || !backdrop) return;
 
-const desktopHover = () => window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches;
-const isOpen = () => document.body.classList.contains('nexfis-menu-open');
-function setOpen(open) {
-  document.body.classList.toggle('nexfis-menu-open', open);
-  btn.setAttribute('aria-expanded', String(open));
-  btn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-  shade.hidden = !open || desktopHover();
-}
-function outsideMenu(target) {
-  return !panel.contains(target) && !btn.contains(target);
-}
+  const hoverDesktop = () => window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches;
+  let opened = false;
+  const setOpen = value => {
+    opened = !!value;
+    document.body.classList.toggle('nexfis-menu-open', opened);
+    button.setAttribute('aria-expanded', String(opened));
+    button.setAttribute('aria-label', opened ? 'Fechar menu' : 'Abrir menu');
+    backdrop.hidden = !opened || hoverDesktop();
+  };
+  const insideControls = element => !!element && (button.contains(element) || menu.contains(element));
+  const leave = event => {
+    if (hoverDesktop() && !insideControls(event.relatedTarget)) setOpen(false);
+  };
 
-// Desktop: hovering opens; leaving both the button and the menu closes,
-// even when the menu was opened by clicking the button.
-btn.addEventListener('mouseenter', () => { if (desktopHover()) setOpen(true); });
-panel.addEventListener('mouseenter', () => { if (desktopHover()) setOpen(true); });
-function leave(e) {
-  if (desktopHover() && outsideMenu(e.relatedTarget)) setOpen(false);
-}
-btn.addEventListener('mouseleave', leave);
-panel.addEventListener('mouseleave', leave);
+  button.addEventListener('mouseenter', () => { if (hoverDesktop()) setOpen(true); });
+  menu.addEventListener('mouseenter', () => { if (hoverDesktop()) setOpen(true); });
+  button.addEventListener('mouseleave', leave);
+  menu.addEventListener('mouseleave', leave);
 
-btn.addEventListener('click', () => {
-  if (desktopHover()) setOpen(true);
-  else setOpen(!isOpen());
-});
-shade.addEventListener('click', () => setOpen(false));
-document.addEventListener('pointerdown', e => {
-  if (isOpen() && outsideMenu(e.target)) setOpen(false);
-});
-panel.querySelectorAll('[data-page]').forEach(el => el.addEventListener('click', () => setOpen(false)));
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && isOpen()) {
-    setOpen(false);
-    btn.focus();
-  }
-});
-window.addEventListener('resize', () => {
-  if (isOpen()) setOpen(false);
-  else shade.hidden = true;
-});
+  button.addEventListener('click', () => {
+    if (hoverDesktop()) setOpen(!opened);
+    else setOpen(!opened);
+  });
+  backdrop.addEventListener('click', () => setOpen(false));
+  document.addEventListener('pointerdown', event => {
+    if (opened && !insideControls(event.target)) setOpen(false);
+  });
+  menu.querySelectorAll('[data-page], a.nav').forEach(item => item.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && opened) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  window.addEventListener('resize', () => setOpen(false));
+  setOpen(false);
 })();
