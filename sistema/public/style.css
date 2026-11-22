@@ -2735,3 +2735,41 @@ html[data-theme="light"] #dashboard .overview-stats .stat-info>span{color:#46536
 html[data-theme="light"] .nexfis-responsible{background:#fff;color:#26332d}
 @media(max-width:1000px){#dashboard .overview-heading{flex-wrap:wrap}}
 @media(max-width:720px){.nexfis-hero-actions{width:100%;justify-content:flex-start}.nexfis-responsible{max-width:100%}}
+
+
+/* NEXFIS — alinhamento estável do menu flutuante (desktop e mobile) */
+@media (min-width: 761px) {
+  .nexfis-sidebar {
+    top: 110px !important;
+    left: 16px !important;
+    width: 330px !important;
+    max-width: calc(100vw - 32px) !important;
+    padding: 18px 16px !important;
+    box-sizing: border-box !important;
+  }
+  .nexfis-menu-toggle,
+  body.nexfis-menu-open .nexfis-menu-toggle {
+    top: 124px !important;
+    left: 29px !important;
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .nexfis-sidebar .brand {
+    margin: 0 0 22px !important;
+    padding-left: 52px !important;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nexfis-sidebar .navlabel { margin-top: 12px; }
+}
+@media (max-width: 760px) {
+  .nexfis-sidebar { left: 8px !important; width: min(330px,calc(100vw - 16px)) !important; }
+  .nexfis-sidebar .brand { padding-left: 52px !important; display: flex; align-items: center; }
+  body.nexfis-menu-open .nexfis-menu-toggle { left: 22px !important; }
+}
+.nexfis-sidebar .brand > div:last-child { min-width: 0; }
+.nexfis-sidebar .brand strong,
+.nexfis-sidebar .brand small { display: block; }
+.nexfis-menu-backdrop[hidden] { display: none !important; }
