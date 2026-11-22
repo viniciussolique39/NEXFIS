@@ -198,10 +198,16 @@ const { parseXml, reportRows, csvRows, extractPdfText, digits, num, parser, find
 // Idempotência persistente por usuário + conteúdo e opções da conferência.
 // O mesmo lote não cria outro histórico; concorrência simultânea retorna 409.
 const activeValidations = new Set();
+function requireResponsible(req, res, next) {
+    const name = normalizeProfileName(store.getProfile()?.nome_completo);
+    if (!validProfileName(name)) return res.status(409).json({ error: "Cadastre o nome completo do responsável antes de validar.", code: "PROFILE_REQUIRED" });
+    req.validationResponsible = name;
+    next();
+}
 function validationFingerprint(req) {
     const h = crypto.createHash('sha256');
     h.update('XML_VALIDATOR_6.00.01\0');
-    h.update(req.auth.username + '\0');
+    h.update(req.auth.username + '\0' + req.validationResponsible + '\0');
     for (const field of ['valueColumn'])
         h.update(field + '=' + String(req.body?.[field] || '') + '\0');
     for (const field of ['xmls', 'report']) {
@@ -242,7 +248,7 @@ function idempotencyGuard(req, res, next) {
     };
     next();
 }
-app.post('/api/validate', auth, canValidate, upload.fields([{ name: 'xmls', maxCount: 100 }, { name: 'report', maxCount: 1 }]), idempotencyGuard, async (req, res) => {
+app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([{ name: 'xmls', maxCount: 100 }, { name: 'report', maxCount: 1 }]), idempotencyGuard, async (req, res) => {
     try {
         const uploads = req.files?.xmls || [], report = req.files?.report?.[0];
         for (const f of uploads) f.originalname = decodeUploadFilename(f.originalname);
@@ -365,7 +371,7 @@ app.post('/api/validate', auth, canValidate, upload.fields([{ name: 'xmls', maxC
             return { ...d, valorRelatorio: match?.valor ?? null, metodo, status, validacaoXml: { processado: true, situacaoFiscal: d.situacao, avisos: notes.filter(n => n.includes('XML')) }, conciliacao: { realizada: reportProcessed, resultado: !reportProcessed ? 'NAO_REALIZADA' : status === 'CANCELADA' ? 'CANCELADA' : status === 'OK' ? 'CONFORME' : status, pareamentoAmbiguo: candidates.length > 1 || ambiguousDocuments }, observacoes: notes, linhaRelatorio: match?.linha ?? null };
         });
         const summary = { conciliacaoRealizada: reportProcessed, xmlsProcessados: docs.length, conformesConciliados: reportProcessed ? results.filter(x => x.status === 'OK').length : 0, xmlsValidadosSemConciliacao: !reportProcessed ? results.filter(x => x.status === 'VALIDADO').length : 0, valorTotalRelatorio: rows.reduce((a, r) => a + r.valor, 0), total: docs.length, ok: results.filter(x => ['OK', 'VALIDADO'].includes(x.status)).length, faltantes: results.filter(x => x.status === 'FALTANTE').length, divergentes: results.filter(x => x.status === 'DIVERGENTE').length, conferir: results.filter(x => x.status === 'CONFERIR').length, canceladas: results.filter(x => x.status === 'CANCELADA').length, linhasSemXml: linhasSemXml.length, erros: errors.length, duplicados: duplicates.length, linhasRelatorio: rows.length };
-        const id = crypto.randomUUID(), record = { id, data: new Date().toISOString(), usuario: req.auth.username, resumo: summary, relatorio: report ? decodeUploadFilename(report.originalname) : null };
+        const id = crypto.randomUUID(), record = { id, data: new Date().toISOString(), usuario: req.validationResponsible, resumo: summary, relatorio: report ? decodeUploadFilename(report.originalname) : null };
         store.putValidation({ ...record, results, errors, duplicates, linhasSemXml, reportWarning, reportProcessed });
         audit('VALIDATION_COMPLETED', req, { id, summary, reportProcessed, errors: errors.length });
         res.json({ id, summary, results, errors, duplicates, linhasSemXml, reportWarning, reportProcessed, reportEngine: report?.originalname?.toLowerCase().endsWith('.pdf') ? 'PDF com preservação de colunas' : 'CSV' });

@@ -9,7 +9,7 @@
   </title>
   <link href="/favicon.ico?v=3" rel="icon" type="image/x-icon"/>
   <link href="/favicon.png?v=3" rel="icon" sizes="512x512" type="image/png"/>
-  <link href="/style.css?v=20261121-menu-mobile-fix" rel="stylesheet"/>
+  <link href="/style.css?v=1.0.3" rel="stylesheet"/>
  </head>
  <body>
   <div class="layout">
@@ -91,17 +91,17 @@
     <section class="page active nexfis-overview" id="dashboard">
       <div class="overview-heading">
         <div class="nexfis-welcome"><span class="nexfis-welcome-avatar" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><div><h1>Seja bem-vindo, <span id="nexfisWelcomeName">!</span></h1><p>Acompanhe suas validações fiscais e conferências recentes.</p></div></div>
-        <button type="button" class="primary" id="heroStart">Nova validação</button>
+        <div class="nexfis-hero-actions"><div class="nexfis-responsible" id="nexfisResponsibleBadge" hidden><svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span id="nexfisResponsibleName"></span></div><button type="button" class="primary" id="heroStart"><span aria-hidden="true">⊕</span> Nova validação</button></div>
       </div>
       <div class="stats overview-stats">
-        <div class="stat"><span>XMLs processados</span><strong id="sTotal">0</strong></div>
-        <div class="stat"><span>Documentos validados</span><strong id="sOk">0</strong></div>
-        <div class="stat"><span>Faltantes</span><strong id="sMissing">0</strong></div>
-        <div class="stat"><span>Inconsistências</span><strong id="sBad">0</strong></div>
+        <div class="stat stat-xml"><span class="stat-icon" aria-hidden="true">▤</span><div class="stat-info"><span>XMLs processados</span><strong id="sTotal">0</strong></div></div>
+        <div class="stat stat-ok"><span class="stat-icon" aria-hidden="true">▱</span><div class="stat-info"><span>Documentos validados</span><strong id="sOk">0</strong></div></div>
+        <div class="stat stat-missing"><span class="stat-icon" aria-hidden="true">⚠</span><div class="stat-info"><span>Faltantes</span><strong id="sMissing">0</strong></div></div>
+        <div class="stat stat-bad"><span class="stat-icon" aria-hidden="true">⬡</span><div class="stat-info"><span>Inconsistências</span><strong id="sBad">0</strong></div></div>
       </div>
       <p id="cumulativeNote" class="cumulative-note" aria-live="polite">Carregando histórico...</p>
       <section class="overview-recent" aria-labelledby="recentTitle">
-        <div class="overview-recent-head"><h2 id="recentTitle">Validações recentes</h2><div class="overview-recent-actions"><button type="button" class="outline" id="overviewRecentToggle" aria-expanded="false" aria-controls="overviewRecentContent">Exibir recentes ▾</button><button type="button" class="outline" id="overviewHistory">Ver histórico</button></div></div>
+        <div class="overview-recent-head"><h2 id="recentTitle"><span aria-hidden="true" class="recent-icon">◴</span> Validações recentes</h2><div class="overview-recent-actions"><button type="button" class="outline" id="overviewRecentToggle" aria-expanded="false" aria-controls="overviewRecentContent">Exibir recentes ▾</button><button type="button" class="outline" id="overviewHistory">Ver histórico</button></div></div>
         <div class="overview-recent-scroll" id="overviewRecentContent" hidden><table><thead><tr><th>Data</th><th>Relatório</th><th>Documentos</th><th>Resultado</th></tr></thead><tbody id="overviewRecentBody"><tr><td colspan="4">Carregando validações...</td></tr></tbody></table></div>
       </section>
     </section>
@@ -184,18 +184,18 @@
        </h3>
        <div class="nexfis-audit-actions">
         <button class="outline" id="export">
-         &darr; Exportar CSV
+         <svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> <span>Exportar CSV</span>
         </button>
         <div class="audit-mode-dropdown" id="auditModeDropdown">
           <select id="auditPdfMode" class="audit-mode-native" aria-label="Tipo do relatório de auditoria" tabindex="-1"><option value="sintetico">Auditoria sintética</option><option value="analitico">Auditoria analítica</option></select>
-          <button type="button" class="outline audit-mode-trigger" id="auditModeTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="auditModeOptions">Auditoria sintética <span aria-hidden="true">⌄</span></button>
+          <button type="button" class="outline audit-mode-trigger" id="auditModeTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="auditModeOptions">Auditoria sintética <svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="audit-mode-options" id="auditModeOptions" role="listbox" aria-label="Tipo do relatório de auditoria" hidden>
             <button type="button" role="option" aria-selected="true" data-audit-mode="sintetico">Auditoria sintética</button>
             <button type="button" role="option" aria-selected="false" data-audit-mode="analitico">Auditoria analítica</button>
           </div>
         </div>
         <button class="outline" id="exportPdf">
-         &darr; Auditoria PDF
+         <svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> <span>Auditoria PDF</span>
         </button>
        </div>
       </div>
@@ -542,7 +542,10 @@
       <small>O nome fica salvo no banco SQLite local do NEXFIS. Não substitui autenticação.</small>
     </form>
   </div>
-  <script src="/profile.js?v=2" defer></script>
+  <div id="nexfisProfileStatus" class="nexfis-profile-overlay" hidden>
+    <div class="nexfis-profile-dialog" role="status"><h2>Cadastro local</h2><p id="nexfisProfileStatusMessage">Consultando cadastro no SQLite...</p><button id="nexfisProfileRetry" type="button" class="outline">Tentar novamente</button></div>
+  </div>
+  <script src="/profile.js?v=4" defer></script>
   <script src="/theme.js?v=20261121-icon-toggle"></script>
   <script src="/settings.js" defer></script>
   <script src="/core/api.js">

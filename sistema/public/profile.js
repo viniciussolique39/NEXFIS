@@ -10,6 +10,8 @@
     current = name;
     $('nexfisWelcomeName').textContent = name ? name.split(' ')[0] + '!' : '!';
     $('nexfisProfileDisplay').textContent = name || 'Não cadastrado';
+    $('nexfisResponsibleName').textContent = name;
+    $('nexfisResponsibleBadge').hidden = !name;
   }
   function open(edit = false) {
     editing = edit;
@@ -31,13 +33,21 @@
       if (!response.ok) throw new Error('Não foi possível consultar o cadastro local.');
       const data = await response.json();
       const name = clean(data.profile?.nome_completo);
-      render(name);
-      if (!valid(name)) open();
-    } catch (e) { render(''); open(); error(e.message + ' Verifique se o serviço NEXFIS está ativo.'); }
+      if (data.profile === null) { render(''); open(); }
+      else if (valid(name)) { render(name); close(); }
+      else throw new Error('Cadastro local inválido.');
+      $('nexfisProfileStatus').hidden = true;
+    } catch (e) {
+      $('nexfisProfileOverlay').hidden = true;
+      $('nexfisProfileStatus').hidden = false;
+      $('nexfisProfileStatusMessage').textContent = 'Não foi possível consultar o cadastro no SQLite. Verifique o serviço NEXFIS e tente novamente.';
+    }
   }
   document.addEventListener('DOMContentLoaded', () => {
     // Bloqueia interação até confirmar o cadastro no banco.
-    open();
+    document.body.classList.add('nexfis-profile-locked');
+    $('nexfisProfileStatus').hidden = false;
+    $('nexfisProfileRetry').addEventListener('click', load);
     load();
     $('nexfisEditProfile')?.addEventListener('click', () => open(true));
     $('nexfisProfileCancel')?.addEventListener('click', () => { if (valid(current)) close(); });

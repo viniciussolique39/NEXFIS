@@ -16,6 +16,11 @@ function openStore(dataDir) {
  CREATE TABLE IF NOT EXISTS configuracoes (chave TEXT PRIMARY KEY, valor_json TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS migracoes (nome TEXT PRIMARY KEY, realizado_em TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS perfil_instalacao (id INTEGER PRIMARY KEY CHECK(id=1), nome_completo TEXT NOT NULL, atualizado_em TEXT NOT NULL);`);
+ // Registros fiscais e trilha de auditoria sao append-only, inclusive para acesso SQL comum.
+ db.exec(`CREATE TRIGGER IF NOT EXISTS proteger_validacoes_delete BEFORE DELETE ON validacoes BEGIN SELECT RAISE(ABORT,'Historico NEXFIS protegido: exclusao proibida'); END;
+ CREATE TRIGGER IF NOT EXISTS proteger_validacoes_update BEFORE UPDATE ON validacoes BEGIN SELECT RAISE(ABORT,'Historico NEXFIS protegido: alteracao proibida'); END;
+ CREATE TRIGGER IF NOT EXISTS proteger_auditoria_delete BEFORE DELETE ON auditoria BEGIN SELECT RAISE(ABORT,'Auditoria NEXFIS protegida: exclusao proibida'); END;
+ CREATE TRIGGER IF NOT EXISTS proteger_auditoria_update BEFORE UPDATE ON auditoria BEGIN SELECT RAISE(ABORT,'Auditoria NEXFIS protegida: alteracao proibida'); END;`);
  const getProfile = () => db.prepare('SELECT nome_completo, atualizado_em FROM perfil_instalacao WHERE id=1').get() || null;
  const setProfile = (name) => transaction(() => {db.prepare('INSERT INTO perfil_instalacao(id,nome_completo,atualizado_em) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET nome_completo=excluded.nome_completo,atualizado_em=excluded.atualizado_em').run(name,new Date().toISOString());return getProfile();});
  const transaction = fn => {db.exec('BEGIN IMMEDIATE');try {const v=fn();db.exec('COMMIT');return v;}catch(e){db.exec('ROLLBACK');throw e;}};

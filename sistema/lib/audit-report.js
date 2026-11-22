@@ -68,15 +68,15 @@ function premiumSynthetic(pdf, v, rows, allRows, sum, id, statusFilter, searchFi
  const digest=crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
  pdf.font('Helvetica').fontSize(8).fillColor(C.muted);text('SHA-256 do registro de validação armazenado',L+12,y+8,W-24);
  pdf.font('Courier').fontSize(7.1).fillColor(C.ink);text(digest,L+12,y+27,W-24);
- if(statusFilter||searchFilter){pdf.font('Helvetica').fontSize(7).fillColor(C.muted).text(`Filtros aplicados: ${safe(statusFilter||'Todos')} / ${safe(searchFilter||'Sem busca')} — ${rows.length} de ${allRows.length}`,L,775,{width:W});}
- pdf.font('Helvetica').fontSize(7.2).fillColor(C.muted).text('Documento gerado pelo NEXFIS. Não substitui consulta de autenticidade junto à SEFAZ.',L,798,{width:W,align:'center'});
- pdf.moveTo(L,816).lineTo(R,816).strokeColor(C.line).stroke();
- pdf.font('Helvetica').fontSize(8).fillColor(C.muted);text('© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.',L,824,370);text('Página 1 de 1',R-110,824,110,{align:'right'});
+ if(statusFilter||searchFilter){pdf.font('Helvetica').fontSize(7).fillColor(C.muted).text(`Filtros aplicados: ${safe(statusFilter||'Todos')} / ${safe(searchFilter||'Sem busca')} — ${rows.length} de ${allRows.length}`,L,768,{width:W,lineBreak:false});}
+ pdf.font('Helvetica').fontSize(7.2).fillColor(C.muted).text('Documento gerado pelo NEXFIS. Não substitui consulta de autenticidade junto à SEFAZ.',L,779,{width:W,align:'center',lineBreak:false});
+ pdf.moveTo(L,794).lineTo(R,794).strokeColor(C.line).stroke();
+ pdf.font('Helvetica').fontSize(8).fillColor(C.muted);text('© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.',L,800,370);text('Página 1 de 1',R-110,800,110,{align:'right'});
 }
 
 function premiumAnalytical(pdf,v,rows,allRows,sum,id,statusFilter,searchFilter){
  const C={ink:'#17212F',muted:'#64748B',orange:'#E98932',line:'#E2E8F0',bg:'#F5F7FA',green:'#16825D',red:'#C64C4C',white:'#FFFFFF',amber:'#A66C1B'};
- const L=43,W=509,BOTTOM=762;
+ const L=43,W=509,BOTTOM=754;
  const count=n=>Number(n||0).toLocaleString('pt-BR');
  const put=(t,x,y,w,opt={})=>pdf.text(String(t),x,y,{width:w,...opt});
  const newPage=()=>{pdf.addPage();header();pdf.y=101;};
@@ -134,10 +134,10 @@ function premiumAnalytical(pdf,v,rows,allRows,sum,id,statusFilter,searchFilter){
  const pages=pdf.bufferedPageRange();
  for(let i=0;i<pages.count;i++){
   pdf.switchToPage(pages.start+i);
-  pdf.moveTo(L,794).lineTo(L+W,794).strokeColor(C.line).stroke();
+  pdf.moveTo(L,779).lineTo(L+W,779).strokeColor(C.line).stroke();
   pdf.font('Helvetica').fontSize(7.5).fillColor(C.muted);
-  put('© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.',L,802,365,{lineBreak:false});
-  put(`Página ${i+1} de ${pages.count}`,L+365,802,144,{align:'right',lineBreak:false});
+  put('© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.',L,785,365,{lineBreak:false});
+  put(`Página ${i+1} de ${pages.count}`,L+365,785,144,{align:'right',lineBreak:false});
  }
 }
 

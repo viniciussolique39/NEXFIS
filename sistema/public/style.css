@@ -2688,3 +2688,50 @@ body.nexfis-profile-locked{overflow:hidden}
 /* Direitos autorais — rodapé discreto e responsivo */
 .nexfis-copyright-footer{padding:18px 12px 22px;text-align:center;color:#9099a8;font-size:11px;line-height:1.6;letter-spacing:.01em;}
 @media(max-width:600px){.nexfis-copyright-footer{font-size:10px;padding:14px 10px 20px;}}
+
+/* Dashboard NEXFIS: referencia premium sem seletor de usuario */
+#dashboard.nexfis-overview{max-width:1560px;padding:30px clamp(18px,4vw,68px) 46px!important}
+#dashboard .overview-heading{margin-bottom:36px;gap:22px}
+#dashboard .nexfis-welcome{gap:22px}
+#dashboard .nexfis-welcome-avatar{width:64px;height:64px;border-radius:16px;box-shadow:0 12px 30px #f9731640}
+#dashboard .nexfis-welcome h1{font-size:clamp(25px,2.5vw,37px);font-weight:800;letter-spacing:-.035em}
+#dashboard .nexfis-welcome p{font-size:clamp(12px,1.15vw,16px);color:#aab9cb}
+#dashboard #heroStart{background:#ff8906;color:#111;border-radius:16px;padding:15px 24px;font-size:15px;font-weight:800}
+#dashboard .overview-stats{gap:16px 18px;margin-bottom:20px}
+#dashboard .overview-stats .stat{display:flex;align-items:center;gap:24px;position:relative;overflow:hidden;min-height:122px;padding:20px 24px;border-radius:17px!important;background:#151a23!important;isolation:isolate}
+#dashboard .overview-stats .stat:after{content:"";position:absolute;right:-4px;bottom:-2px;width:46%;height:62%;border-top:2px solid currentColor;border-radius:90% 35% 0 0;transform:translateY(30%) rotate(-9deg);opacity:.6;pointer-events:none;z-index:-1}
+#dashboard .overview-stats .stat:before{content:"";position:absolute;right:0;bottom:0;width:45%;height:65%;background:radial-gradient(ellipse at bottom right,currentColor,transparent 72%);opacity:.09;z-index:-1}
+#dashboard .overview-stats .stat-xml{color:#ff831e;border:1px solid #b75315!important}
+#dashboard .overview-stats .stat-ok{color:#4196ff;border:1px solid #23518a!important}
+#dashboard .overview-stats .stat-missing{color:#ffbf00;border:1px solid #826115!important}
+#dashboard .overview-stats .stat-bad{color:#00d17b;border:1px solid #176746!important}
+#dashboard .overview-stats .stat-icon{display:grid;place-items:center;flex:0 0 72px;height:72px;border-radius:17px;font-size:38px;font-weight:700}
+#dashboard .overview-stats .stat-xml .stat-icon{background:#3c291b;color:#ff9c39}
+#dashboard .overview-stats .stat-ok .stat-icon{background:#172d4b;color:#55a4ff}
+#dashboard .overview-stats .stat-missing .stat-icon{background:#392e15;color:#ffcc00}
+#dashboard .overview-stats .stat-bad .stat-icon{background:#103c2a;color:#00d47e}
+#dashboard .overview-stats .stat-info{min-width:0}
+#dashboard .overview-stats .stat-info>span{color:#c1cfdf!important;font-size:15px}
+#dashboard .overview-stats .stat-info strong{color:#fff!important;font-size:36px;margin:10px 0 0}
+#dashboard .cumulative-note{font-size:14px;margin:0 0 26px;color:#b4c5d6}
+#dashboard .overview-recent{background:#151a23!important;border:1px solid #384251!important;border-radius:18px;padding:22px 28px}
+#dashboard .overview-recent-head{margin-bottom:0}
+#dashboard .overview-recent h2{font-size:22px;font-weight:750;color:#fff}
+#dashboard .recent-icon{color:#ff971d;font-size:28px;vertical-align:-2px;margin-right:12px}
+#dashboard .overview-recent-head button{font-size:13px;padding:11px 15px;border-radius:12px}
+#dashboard .overview-recent-scroll:not([hidden]){margin-top:22px}
+html[data-theme="light"] #dashboard .overview-stats .stat,html[data-theme="light"] #dashboard .overview-recent{background:#f7f9fc!important}
+html[data-theme="light"] #dashboard .overview-stats .stat-info strong,html[data-theme="light"] #dashboard .overview-recent h2{color:#18202d!important}
+html[data-theme="light"] #dashboard .overview-stats .stat-info>span{color:#465368!important}
+@media(max-width:720px){#dashboard.nexfis-overview{padding:20px 14px 35px!important}#dashboard .overview-heading{align-items:flex-start;flex-direction:column;margin-bottom:22px}#dashboard #heroStart{width:100%}#dashboard .overview-stats{grid-template-columns:1fr}#dashboard .overview-stats .stat{min-height:96px;padding:15px}#dashboard .overview-stats .stat-icon{flex-basis:58px;height:58px;font-size:30px}#dashboard .overview-stats .stat-info strong{font-size:29px}#dashboard .overview-recent{padding:18px}#dashboard .overview-recent-head{align-items:flex-start;flex-wrap:wrap}}
+
+/* v1.0.3 — identificacao somente leitura e setas consistentes */
+.nexfis-hero-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;min-width:0}
+.nexfis-responsible{display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #9a6a3e;border-radius:999px;background:var(--panel,#181d25);color:var(--white,#fff);font-size:14px;font-weight:600;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.nexfis-responsible[hidden]{display:none!important}
+.nexfis-action-icon{width:16px;height:16px;flex:0 0 16px;display:block;vertical-align:middle}
+.nexfis-responsible .nexfis-action-icon{width:22px;height:22px;flex-basis:22px}
+.nexfis-audit-actions #export,.nexfis-audit-actions #exportPdf{gap:7px}
+html[data-theme="light"] .nexfis-responsible{background:#fff;color:#26332d}
+@media(max-width:1000px){#dashboard .overview-heading{flex-wrap:wrap}}
+@media(max-width:720px){.nexfis-hero-actions{width:100%;justify-content:flex-start}.nexfis-responsible{max-width:100%}}
