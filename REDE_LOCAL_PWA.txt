@@ -1,7 +1,0 @@
-NEXFIS — PWA e rede local
-
-A implementação completa está no ZIP desta entrega. Para liberar acesso à LAN, configure NEXFIS_LAN_PASSWORD com senha de pelo menos 16 caracteres e reinicie o servidor. O acesso é pelo endereço http://IP-DO-COMPUTADOR:3000, com autenticação HTTP Basic.
-
-IMPORTANTE: HTTP Basic sem HTTPS não criptografa credenciais nem dados fiscais. Use apenas em rede privada confiável. Android não permite service worker normalmente em HTTP por IP. Para testes, use chrome://flags > Insecure origins treated as secure, com o endereço completo; a instalação não é garantida.
-
-Não publique dados fiscais, arquivos de backup, senhas ou certificados. O servidor precisa ficar ligado para validações e histórico.
