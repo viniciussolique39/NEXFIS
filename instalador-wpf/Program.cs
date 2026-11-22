@@ -35,7 +35,7 @@ public sealed class InstallerWindow : Window
     readonly Button cancel = new();
     int stage = 0;
     readonly StringBuilder sessionLog = new();
-    readonly TextBox logViewer = new() {
+    TextBox CreateLogViewer() => new() {
         IsReadOnly = true, TextWrapping = TextWrapping.NoWrap,
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -44,12 +44,16 @@ public sealed class InstallerWindow : Window
         Foreground = new SolidColorBrush(Color.FromRgb(172,186,201)),
         BorderThickness = new Thickness(0), Padding = new Thickness(8)
     };
+    TextBox? currentLogViewer;
     Expander MakeLogExpander()
     {
+        currentLogViewer = CreateLogViewer();
+        currentLogViewer.Text = sessionLog.ToString();
+        currentLogViewer.ScrollToEnd();
         var expander = new Expander {
             Header = "Ver detalhes", IsExpanded = false,
             Foreground = Muted, Background = Brushes.Transparent,
-            Margin = new Thickness(0,15,0,0), Content = logViewer
+            Margin = new Thickness(0,15,0,0), Content = currentLogViewer
         };
         expander.Expanded += (_,_) => { expander.Header = "Ocultar detalhes"; Height = 635; MaxHeight = 635; MinHeight = 635; };
         expander.Collapsed += (_,_) => { expander.Header = "Ver detalhes"; Height = 505; MaxHeight = 505; MinHeight = 505; };
@@ -226,8 +230,7 @@ public sealed class InstallerWindow : Window
         File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n", Encoding.UTF8);
         Dispatcher.Invoke(() => {
             sessionLog.AppendLine(entry);
-            logViewer.Text = sessionLog.ToString();
-            logViewer.ScrollToEnd();
+            if(currentLogViewer != null) { currentLogViewer.Text = sessionLog.ToString(); currentLogViewer.ScrollToEnd(); }
         });
     }
     void Set(string message, int pct, string extra = "") { Dispatcher.Invoke(() => { status.Text = message; detail.Text = extra; UpdateProgress(pct); if(pct == 100) RenderComplete(extra.Length > 0 ? extra : message, true); }); Log(message + " " + extra); }
