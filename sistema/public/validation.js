@@ -121,11 +121,56 @@ function renderValidationErrors(errors, events = []) {
         target.append(details);
     }
 }
-$('reprocess').onclick = () => { if (!$('run').disabled) $('run').click(); };
-$('run').onclick = async () => { const files = $('xmlFiles').files; if (!files.length) {
+let reprocessSource = null;
+function prepareLegacyReprocess(id) {
+    reprocessSource = id;
+    page('validacao');
+    $('message').textContent = 'Selecione os arquivos originais e clique em Reprocessar lote.';
+    $('xmlFiles').focus();
+}
+function renderBatchComparison(data) {
+    const panel = $('batchComparison');
+    const previous = data.comparison;
+    panel.hidden = !previous;
+    panel.replaceChildren();
+    if (!previous) return;
+    const summary = data.summary || data.resumo;
+    const title = document.createElement('h2');
+    title.textContent = 'Comparação com a validação anterior';
+    const date = document.createElement('p');
+    date.textContent = 'Validação anterior: ' + new Date(previous.data).toLocaleString('pt-BR');
+    const grid = document.createElement('div');
+    grid.className = 'competencia-grid';
+    for (const [field, label] of Object.entries({total:'XMLs analisados',ok:'Conformes ou validados',faltantes:'Faltantes',
+        divergentes:'Divergentes',conferir:'A conferir',canceladas:'Canceladas',erros:'Erros de leitura',linhasSemXml:'Linhas sem XML'})) {
+        const card = document.createElement('div');
+        const name = document.createElement('span');
+        const values = document.createElement('strong');
+        name.textContent = label;
+        values.textContent = (previous.resumo?.[field] ?? 0) + ' → ' + (summary?.[field] ?? 0);
+        card.append(name, values);
+        grid.append(card);
+    }
+    const original = document.createElement('button');
+    original.type = 'button';
+    original.className = 'outline';
+    original.dataset.id = previous.id;
+    original.textContent = 'Abrir validação anterior';
+    original.onclick = () => openArchivedValidation(original);
+    panel.append(title,date,grid,original);
+}
+$('reprocess').onclick = () => { if (!$('run').disabled) runValidation(true); };
+$('run').onclick = () => runValidation(false);
+async function runValidation(reprocess) {
+ const files = $('xmlFiles').files; if (!files.length) {
     $('message').textContent = 'Selecione pelo menos um arquivo XML, ZIP, RAR ou 7z.';
     return;
-} const fd = new FormData(); for (const f of files)
+} const fd = new FormData();
+if (reprocess) {
+    fd.append('reprocess','1');
+    if (reprocessSource) fd.append('reprocessFrom',reprocessSource);
+} else reprocessSource = null;
+for (const f of files)
     fd.append('xmls', f); if ($('reportFile').files[0])
     fd.append('report', $('reportFile').files[0]); $('run').disabled = true; $('reprocess').disabled = true; const startedAt = performance.now(); $('run').textContent = 'Processando...'; $('message').textContent = 'Analisando documentos. Aguarde...'; renderValidationErrors([]); try {
     const response = await fetch('/api/validate', { method: 'POST', body: fd });
@@ -148,6 +193,8 @@ $('run').onclick = async () => { const files = $('xmlFiles').files; if (!files.l
     for (const [id, v] of Object.entries({ rTotal: s.total, rOk: s.ok, rMissing: s.faltantes, rBad: s.divergentes }))
         $(id).textContent = v;
     $('message').textContent = `Análise concluída em ${((performance.now()-startedAt)/1000).toFixed(2)}s: ${s.total} XML(s), ${s.linhasRelatorio} linha(s) de relatório. ${data.reportWarning || ''}`;
+    reprocessSource = null;
+    renderBatchComparison(data);
     updateFinancial(data);
     drawChart(s);
     renderValidationErrors(data.errors || [], data.fiscalEvents || []);
@@ -161,7 +208,7 @@ catch (e) {
 finally {
     $('run').disabled = false; $('reprocess').disabled = false;
     $('run').textContent = 'Executar validação ↗';
-} };
+} }
 $('export').onclick = async () => { await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ validationId: lastValidationId, rows: results.length }) }); const cols = ['arquivo', 'numero', 'serie', 'chave', 'emitente', 'cnpj', 'emissao', 'situacao', 'cstat', 'valor', 'valorRelatorio', 'status', 'metodo', 'observacoes']; const rows = [cols.join(';'), ...results.map(r => cols.map(k => '"' + String(Array.isArray(r[k]) ? r[k].join(' | ') : r[k] ?? '').replace(/^([\s]*)([=+\-@])/, "'$1$2").replace(/"/g, '""') + '"').join(';'))]; const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'validacao_xml_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); URL.revokeObjectURL(a.href); };
 // Corrige nomes antigos salvos com UTF-8 interpretado como Latin-1.
 function readableFilename(name) {

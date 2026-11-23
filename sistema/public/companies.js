@@ -35,7 +35,7 @@
             '</tr></thead><tbody>'+rows.map(cells=>'<tr>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
     }
     const headings = {xmls:['NF / série','Emissão','Situação','Arquivo'],
-        reports:['Relatório','Validação','Arquivo'],history:['Validado em','Relatório','Ação']};
+        reports:['Relatório','Validação','Arquivo'],history:['Validado em','Relatório','Situação no mês','Ações']};
     function render() {
         for (const button of document.querySelectorAll('[data-company-tab]'))
             button.setAttribute('aria-pressed',String(button.dataset.companyTab===state.tab));
@@ -53,7 +53,29 @@
             rows.map(x=>[esc(x.arquivo),esc(when(x.data)),x.available?download('relatorio',x.id):originalUnavailable]));
         if (state.tab === 'history') content.innerHTML = table(headings.history,
             rows.map(x=>[esc(when(x.data)),esc(x.relatorio || 'Sem relatório'),
-                '<button type="button" class="outline" data-id="'+esc(x.id)+'">Abrir validação original</button>']));
+                x.issues ? x.issues+' a revisar' : x.conciliado ? 'Sem pendências nos XMLs' : 'Sem conciliação',
+                '<div class="competencia-actions"><button type="button" class="outline" data-id="'+esc(x.id)+'">Abrir validação</button>'+
+                '<button type="button" class="outline competencia-reprocess" data-reprocess="'+esc(x.id)+'">Reprocessar'+
+                (x.replayable?'':' com arquivos')+'</button></div>']));
+    }
+    function renderOverview(data) {
+        const panel = el('companyOverview');
+        const seen = new Set();
+        const current = data.history.filter(row => {
+            const batch = row.lote || row.id;
+            if (seen.has(batch)) return false;
+            seen.add(batch);
+            return true;
+        });
+        const review = current.filter(row=>row.issues>0).length;
+        const relevant = data.pending || [];
+        panel.innerHTML = '<h2>Resumo da competência</h2><div class="competencia-grid">'+
+            '<div><span>Lotes analisados</span><strong>'+current.length+'</strong></div>'+
+            '<div><span>Lotes com pendências nos XMLs</span><strong>'+review+'</strong></div>'+
+            '<div><span>Relatórios sem vínculo</span><strong>'+relevant.length+'</strong></div></div>'+
+            '<div class="competencia-actions"><button type="button" class="outline" data-open-lots>Ver validações</button>'+
+            (relevant.length?'<button type="button" class="outline" data-open-pending>Vincular relatórios</button>':'')+'</div>';
+        panel.hidden = false;
     }
     function folder(label,key,open) {
         const group=document.createElement('details');
@@ -108,6 +130,7 @@
     async function openPeriod() {
         const token=++state.request;
         state.view=null;
+        el('companyOverview').hidden=true;
         el('companyCounts').textContent='';
         el('companyPeriodControls').hidden=!selection;
         if (!selection) {
@@ -128,19 +151,20 @@
             const data=await request('/api/empresas/'+encodeURIComponent(cnpj)+'/'+encodeURIComponent(period));
             if (token!==state.request) return;
             state.view=data;
+            renderOverview(data);
             render();
         } catch(error) { if (token===state.request) content.textContent=error.message; }
     }
-    function pending() {
+    function pending(reports = state.pending) {
         const root = el('companyPending');
         const drafts = new Map([...root.querySelectorAll('details[data-id]')].map(card =>
             [card.dataset.id,{open:card.open,selected:[...card.querySelectorAll('[data-link]')].map(o=>o.dataset.link)}]));
         root.replaceChildren();
         el('companyPendingCount').textContent = state.pending.length.toLocaleString('pt-BR');
-        if (!state.pending.length) { root.textContent = 'Nenhum relatório a classificar.'; return; }
+        if (!reports.length) { root.textContent = 'Nenhum relatório a classificar.'; return; }
         const known = new Map(state.periods.map(({cnpj,period})=>[cnpj+':'+period,
             (state.companies.find(company=>company.cnpj===cnpj)?.name || cnpj)+' · '+monthName(period)+' de '+period.slice(0,4)]));
-        for (const report of state.pending) {
+        for (const report of reports) {
             const card = document.createElement('details');
             card.className = 'company-report-card';
             card.dataset.id = report.id;
@@ -251,14 +275,37 @@
         switchView(false);
         openPeriod();
     };
-    pendingNav.onclick=()=>switchView(true);
+    pendingNav.onclick=()=>{ pending(); switchView(true); };
+    el('companyOverview').onclick = event => {
+        if (event.target.closest('[data-open-pending]')) { pending(state.view.pending); switchView(true); }
+        if (event.target.closest('[data-open-lots]')) { state.tab='history'; search.value=''; render(); }
+    };
     search.oninput=render;
     for (const button of document.querySelectorAll('[data-company-tab]')) button.onclick=()=>{
         state.tab=button.dataset.companyTab;
         search.value='';
         render();
     };
-    content.onclick = event => { const button=event.target.closest('button[data-id]'); if (button) openArchivedValidation(button); };
+    content.onclick = async event => {
+        const open = event.target.closest('button[data-id]');
+        if (open) return openArchivedValidation(open);
+        const button = event.target.closest('button[data-reprocess]');
+        if (!button || button.disabled) return;
+        const row = state.view?.history.find(item=>item.id===button.dataset.reprocess);
+        if (!row) return;
+        if (!row.replayable) return prepareLegacyReprocess(row.id);
+        const original = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Reprocessando…';
+        status.textContent = 'Reprocessando o lote arquivado…';
+        try {
+            const result = await request('/api/history/'+encodeURIComponent(row.id)+'/reprocess',{method:'POST'});
+            await refreshArchivedValidation(result.id,true);
+            status.textContent = '';
+            page('validacao');
+        } catch (error) { status.textContent = error.message; }
+        finally { button.disabled = false; button.textContent = original; }
+    };
     window.nexfisLoadCompanies = load;
     el('companyRefresh').onclick = event => refreshButton(event.currentTarget,load);
 })();

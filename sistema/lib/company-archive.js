@@ -37,7 +37,9 @@ module.exports = function companyArchive(app,{auth,audit,store}) {
             record.arquivoRelatorio = {digest,automatic};
             entries.push([digest,report.buffer]);
         }
+        const previousLink = record.comparison && read.get(reviewKey(record.comparison.id));
         store.putValidation(record,()=>{
+            if (record.arquivoRelatorio && previousLink) link.run(reviewKey(record.id),previousLink.valor_json);
             for (const [hash,buffer] of entries) add.run(blobKey(hash),buffer);
         });
     }
@@ -45,13 +47,15 @@ module.exports = function companyArchive(app,{auth,audit,store}) {
         const companies = new Map();
         const periods = new Map();
         const reports = new Map();
-        const selected = {xmls:[],reports:[],history:[]};
+        const selected = {xmls:[],reports:[],history:[],pending:[]};
         const xmls = new Map();
         const pending = [];
+        const seenReportBatches = new Set();
         const overrides = new Map(manualLinks.all().map(row=>[row.chave,JSON.parse(row.valor_json)]));
         for (const row of records.iterate()) {
             const record = JSON.parse(row.registro_json);
             let inPeriod = false;
+            let issues = 0;
             for (const doc of record.results || []) {
                 const place = periodOf(doc);
                 if (!place) continue;
@@ -60,6 +64,7 @@ module.exports = function companyArchive(app,{auth,audit,store}) {
                 if (!periods.has(id)) periods.set(id,{cnpj:place.cnpj,period:place.period});
                 if (place.cnpj !== cnpj || place.period !== period) continue;
                 inPeriod = true;
+                if (['FALTANTE','DIVERGENTE','CONFERIR'].includes(doc.status)) issues++;
                 const identity = doc.chave || doc.hash || row.id+':'+doc.numero+':'+doc.serie;
                 const available = doc.arquivado === true;
                 const existing = xmls.get(identity);
@@ -67,8 +72,12 @@ module.exports = function companyArchive(app,{auth,audit,store}) {
                     xmls.set(identity,{chave:doc.chave,numero:doc.numero,serie:doc.serie,emissao:doc.emissao,
                         situacao:doc.situacao,arquivo:doc.arquivo,hash:doc.hash,available});
             }
-            if (inPeriod) selected.history.push({id:row.id,data:row.data,relatorio:row.relatorio});
+            if (inPeriod) selected.history.push({id:row.id,data:row.data,relatorio:row.relatorio,issues,
+                lote:record.resumo?.loteOriginal || row.id, replayable:!!record.batch, conciliado:record.reportProcessed === true});
             if (row.relatorio) {
+                const batch = record.resumo?.loteOriginal || row.id;
+                const isLatest = !seenReportBatches.has(batch);
+                seenReportBatches.add(batch);
                 const source = record.arquivoRelatorio;
                 const descriptor = {id:row.id,data:row.data,arquivo:row.relatorio,available:!!source};
                 if (!source && inPeriod && !overrides.has(reviewKey(row.id))) {
@@ -76,8 +85,12 @@ module.exports = function companyArchive(app,{auth,audit,store}) {
                     continue;
                 }
                 const targets = overrides.get(reviewKey(row.id)) || source?.automatic || [];
-                if (!targets.length) pending.push(descriptor);
-                if (targets.includes(reportKey(cnpj,period))) reports.set(source?.digest || row.id,descriptor);
+                if (!targets.length && isLatest) {
+                    pending.push(descriptor);
+                    if (inPeriod) selected.pending.push(descriptor);
+                }
+                if (targets.includes(reportKey(cnpj,period)) && !reports.has(source?.digest || row.id))
+                    reports.set(source?.digest || row.id,descriptor);
             }
         }
         selected.xmls = [...xmls.values()];
@@ -111,5 +124,15 @@ module.exports = function companyArchive(app,{auth,audit,store}) {
         const record = store.getValidation(req.params.id);
         return send(res,record?.arquivoRelatorio?.digest,record?.relatorio || 'relatorio');
     });
-    return archive;
+    function readBatch(record) {
+        if (!record.batch?.xmls?.length) return null;
+        const load = ({digest, originalname}) => {
+            const file = read.get(blobKey(digest));
+            return file && {originalname,buffer:Buffer.from(file.valor_json)};
+        };
+        const xmls = record.batch.xmls.map(load);
+        const report = record.batch.report.map(load);
+        return [...xmls,...report].every(Boolean) ? {xmls,report} : null;
+    }
+    return {archive,readBatch};
 };

@@ -30,6 +30,16 @@
     #validationFileErrors.fiscal-events-only { padding:0; border:0; background:none; }
     .fiscal-events-disclosure { margin-top:8px; }
     .fiscal-events-disclosure > summary { cursor:pointer; color:var(--muted); font-size:.875rem; padding:4px 0; }
+    .competencia-panel { margin:12px 0 18px; padding:16px; border-radius:12px; border:1px solid var(--line); background:var(--panel); }
+    .competencia-panel[hidden] { display:none; }
+    .competencia-panel h2 { margin:0 0 8px; font-size:1rem; }
+    .competencia-panel p { color:var(--muted); margin:8px 0; }
+    .competencia-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:8px; margin:12px 0; }
+    .competencia-grid > div { display:grid; gap:4px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+    .competencia-grid span { color:var(--muted); font-size:.84rem; }
+    .competencia-grid strong { font-size:1.1rem; }
+    .competencia-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    #empresas .competencia-reprocess { background:#ffac5e; border-color:#ffac5e; color:#241609; }
     #empresas > .settings-wrap { max-width: none; }
     #empresas .company-explorer { display:grid; grid-template-columns:clamp(210px, 22%, 320px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
     #empresas .company-sidebar { padding:16px; background:var(--bg); border-inline-end:1px solid var(--line); min-width:0; }
@@ -315,6 +325,7 @@
      </div>
      <div id="validationFileErrors" class="validation-file-errors" hidden></div>
      <div hidden="" id="resultsArea">
+      <section class="competencia-panel" id="batchComparison" hidden aria-label="Comparação de validações"></section>
       <div class="sectionhead nexfis-results-heading">
        <h3>
         Resultados da an&aacute;lise
@@ -655,6 +666,7 @@
               <h2 id="companyPeriod">Selecione um mês</h2>
               <p id="companyCnpj"></p>
               <div id="companyPeriodControls" hidden>
+                <section class="competencia-panel" id="companyOverview" hidden aria-label="Resumo da competência"></section>
                 <p id="companyCounts" class="settings-muted"></p>
                 <div class="company-tabs" role="group" aria-label="Conteúdo do mês">
                   <button type="button" class="outline" data-company-tab="xmls">XMLs</button>
@@ -748,14 +760,14 @@
   <script src="/core/render.js">
   </script>
   <script src="/bootstrap.js?v=126-retorno"></script>
-  <script src="/validation.js?v=126-eventos-recolhidos"></script>
+  <script src="/validation.js?v=126-competencia"></script>
   <script src="/charts.js"></script>
   <script src="/session.js?v=126-refresh"></script>
   <script src="/reconciliation.js?v=126-composicao" defer></script>
-  <script src="/details.js?v=126-inutilizacao"></script>
+  <script src="/details.js?v=126-competencia"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
-  <script src="/companies.js?v=126-classificacao-espaco" defer></script>
+  <script src="/companies.js?v=126-competencia" defer></script>
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>

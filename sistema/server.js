@@ -222,7 +222,15 @@ function idempotencyGuard(req, res, next) {
     if (!(req.files?.xmls || []).length)
         return next();
     const key = validationFingerprint(req), old = store.getIdempotency(key);
-    if (old?.id) {
+    const sourceId = req.body?.reprocessFrom;
+    const forced = req.body?.reprocess === '1';
+    if (sourceId) {
+        const previous = store.getValidation(sourceId);
+        if (!previous || (previous.fingerprint !== key && old?.id !== sourceId))
+            return res.status(409).json({error:'Selecione os mesmos arquivos do lote original, com o mesmo responsável.'});
+    }
+    if (forced) req.previousValidation = store.getValidation(sourceId || old?.id || '');
+    if (!forced && old?.id) {
         const saved = store.getValidation(old.id);
         if (saved?.resumo && Array.isArray(saved.results)) {
             audit('VALIDATION_REUSED', req, { id: old.id });
@@ -248,10 +256,32 @@ function idempotencyGuard(req, res, next) {
     };
     next();
 }
-const archiveCompanyFiles = require('./lib/company-archive')(app,{auth,audit,store});
-app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([{ name: 'xmls', maxCount: 100 }, { name: 'report', maxCount: 1 }]), idempotencyGuard, async (req, res) => {
+const { archive: archiveCompanyFiles, readBatch } = require('./lib/company-archive')(app,{auth,audit,store});
+app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([{ name: 'xmls', maxCount: 100 }, { name: 'report', maxCount: 1 }]), idempotencyGuard, validateBatch);
+app.post('/api/history/:id/reprocess', auth, canValidate, requireResponsible, async (req,res) => {
+    const previous = store.getValidation(req.params.id);
+    if (!previous) return res.status(404).json({error:'Validação não encontrada.'});
+    const key = 'reprocess:' + previous.id;
+    if (activeValidations.has(key)) return res.status(409).json({error:'Este lote já está em processamento.'});
+    activeValidations.add(key);
+    try {
+        req.files = readBatch(previous);
+        if (!req.files) return res.status(409).json({error:'Os arquivos completos deste lote não estão arquivados. Selecione os originais para reprocessar.'});
+        req.previousValidation = previous;
+        await validateBatch(req,res);
+    } finally { activeValidations.delete(key); }
+});
+async function validateBatch(req, res) {
     try {
         const uploads = req.files?.xmls || [], report = req.files?.report?.[0];
+        const fingerprint = validationFingerprint(req);
+        const batchEntries = new Map();
+        const archiveInput = file => {
+            const digest = crypto.createHash('sha256').update(file.buffer).digest('hex');
+            batchEntries.set(digest,file.buffer);
+            return { digest, originalname:file.originalname };
+        };
+        const batch = {xmls:uploads.map(archiveInput),report:report ? [archiveInput(report)] : []};
         for (const f of uploads) f.originalname = decodeUploadFilename(f.originalname);
         if (report) report.originalname = decodeUploadFilename(report.originalname);
         audit('VALIDATION_STARTED', req, { files: uploads.map(f => ({ name: f.originalname, size: f.size, sha256: crypto.createHash('sha256').update(f.buffer).digest('hex') })), report: report ? { name: report.originalname, size: report.size, sha256: crypto.createHash('sha256').update(report.buffer).digest('hex') } : null });
@@ -402,15 +432,22 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
         });
         const summary = { conciliacaoRealizada: reportProcessed, xmlsProcessados: docs.length, conformesConciliados: reportProcessed ? results.filter(x => x.status === 'OK').length : 0, xmlsValidadosSemConciliacao: !reportProcessed ? results.filter(x => x.status === 'VALIDADO').length : 0, valorTotalRelatorio: rows.reduce((a, r) => a + Math.round(r.valor * 100), 0) / 100, total: docs.length, ok: results.filter(x => ['OK', 'VALIDADO'].includes(x.status)).length, faltantes: results.filter(x => x.status === 'FALTANTE').length, divergentes: results.filter(x => x.status === 'DIVERGENTE').length, conferir: results.filter(x => x.status === 'CONFERIR').length, canceladas: results.filter(x => x.status === 'CANCELADA').length, linhasSemXml: linhasSemXml.length, erros: errors.length, duplicados: duplicates.length, linhasRelatorio: rows.length };
         const id = crypto.randomUUID(), record = { id, data: new Date().toISOString(), usuario: req.validationResponsible, resumo: summary, relatorio: report ? decodeUploadFilename(report.originalname) : null };
-        archiveCompanyFiles({ ...record, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed }, xmlArchives, report, reportText);
+        const previous = req.previousValidation;
+        const comparison = previous ? {id:previous.id, data:previous.data, resumo:previous.resumo} : null;
+        if (comparison) {
+            summary.validacaoAnterior = comparison.id;
+            summary.loteOriginal = previous.resumo?.loteOriginal || comparison.id;
+        }
+        for (const [hash, buffer] of batchEntries) xmlArchives.set(hash,buffer);
+        archiveCompanyFiles({ ...record, batch, fingerprint, comparison, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed }, xmlArchives, report, reportText);
         audit('VALIDATION_COMPLETED', req, { id, summary, reportProcessed, errors: errors.length });
-        res.json({ id, summary, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed, reportEngine: report?.originalname?.toLowerCase().endsWith('.pdf') ? 'PDF com preservação de colunas' : 'CSV' });
+        res.json({ id, comparison, summary, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed, reportEngine: report?.originalname?.toLowerCase().endsWith('.pdf') ? 'PDF com preservação de colunas' : 'CSV' });
     }
     catch (e) {
         audit('VALIDATION_FAILED', req, { error: e.message });
         res.status(500).json({ error: e.message });
     }
-});
+}
 require('./lib/audit-report')(app, { auth, audit, DATA, store });
 require('./lib/admin-routes')(app, { auth, admin, readUsers, cleanUsername, FIXED_USERNAME, hashPassword, saveUsers, sessions, audit, DATA, store });
 require('./lib/extended-routes')(app, {auth,admin,audit,DATA,historyFile,store});

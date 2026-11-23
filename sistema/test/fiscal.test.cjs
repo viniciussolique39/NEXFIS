@@ -170,3 +170,24 @@ test('classifica inutilização pelo XML, preserva o retorno e não soma como no
     const archived = await (await fetch(origin+'/api/history/'+result.id)).json();
     assert.deepEqual(archived.fiscalEvents, result.fiscalEvents);
 });
+
+test('reprocessa originais arquivados, preserva histórico e compara sem inflar os totais', async () => {
+    const files = [['replay-competencia', xml(817, 15).replace('</ide>','<dhEmi>2026-09-10T10:00:00-04:00</dhEmi></ide><emit><CNPJ>12345678000199</CNPJ><xNome>Empresa teste</xNome></emit>')]];
+    const first = await validate(files, '817 / 1;12,00');
+    const stats = async () => (await fetch(origin+'/api/stats/cumulative')).json();
+    const beforeStats = await stats();
+    const replay = await fetch(origin+'/api/history/'+first.id+'/reprocess',{method:'POST'});
+    const fresh = await replay.json();
+    assert.equal(replay.status,200,JSON.stringify(fresh));
+    assert.notEqual(fresh.id,first.id);
+    assert.equal(fresh.comparison.id,first.id);
+    assert.equal(fresh.comparison.resumo.divergentes,1);
+    assert.equal(fresh.summary.divergentes,1);
+    assert.equal((await fetch(origin+'/api/history/'+first.id)).status,200);
+    assert.deepEqual(await stats(),beforeStats);
+    const month = await (await fetch(origin+'/api/empresas/12345678000199/2026-09')).json();
+    const versions = month.history.filter(item=>item.lote===first.id);
+    assert.equal(versions.length,2);
+    assert.equal(month.pending.filter(item=>[first.id,fresh.id].includes(item.id)).length,1);
+    assert.ok(versions.every(item=>item.issues===1 && item.replayable));
+});

@@ -84,6 +84,7 @@ async function refreshArchivedValidation(id, opening = false) {
         for (const [id, v] of Object.entries({ rTotal: s.total || 0, rOk: s.ok || 0, rMissing: s.faltantes || 0, rBad: (s.divergentes || 0) + (s.erros || 0) }))
             $(id).textContent = v;
         $('message').textContent = 'Visualizando validação arquivada de ' + new Date(data.data).toLocaleString('pt-BR') + '. Nenhum arquivo foi reprocessado.';
+        renderBatchComparison({ ...data, summary: s });
         updateFinancial({ ...data, summary: s, results });
         drawChart(s);
         renderValidationErrors(data.errors || [], data.fiscalEvents || []);
