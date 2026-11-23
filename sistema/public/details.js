@@ -55,10 +55,26 @@ async function openArchivedValidation(btn) {
     const old = btn.textContent;
     btn.textContent = 'Abrindo...';
     try {
-        const response = await fetch('/api/history/' + encodeURIComponent(btn.dataset.id));
-        const data = await response.json();
-        if (!response.ok)
-            throw Error(data.error || 'Falha ao abrir histórico');
+        await refreshArchivedValidation(btn.dataset.id,true);
+        page('validacao');
+    }
+    catch (err) {
+        alert(err.message);
+    }
+    finally {
+        btn.disabled = false;
+        btn.textContent = old;
+    }
+}
+async function refreshArchivedValidation(id, opening = false) {
+    const response = await fetch('/api/history/' + encodeURIComponent(id),{cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || 'Falha ao atualizar validação');
+    if (!opening && lastValidationId !== id) return;
+    if (opening) {
+        $('search').value = '';
+        $('filter').value = '';
+    }
         results = data.results || [];
         lastValidationId = data.id;
         const s = data.resumo || {};
@@ -70,18 +86,8 @@ async function openArchivedValidation(btn) {
         drawChart(s);
         renderValidationErrors(data.errors || [], data.fiscalEvents || []);
         $('errors').innerHTML = (data.errors || []).length ? '<b>Erros de leitura:</b> ' + data.errors.map(x => esc(x.arquivo + ': ' + x.erro)).join(' | ') : '';
-        $('search').value = '';
-        $('filter').value = '';
-        render();
-        page('validacao');
-    }
-    catch (err) {
-        alert(err.message);
-    }
-    finally {
-        btn.disabled = false;
-        btn.textContent = old;
-    }
+    showDuplicates(data.duplicates || []);
+    render();
 }
 // Conferência avançada: visualização fiscal e exportação de auditoria
 function showDuplicates(items) { const el = $('duplicates'); el.hidden = !items.length; if (items.length)

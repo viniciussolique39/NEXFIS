@@ -27,7 +27,7 @@
     });
   }
   document.addEventListener('DOMContentLoaded', () => {
-    $('cfgRefresh')?.addEventListener('click', load);
+    $('cfgRefresh')?.addEventListener('click', event => refreshButton(event.currentTarget,load));
     $('cfgOpenLogs')?.addEventListener('click', () => { const button = document.getElementById('headerLogsButton'); if (button) button.click(); else display('cfgStatus', 'Não foi possível abrir o log de consultas.'); });
     new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-preference'] });
   });

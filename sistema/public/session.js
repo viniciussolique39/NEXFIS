@@ -50,7 +50,7 @@ async function loadAudit() {
 }
 ['auditType','auditStart','auditEnd','auditSearch'].forEach(id=>document.getElementById(id).addEventListener(id==='auditSearch'?'input':'change',()=>{auditPage=0;renderAudit();}));
 document.getElementById('auditClear').addEventListener('click',()=>{['auditType','auditStart','auditEnd','auditSearch'].forEach(id=>document.getElementById(id).value='');auditPage=0;renderAudit();});
-document.getElementById('auditRefresh').addEventListener('click',loadAudit);
+document.getElementById('auditRefresh').addEventListener('click',event=>refreshButton(event.currentTarget,loadAudit));
 document.getElementById('auditPrev').addEventListener('click',()=>{if(auditPage>0){auditPage--;renderAudit();}});
 document.getElementById('auditBody').addEventListener('click',e=>{
   const btn=e.target.closest('[data-audit-index]');

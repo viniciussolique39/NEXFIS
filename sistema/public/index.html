@@ -50,9 +50,13 @@
     }
     #empresas #companyContent p { margin: 0; padding: 16px; }
     #empresas .company-file-unavailable { color: var(--muted, #8795a9); }
+    #empresas .company-report-card { border: 1px solid var(--line,#405269); border-radius: 10px; margin-top: 10px; }
+    #empresas .company-report-card summary { cursor: pointer; padding: 12px 14px; overflow-wrap: anywhere; }
+    #empresas .company-report-card summary small { display: block; margin: 4px 0 0 16px; color: var(--muted,#8795a9); }
+    #empresas .company-report-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
     #empresas #companyPending form {
-      display: grid; grid-template-columns: minmax(0,1fr) auto auto;
-      gap: 12px; align-items: end; padding: 14px 0; border-top: 1px solid var(--line, #405269);
+      display: grid; grid-template-columns: minmax(0,1fr) auto;
+      gap: 12px; align-items: end; padding: 14px; border-top: 1px solid var(--line, #405269);
     }
     #empresas #companyPending select { min-height: 72px; }
     @media (max-width: 700px) {
@@ -623,7 +627,7 @@
           </div>
           <div id="companyContent" class="v62-scroll" aria-live="polite"></div>
         </div>
-        <div class="settings-card company-card"><h2>Relatórios a classificar</h2>
+        <div class="settings-card company-card"><h2>Relatórios a classificar <span class="settings-muted" id="companyPendingCount"></span></h2>
           <p>Selecione os períodos que o relatório cobre e confirme o vínculo. Use Ctrl para selecionar mais de um período.</p>
           <div id="companyPending"></div>
         </div>
@@ -695,22 +699,22 @@
   </div>
   <script src="/profile.js?v=4" defer></script>
   <script src="/theme.js?v=20261121-icon-toggle"></script>
-  <script src="/settings.js" defer></script>
+  <script src="/settings.js?v=126-refresh" defer></script>
   <script src="/core/api.js">
   </script>
   <script src="/core/state.js">
   </script>
   <script src="/core/render.js">
   </script>
-  <script src="/bootstrap.js"></script>
+  <script src="/bootstrap.js?v=126-refresh"></script>
   <script src="/validation.js"></script>
   <script src="/charts.js"></script>
-  <script src="/session.js"></script>
+  <script src="/session.js?v=126-refresh"></script>
   <script src="/reconciliation.js" defer></script>
-  <script src="/details.js"></script>
+  <script src="/details.js?v=126-refresh"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
-  <script src="/companies.js?v=126-layout" defer></script>
+  <script src="/companies.js?v=126-refresh" defer></script>
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>

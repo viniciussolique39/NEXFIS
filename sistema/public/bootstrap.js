@@ -49,32 +49,37 @@ function page(id) {
 
 // Botões do cabeçalho: navegação e atualização sem recarregar o documento.
 document.getElementById('headerLogsButton')?.addEventListener('click', () => page('auditoria'));
+async function refreshButton(button, load) {
+    if (button.disabled) return;
+    button.disabled = true;
+    button.classList.add('is-refreshing');
+    button.setAttribute('aria-busy','true');
+    try {
+        await load();
+    } catch (error) {
+        console.error('Erro ao atualizar dados:',error);
+        window.alert('Não foi possível atualizar os dados. Tente novamente.');
+    } finally {
+        button.disabled = false;
+        button.classList.remove('is-refreshing');
+        button.removeAttribute('aria-busy');
+    }
+}
 const headerRefreshButton = document.getElementById('headerRefreshButton');
-headerRefreshButton?.addEventListener('click', async () => {
-    if (headerRefreshButton.disabled) return;
+headerRefreshButton?.addEventListener('click', () => {
     const active = document.querySelector('.page.active')?.id || 'dashboard';
     const refreshers = {
         dashboard: loadOverview,
         auditoria: loadAudit,
         historico: () => window.nexfisLoadHistory(),
-        empresas: () => window.nexfisLoadCompanies?.(),
-        configuracoes: () => window.nexfisLoadSettings?.(),
-        validacao: async () => { if (typeof loadCumulativeStats === 'function') await loadCumulativeStats(); }
+        empresas: () => window.nexfisLoadCompanies(),
+        configuracoes: () => window.nexfisLoadSettings(),
+        validacao: async () => {
+            const id = lastValidationId;
+            await Promise.all([loadCumulativeStats(), id ? refreshArchivedValidation(id) : undefined]);
+        }
     };
-    headerRefreshButton.disabled = true;
-    headerRefreshButton.classList.add('is-refreshing');
-    headerRefreshButton.setAttribute('aria-busy', 'true');
-    try {
-        if (refreshers[active]) await refreshers[active]();
-        else if (active === 'gestao' && typeof loadManagement === 'function') await loadManagement();
-    } catch (error) {
-        console.error('Erro ao atualizar dados:', error);
-        window.alert('Não foi possível atualizar os dados. Tente novamente.');
-    } finally {
-        headerRefreshButton.disabled = false;
-        headerRefreshButton.classList.remove('is-refreshing');
-        headerRefreshButton.removeAttribute('aria-busy');
-    }
+    if (refreshers[active]) return refreshButton(headerRefreshButton,refreshers[active]);
 });
 
 document.querySelectorAll('.nav').forEach(button => {

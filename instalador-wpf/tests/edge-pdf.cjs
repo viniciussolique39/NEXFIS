@@ -81,7 +81,18 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
         await page.evaluate(()=>window.page('empresas'));
         await page.locator('#companyContent').getByText('891 / 1').waitFor();
         assert.equal(await page.locator('#companyMonth').inputValue(),'2027-01');
-        const pending = page.locator('#companyPending form').filter({hasText:'empresa.csv'});
+        async function checkRefresh(button, endpoint) {
+            await Promise.all([
+                page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.ok()),
+                page.locator(button).click()
+            ]);
+            await page.waitForFunction(selector => !document.querySelector(selector).disabled, button);
+        }
+        await checkRefresh('#companyRefresh','/api/empresas');
+        await checkRefresh('#headerRefreshButton','/api/empresas/12345678000190/2027-01');
+        const card = page.locator('#companyPending details').filter({hasText:'empresa.csv'});
+        await card.locator('summary').click();
+        const pending = card.locator('form');
         await pending.locator('select').selectOption('12345678000190:2027-01');
         await pending.getByRole('button',{name:'Confirmar vínculo'}).click();
         await page.getByText('Vínculo confirmado.',{exact:true}).waitFor();
@@ -90,7 +101,12 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
         await page.locator('[data-company-tab="history"]').click();
         await page.locator('#companyContent button[data-id="'+companyRecord+'"]').click();
         await page.locator('#resultsArea').waitFor({state:'visible'});
-        console.log('Edge: empresa criada, mês da emissão e relatório classificado.');
+        await checkRefresh('#headerRefreshButton','/api/history/'+companyRecord);
+        await page.evaluate(()=>window.page('auditoria'));
+        await checkRefresh('#auditRefresh','/api/audit');
+        await page.evaluate(()=>window.page('configuracoes'));
+        await checkRefresh('#cfgRefresh','/api/system/info');
+        console.log('Edge: empresas, classificação e quatro botões de atualização.');
 
 
     } finally { await browser.close(); }

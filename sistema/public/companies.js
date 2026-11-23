@@ -11,7 +11,7 @@
         select.disabled = !entries.length;
     }
     async function request(url, options) {
-        const response = await fetch(url,options);
+        const response = await fetch(url,{cache:"no-store",...options});
         const data = await response.json();
         if (!response.ok) throw Error(data.error || 'Não foi possível concluir a operação.');
         return data;
@@ -68,33 +68,54 @@
     function months() {
         options(month,state.periods.filter(x=>x.cnpj===company.value && x.period.startsWith(year.value+'-'))
             .map(x=>x.period).sort().map(x=>[x,monthName(x)]));
-        openPeriod();
+        return openPeriod();
     }
     function years() {
         const values = [...new Set(state.periods.filter(x=>x.cnpj===company.value).map(x=>x.period.slice(0,4)))].sort().reverse();
         options(year,values.map(x=>[x,x]));
-        months();
+        return months();
     }
     function pending() {
         const root = el('companyPending');
+        const drafts = new Map([...root.querySelectorAll('details[data-id]')].map(card =>
+            [card.dataset.id,{open:card.open,selected:[...card.querySelector('select').selectedOptions].map(o=>o.value)}]));
         root.replaceChildren();
+        el('companyPendingCount').textContent = state.pending.length.toLocaleString('pt-BR');
         if (!state.pending.length) { root.textContent = 'Nenhum relatório a classificar.'; return; }
+        const periods = state.periods.map(x=>[x.cnpj+':'+x.period,
+            (state.companies.find(c=>c.cnpj===x.cnpj)?.name || x.cnpj)+' · '+x.cnpj+' · '+x.period]);
         for (const report of state.pending) {
+            const card = document.createElement('details');
+            card.className = 'company-report-card';
+            card.dataset.id = report.id;
+            const draft = drafts.get(report.id);
+            card.open = Boolean(draft?.open);
+            const summary = document.createElement('summary');
+            const title = document.createElement('strong');
+            title.textContent = report.arquivo;
+            const date = document.createElement('small');
+            date.textContent = when(report.data);
+            summary.append(title,date);
             const form = document.createElement('form');
             const label = document.createElement('label');
-            label.textContent = report.arquivo+' · '+when(report.data)+' ';
+            label.textContent = 'Empresa e período';
             const select = document.createElement('select');
             select.multiple = true;
             select.required = true;
-            options(select,state.periods.map(x=>[x.cnpj+':'+x.period,
-                (state.companies.find(c=>c.cnpj===x.cnpj)?.name || x.cnpj)+' · '+x.cnpj+' · '+x.period]));
+            options(select,periods);
+            for (const option of select.options) option.selected = Boolean(draft?.selected.includes(option.value));
             label.append(select);
             const button = document.createElement('button');
             button.className = 'outline';
             button.textContent = 'Confirmar vínculo';
-            button.disabled = !state.periods.length;
-            form.append(label,button);
-            if (report.available) form.insertAdjacentHTML('beforeend',' '+download('relatorio',report.id));
+            button.disabled = !select.selectedOptions.length;
+            select.onchange = () => { button.disabled = !select.selectedOptions.length; };
+            const actions = document.createElement('div');
+            actions.className = 'company-report-actions';
+            actions.append(button);
+            if (report.available) actions.insertAdjacentHTML('beforeend',download('relatorio',report.id));
+            form.append(label,actions);
+            card.append(summary,form);
             form.onsubmit = async event => {
                 event.preventDefault();
                 button.disabled = true;
@@ -107,22 +128,27 @@
                     status.textContent = 'Vínculo confirmado.';
                 } catch(error) { status.textContent = error.message; button.disabled = false; }
             };
-            root.append(form);
+            root.append(card);
         }
     }
-    async function load() {
+    let loading;
+    async function fetchCompanies() {
         status.textContent = 'Carregando empresas...';
         try {
             Object.assign(state,await request('/api/empresas'));
             options(company,state.companies.map(x=>[x.cnpj,x.name+' · '+x.cnpj]));
-            years();
             pending();
+            await years();
             status.textContent = '';
         } catch(error) { status.textContent = error.message; }
+    }
+    function load() {
+        if (!loading) loading = fetchCompanies().finally(()=>{ loading = null; });
+        return loading;
     }
     company.onchange = years; year.onchange = months; month.onchange = openPeriod;
     for (const button of document.querySelectorAll('[data-company-tab]')) button.onclick = () => {state.tab=button.dataset.companyTab;render();};
     content.onclick = event => { const button=event.target.closest('button[data-id]'); if (button) openArchivedValidation(button); };
     window.nexfisLoadCompanies = load;
-    el('companyRefresh').onclick = load;
+    el('companyRefresh').onclick = event => refreshButton(event.currentTarget,load);
 })();
