@@ -60,6 +60,7 @@ public sealed class InstallerWindow : Window
     int stage = 0;
     bool lightMode = false;
     Border? windowFrame;
+    Border? summaryCard;
     Grid? titleBar;
     TextBlock? versionLabel;
     Button? themeToggle;
@@ -67,6 +68,8 @@ public sealed class InstallerWindow : Window
     static Brush B(byte r, byte g, byte b) => new SolidColorBrush(Color.FromRgb(r,g,b));
     Brush Surface => lightMode ? B(247,249,252) : B(35,36,40);
     Brush SurfaceAlt => lightMode ? B(234,239,246) : B(26,27,32);
+    Brush FrameStroke => lightMode ? B(201,210,222) : B(53,58,67);
+    Brush CardStroke => lightMode ? B(214,222,233) : B(48,53,62);
     Brush Ink => lightMode ? B(29,38,51) : Brushes.White;
     Brush SecondaryInk => lightMode ? B(84,97,113) : Muted;
     static ControlTemplate RoundedButtonTemplate()
@@ -92,10 +95,11 @@ public sealed class InstallerWindow : Window
     void ApplyTheme()
     {
         Background = Surface;
-        if(windowFrame != null) { windowFrame.Background = Surface; windowFrame.BorderBrush = lightMode ? B(184,194,207) : B(73,83,97); }
+        if(windowFrame != null) { windowFrame.Background = Surface; windowFrame.BorderBrush = FrameStroke; }
         if(titleBar != null) titleBar.Background = SurfaceAlt;
         if(themeToggle != null) { themeToggle.Content = lightMode ? "☾" : "☀"; themeToggle.Foreground = Ink; }
         if (versionLabel != null) versionLabel.Foreground = SecondaryInk;
+        if (summaryCard != null) { summaryCard.BorderBrush = CardStroke; summaryCard.Background = SurfaceAlt; }
         if (footerBar != null) footerBar.Background = SurfaceAlt;
         if (brandRail != null) brandRail.Background = lightMode ? B(225,232,241) : B(29,30,35);
         void Walk(DependencyObject parent)
@@ -179,7 +183,7 @@ public sealed class InstallerWindow : Window
         Background = new SolidColorBrush(Color.FromRgb(9,12,17));
         Foreground = Brushes.White; FontFamily = new FontFamily("Segoe UI");
         UseLayoutRounding = true;
-        var frame = new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(73,83,97)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.FromRgb(11,15,21)) };
+        var frame = new Border { BorderBrush = FrameStroke, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.FromRgb(11,15,21)) };
         Content = frame; windowFrame = frame;
         var root = new Grid { ClipToBounds = true }; frame.Child = root;
         var main = new Grid();
@@ -379,8 +383,9 @@ public sealed class InstallerWindow : Window
         var description = Text(message,15,false,Muted); description.LineHeight = 24;
         body.Children.Add(description);
         var info = new Border { Margin = new Thickness(0,18,0,12), Padding = new Thickness(14),
-            CornerRadius = new CornerRadius(9), BorderBrush = new SolidColorBrush(Color.FromRgb(69,79,91)),
-            BorderThickness = new Thickness(1), Background = new SolidColorBrush(Color.FromRgb(20,25,32)) };
+            CornerRadius = new CornerRadius(9), BorderBrush = CardStroke,
+            BorderThickness = new Thickness(1), Background = SurfaceAlt };
+        summaryCard = info;
         var lines = new StackPanel();
         if(success && !Remove)
         {
@@ -472,16 +477,16 @@ public sealed class InstallerWindow : Window
         var dialog = new Window {
             Title = "Confirmar remoção — NEXFIS",
             Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
+            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, AllowsTransparency = true,
             ShowInTaskbar = false, Width = 420, SizeToContent = SizeToContent.Height,
             MaxHeight = SystemParameters.WorkArea.Height,
-            Background = new SolidColorBrush(Color.FromRgb(12,16,23)),
-            Foreground = Brushes.White, FontFamily = new FontFamily("Segoe UI")
+            Background = Brushes.Transparent,
+            Foreground = Ink, FontFamily = new FontFamily("Segoe UI")
         };
         var border = new Border {
-            BorderBrush = new SolidColorBrush(Color.FromRgb(77,89,105)),
+            BorderBrush = FrameStroke,
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
-            Background = new SolidColorBrush(Color.FromRgb(17,23,32)), Padding = new Thickness(24)
+            Background = SurfaceAlt, Padding = new Thickness(24)
         };
         dialog.Content = border;
         var layout = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -498,7 +503,7 @@ public sealed class InstallerWindow : Window
         var title = Text("Remover serviço NEXFIS?", 21, true, Orange);
         title.Margin = new Thickness(0,15,0,9);
         layout.Children.Add(title);
-        var description = Text("O serviço do Windows será removido. O sistema, o banco SQLite e o histórico serão preservados.", 14, false, Muted);
+        var description = Text("O serviço do Windows será removido. O sistema, o banco SQLite e o histórico serão preservados.", 14, false, SecondaryInk);
         description.LineHeight = 21;
         layout.Children.Add(description);
         var actions = new Grid { Margin = new Thickness(0,24,0,0) };
