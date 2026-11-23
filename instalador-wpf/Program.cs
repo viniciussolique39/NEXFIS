@@ -144,8 +144,8 @@ public sealed class InstallerWindow : Window
     public InstallerWindow()
     {
         Title = Remove ? "NEXFIS — Desinstalador" : "NEXFIS — Instalador";
-        Width = 480; Height = 505; MinWidth = 480; MinHeight = 505;
-        MaxWidth = 480; MaxHeight = 505; ResizeMode = ResizeMode.NoResize;
+        Width = 700; Height = 690; MinWidth = 620; MinHeight = 600;
+        MaxWidth = 980; MaxHeight = 850; ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowStyle = WindowStyle.None;
         Background = new SolidColorBrush(Color.FromRgb(9,12,17));
@@ -194,7 +194,7 @@ public sealed class InstallerWindow : Window
             Content = stageHost
         };
         Grid.SetRow(contentScroll,1); main.Children.Add(contentScroll);
-        var footer = new TextBlock { Text = "v1.0.19", Margin = new Thickness(16,0,0,9), FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom };
+        var footer = new TextBlock { Text = "v1.0.21", Margin = new Thickness(16,0,0,9), FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom };
         Grid.SetRow(footer,2); main.Children.Add(footer); versionLabel = footer;
         RenderWelcome();
         ApplyTheme();
@@ -229,7 +229,7 @@ public sealed class InstallerWindow : Window
         StyleButton(button);
         return button;
     }
-    StackPanel Body() => new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(43,8,43,12) };
+    StackPanel Body() => new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(48,20,48,24) };
     void RenderWelcome()
     {
         stage = 0; stageHost.Children.Clear();
@@ -259,7 +259,7 @@ public sealed class InstallerWindow : Window
     void RenderProgress()
     {
         stage = 1; stageHost.Children.Clear();
-        var body = Body(); body.VerticalAlignment = VerticalAlignment.Top; body.Margin = new Thickness(43,28,43,20);
+        var body = Body(); body.VerticalAlignment = VerticalAlignment.Top; body.Margin = new Thickness(48,28,48,28);
         stageHost.Children.Add(body);
         headerTitle.Text = Remove ? "Removendo o NEXFIS" : "Instalando o NEXFIS";
         headerTitle.FontSize = 23; headerTitle.FontWeight = FontWeights.Bold; headerTitle.Foreground = Brushes.White;
