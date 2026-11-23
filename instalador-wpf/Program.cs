@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shell;
 using System.Windows.Threading;
 
 namespace NexfisInstaller;
@@ -163,6 +164,14 @@ public sealed class InstallerWindow : Window
         MaxWidth = 980; MaxHeight = 850; ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowStyle = WindowStyle.None;
+        // Draw the title bar in the client area while retaining resize handles.
+        WindowChrome.SetWindowChrome(this, new WindowChrome {
+            CaptionHeight = 0,
+            GlassFrameThickness = new Thickness(0),
+            ResizeBorderThickness = new Thickness(5),
+            CornerRadius = new CornerRadius(12),
+            UseAeroCaptionButtons = false
+        });
         Background = new SolidColorBrush(Color.FromRgb(9,12,17));
         Foreground = Brushes.White; FontFamily = new FontFamily("Segoe UI");
         UseLayoutRounding = true;
