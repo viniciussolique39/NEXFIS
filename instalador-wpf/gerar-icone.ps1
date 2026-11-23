@@ -11,7 +11,7 @@ $path.AddArc($rect.Right-$r*2,$rect.Y,$r*2,$r*2,270,90)
 $path.AddArc($rect.Right-$r*2,$rect.Bottom-$r*2,$r*2,$r*2,0,90)
 $path.AddArc($rect.X,$rect.Bottom-$r*2,$r*2,$r*2,90,90)
 $path.CloseFigure()
-$g.FillPath([System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255,118,0)),$path)
+$g.FillPath([System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255,136,0)),$path)
 $font=[System.Drawing.Font]::new("Arial",42,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
 $fmt=[System.Drawing.StringFormat]::new()
 $fmt.Alignment=[System.Drawing.StringAlignment]::Center
