@@ -3,12 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feature/wpf-installer-1.0.21
+      - fix/installer-1.0.21-windows-build
     paths:
       - 'instalador-wpf/**'
       - '.github/workflows/compilar-instaladores.yml'
 jobs:
   build:
+    if: github.ref == 'refs/heads/fix/installer-1.0.21-windows-build'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -17,17 +18,17 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Gerar ícone NEXFIS
-        shell: pwsh
-        run: ./instalador-wpf/gerar-icone.ps1
-      - name: Compilar WPF para Windows x64 (self-contained)
+      - name: Compilar instalador e desinstalador x64
         shell: pwsh
         run: |
-          dotnet publish instalador-wpf/Nexfis.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build
+          $project = 'instalador-wpf/Nexfis.Installer.csproj'
+          $options = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+            '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
+            '-p:EnableCompressionInSingleFile=true', '-p:DebugType=None', '-o', 'dist')
+          dotnet publish $project @options
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item build/Nexfis-Instalar.exe dist/Nexfis-Instalar.exe
-          Copy-Item build/Nexfis-Instalar.exe dist/Nexfis-Desinstalar.exe
+          dotnet publish $project @options -p:NexfisUninstaller=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table
       - uses: actions/upload-artifact@v4
         with:

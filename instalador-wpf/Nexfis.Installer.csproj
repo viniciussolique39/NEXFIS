@@ -1,1 +1,18 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>Nexfis-Instalar</AssemblyName><ApplicationManifest>app.manifest</ApplicationManifest><ApplicationIcon>nexfis.ico</ApplicationIcon></PropertyGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.0.21</Version>
+    <AssemblyName>Nexfis-Instalar</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>nexfis.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(NexfisUninstaller)' == 'true'">
+    <AssemblyName>Nexfis-Desinstalar</AssemblyName>
+    <DefineConstants>$(DefineConstants);NEXFIS_UNINSTALLER</DefineConstants>
+  </PropertyGroup>
+</Project>

@@ -4,6 +4,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,13 +16,29 @@ namespace NexfisInstaller;
 
 public sealed class Program : Application
 {
-    [STAThread] public static void Main() { new Program().Run(new InstallerWindow()); }
+    [STAThread]
+    public static void Main()
+    {
+        using var instance = new Mutex(true, @"Global\NEXFIS-Setup-1.0.21", out var first);
+        if (!first)
+        {
+            MessageBox.Show("Já existe uma janela de instalação ou desinstalação aberta.", "NEXFIS");
+            return;
+        }
+
+        try { new Program().Run(new InstallerWindow()); }
+        finally { instance.ReleaseMutex(); }
+    }
 }
 public sealed class InstallerWindow : Window
 {
     const string Dest = @"C:\NEXFIS";
     readonly string Source = AppContext.BaseDirectory;
-    readonly bool Remove = (Environment.ProcessPath ?? "").Contains("Desinstalar", StringComparison.OrdinalIgnoreCase);
+    #if NEXFIS_UNINSTALLER
+    static readonly bool Remove = true;
+#else
+    static readonly bool Remove = false;
+#endif
     readonly string LogPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NEXFIS", "instalador.log");
     readonly TextBlock status = new() { Text = "Pronto para iniciar.", FontSize = 16, Foreground = Brushes.White };
     readonly TextBlock detail = new() { Foreground = new SolidColorBrush(Color.FromRgb(167,180,197)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,10,0,0) };
@@ -32,7 +50,8 @@ public sealed class InstallerWindow : Window
     readonly TextBlock headerTitle = new();
     readonly StackPanel steps = new();
     readonly TextBlock percentLabel = new();
-    readonly Button cancel = new();
+    readonly StackPanel actionsHost = new();
+    readonly ScrollViewer contentScroll;
     int stage = 0;
     bool lightMode = false;
     Border? windowFrame;
@@ -70,7 +89,7 @@ public sealed class InstallerWindow : Window
         if(windowFrame != null) { windowFrame.Background = Surface; windowFrame.BorderBrush = lightMode ? B(184,194,207) : B(73,83,97); }
         if(titleBar != null) titleBar.Background = SurfaceAlt;
         if(themeToggle != null) { themeToggle.Content = lightMode ? "☾" : "☀"; themeToggle.Foreground = Ink; }
-        if(versionLabel != null) versionLabel.Foreground = SecondaryInk;
+        if(versionLabel != null) { versionLabel.Foreground = SecondaryInk; ((StackPanel)versionLabel.Parent).Background = Surface; }
         void Walk(DependencyObject parent)
         {
             for(int i=0;i<System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);i++)
@@ -113,21 +132,13 @@ public sealed class InstallerWindow : Window
     }
     void ToggleTheme() { lightMode = !lightMode; ApplyTheme(); }
     readonly StringBuilder sessionLog = new();
-    TextBox CreateLogViewer() => new() {
-        IsReadOnly = true, TextWrapping = TextWrapping.NoWrap,
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-        Height = 116, FontFamily = new FontFamily("Consolas"), FontSize = 11,
-        Background = new SolidColorBrush(Color.FromRgb(15,20,28)),
-        Foreground = new SolidColorBrush(Color.FromRgb(172,186,201)),
-        BorderThickness = new Thickness(0), Padding = new Thickness(8)
-    };
-    TextBox? currentLogViewer;
+    TextBlock? currentLogViewer;
     Expander MakeLogExpander()
     {
-        currentLogViewer = CreateLogViewer();
-        currentLogViewer.Text = sessionLog.ToString();
-        currentLogViewer.ScrollToEnd();
+        currentLogViewer = new TextBlock {
+            Text = sessionLog.ToString(), TextWrapping = TextWrapping.Wrap,
+            FontFamily = new FontFamily("Consolas"), FontSize = 11, Padding = new Thickness(8)
+        };
         var expander = new Expander {
             Header = "Ver detalhes", IsExpanded = false,
             Foreground = Muted, Background = Brushes.Transparent,
@@ -137,14 +148,14 @@ public sealed class InstallerWindow : Window
         expander.Collapsed += (_,_) => { expander.Header = "Ver detalhes"; };
         return expander;
     }
-    readonly string[] installSteps = { "Verificando pré-requisitos", "Copiando arquivos do sistema", "Instalando dependências (npm)", "Registrando o serviço do Windows", "Iniciando o serviço" };
+    readonly string[] installSteps = { "Verificando pré-requisitos", "Copiando arquivos do sistema", "Verificando dependências locais", "Registrando o serviço do Windows", "Iniciando o serviço" };
     readonly string[] removeSteps = { "Localizando o serviço do NEXFIS", "Parando o serviço do NEXFIS", "Removendo o registro do serviço", "Verificando a remoção" };
     static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(190,198,207));
     static readonly Brush Green = new SolidColorBrush(Color.FromRgb(28,188,83));
     public InstallerWindow()
     {
         Title = Remove ? "NEXFIS — Desinstalador" : "NEXFIS — Instalador";
-        Width = 700; Height = 690; MinWidth = 620; MinHeight = 600;
+        Width = 700; Height = Math.Min(690, SystemParameters.WorkArea.Height); MinWidth = 400; MinHeight = 340;
         MaxWidth = 980; MaxHeight = 850; ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowStyle = WindowStyle.None;
@@ -169,7 +180,7 @@ public sealed class InstallerWindow : Window
         var main = new Grid { Margin = new Thickness(0) }; root.Children.Add(main);
         main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(43) });
         main.RowDefinitions.Add(new RowDefinition());
-        main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) });
+        main.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var top = new Grid { Background = new SolidColorBrush(Color.FromRgb(20,25,33)) };
         top.ColumnDefinitions.Add(new ColumnDefinition()); top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) }); top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
         main.Children.Add(top); titleBar = top;
@@ -182,12 +193,12 @@ public sealed class InstallerWindow : Window
         brand.Children.Add(new Border { Width = 23, Height = 23, Background = Orange, CornerRadius = new CornerRadius(5), Child = new TextBlock { Text = "N", Foreground = Brushes.Black, FontSize = 16, FontWeight = FontWeights.Black, TextAlignment = TextAlignment.Center } });
         brand.Children.Add(new TextBlock { Text = Remove ? "  NEXFIS — Desinstalador" : "  NEXFIS — Instalador", FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         var x = new Button { Content = "×", FontSize = 23, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand };
-        x.Click += (_,_) => { if(start.IsEnabled) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
+        x.Click += (_,_) => { if(stage != 1) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
         Grid.SetColumn(x,2); top.Children.Add(x);
         themeToggle = new Button { Content = "☀", FontSize = 20, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Alternar tema claro/escuro" };
         themeToggle.Click += (_,_) => ToggleTheme();
         Grid.SetColumn(themeToggle,1); top.Children.Add(themeToggle);
-        var contentScroll = new ScrollViewer {
+        contentScroll = new ScrollViewer {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Background = Brushes.Transparent,
@@ -195,7 +206,12 @@ public sealed class InstallerWindow : Window
         };
         Grid.SetRow(contentScroll,1); main.Children.Add(contentScroll);
         var footer = new TextBlock { Text = "v1.0.21", Margin = new Thickness(16,0,0,9), FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom };
-        Grid.SetRow(footer,2); main.Children.Add(footer); versionLabel = footer;
+        var bottom = new StackPanel { Background = Surface };
+        actionsHost.Margin = new Thickness(24,8,24,0);
+        bottom.Children.Add(actionsHost);
+        bottom.Children.Add(footer);
+        Grid.SetRow(bottom,2); main.Children.Add(bottom); versionLabel = footer;
+        Closing += (_, e) => { if (stage == 1) e.Cancel = true; };
         RenderWelcome();
         ApplyTheme();
     }
@@ -212,9 +228,9 @@ public sealed class InstallerWindow : Window
             Foreground=foreground, HorizontalAlignment=HorizontalAlignment.Center,
             VerticalAlignment=VerticalAlignment.Center }
     };
-    StackPanel InfoLine(string glyph, string label, Brush? fg=null)
+    DockPanel InfoLine(string glyph, string label, Brush? fg=null)
     {
-        var row=new StackPanel { Orientation=Orientation.Horizontal, Margin=new Thickness(0,0,0,8) };
+        var row=new DockPanel { Margin=new Thickness(0,0,0,8) };
         row.Children.Add(new TextBlock { Text=glyph, FontSize=17, Width=30,
             Foreground=fg ?? (lightMode ? B(70,82,99) : Brushes.White) });
         row.Children.Add(new TextBlock { Text=label, FontSize=14.5, TextWrapping=TextWrapping.Wrap,
@@ -232,7 +248,7 @@ public sealed class InstallerWindow : Window
     StackPanel Body() => new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(48,20,48,24) };
     void RenderWelcome()
     {
-        stage = 0; stageHost.Children.Clear();
+        stage = 0; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
         var body = Body(); stageHost.Children.Add(body);
         var logo = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         logo.Children.Add(IconTile("N",Orange,Brushes.Black));
@@ -248,17 +264,17 @@ public sealed class InstallerWindow : Window
         start.Height = 53; start.FontSize = 17; start.FontWeight = FontWeights.Bold;
         start.Background = Remove ? new SolidColorBrush(Color.FromRgb(190,35,43)) : Orange;
         start.Foreground = Brushes.White; start.BorderThickness = new Thickness(0);
-        start.Margin = new Thickness(22,24,22,10);
+        start.Margin = new Thickness(0,0,0,6);
         start.Click -= Execute; start.Click += Execute;
         StyleButton(start);
-        body.Children.Add(start);
+        actionsHost.Children.Add(start);
         var close = ActionButton("Cancelar",new SolidColorBrush(Color.FromRgb(39,46,54)),Brushes.White);
-        close.Margin = new Thickness(22,0,22,0); close.Click += (_,_) => Close(); body.Children.Add(close);
+        close.Margin = new Thickness(0,0,0,6); close.Click += (_,_) => Close(); actionsHost.Children.Add(close);
         ApplyTheme();
     }
     void RenderProgress()
     {
-        stage = 1; stageHost.Children.Clear();
+        stage = 1; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
         var body = Body(); body.VerticalAlignment = VerticalAlignment.Top; body.Margin = new Thickness(48,28,48,28);
         stageHost.Children.Add(body);
         headerTitle.Text = Remove ? "Removendo o NEXFIS" : "Instalando o NEXFIS";
@@ -291,19 +307,19 @@ public sealed class InstallerWindow : Window
         for(int i=0;i<labels.Length;i++)
         {
             bool done = i < active; bool current = i == active;
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,0,15) };
+            var row = new DockPanel { Margin = new Thickness(0,0,0,15) };
             var circle = new Border { Width = 23, Height = 23, CornerRadius = new CornerRadius(12),
                 Background = done ? Green : Brushes.Transparent,
                 BorderBrush = current ? Orange : (done ? Green : Muted), BorderThickness = new Thickness(current ? 2 : 1) };
             if(done) circle.Child = new TextBlock { Text = "✓", FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center };
             row.Children.Add(circle);
-            row.Children.Add(new TextBlock { Text = "  " + labels[i], Foreground = Brushes.White, FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = "  " + labels[i], Foreground = Ink, FontSize = 15, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
             steps.Children.Add(row);
         }
     }
     void RenderComplete(string message, bool success)
     {
-        stage = 2; stageHost.Children.Clear();
+        stage = 2; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
         var body = Body(); body.Margin = new Thickness(43,12,43,20); stageHost.Children.Add(body);
         var ring = new Border { Width = 72, Height = 72, BorderBrush = success ? Green : Orange, BorderThickness = new Thickness(5), CornerRadius = new CornerRadius(36), HorizontalAlignment = HorizontalAlignment.Center };
         ring.Child = new TextBlock { Text = success ? "✓" : "!", FontSize = 43, FontWeight = FontWeights.Bold, Foreground = success ? Green : Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -323,16 +339,16 @@ public sealed class InstallerWindow : Window
             lines.Children.Add(InfoLine("⏻", "Inicialização: Automática"));
             lines.Children.Add(InfoLine("↗", "Acesso: http://localhost:4100", B(59,164,255)));
         }
-        else
+        else if(success)
         {
             lines.Children.Add(InfoLine("▤", "Banco SQLite preservado"));
             lines.Children.Add(InfoLine("✓", "Histórico de validações preservado", Green));
             lines.Children.Add(InfoLine("✓", "Arquivos do sistema preservados", Green));
         }
-        info.Child = lines; body.Children.Add(info);
+        if (success) { info.Child = lines; body.Children.Add(info); }
         body.Children.Add(MakeLogExpander());
         var finish = ActionButton("Concluir",Orange,Brushes.White);
-        finish.Margin = new Thickness(28,0,28,0); finish.Click += (_,_) => Close(); body.Children.Add(finish);
+        finish.Margin = new Thickness(0,0,0,6); finish.Click += (_,_) => Close(); actionsHost.Children.Add(finish);
         ApplyTheme();
     }
     void Log(string message)
@@ -342,7 +358,7 @@ public sealed class InstallerWindow : Window
         File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n", Encoding.UTF8);
         Dispatcher.Invoke(() => {
             sessionLog.AppendLine(entry);
-            if(currentLogViewer != null) { currentLogViewer.Text = sessionLog.ToString(); currentLogViewer.ScrollToEnd(); }
+            if(currentLogViewer != null) { currentLogViewer.Text = sessionLog.ToString(); }
         });
     }
     void Set(string message, int pct, string extra = "") { Dispatcher.Invoke(() => { status.Text = message; detail.Text = extra; UpdateProgress(pct); if(pct == 100) RenderComplete(extra.Length > 0 ? extra : message, true); }); Log(message + " " + extra); }
@@ -355,24 +371,49 @@ public sealed class InstallerWindow : Window
     }
     static async Task<string?> Service()
     {
-        foreach(var name in new[] {"nexfis.exe","nexfisexe.exe","NEXFIS"})
-            if ((await Run("sc.exe",$"query \"{name}\"",Environment.SystemDirectory)).Code == 0) return name;
+        foreach (var name in new[] { "nexfis.exe", "nexfisexe.exe", "NEXFIS" })
+        {
+            var query = await Run("sc.exe", $"query \"{name}\"", Environment.SystemDirectory);
+            if (query.Code == 0) return name;
+            if (query.Code != 1060) throw new InvalidOperationException(query.Output.Trim());
+        }
         return null;
     }
     static void Copy(string src, string dest)
     {
         Directory.CreateDirectory(dest);
-        foreach(var file in Directory.EnumerateFiles(src))
+        foreach (var file in Directory.EnumerateFiles(src))
+            File.Copy(file, Path.Combine(dest, Path.GetFileName(file)));
+        foreach (var dir in Directory.EnumerateDirectories(src))
+            Copy(dir, Path.Combine(dest, Path.GetFileName(dir)));
+    }
+
+    void CopyNewInstallation()
+    {
+        var sourceSystem = Path.Combine(Source, "sistema");
+        var sourceRuntime = Path.Combine(Source, "runtime");
+        if (!File.Exists(Path.Combine(sourceRuntime, "node.exe")) ||
+            !File.Exists(Path.Combine(sourceSystem, "node_modules", "node-windows", "package.json")))
+            throw new FileNotFoundException("Extraia o ZIP completo com o Node.js e as dependências.");
+
+        // Copy only the application and its runtime. The destination becomes
+        // visible after the copy completes, so a failed copy can be retried.
+        var staging = Dest + ".instalando-" + Guid.NewGuid().ToString("N");
+        try
         {
-            var name=Path.GetFileName(file);
-            if(name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || name.Equals("NEXFIS.db",StringComparison.OrdinalIgnoreCase)) continue;
-            File.Copy(file,Path.Combine(dest,name),false);
+            var destinationSystem = Path.Combine(staging, "sistema");
+            Directory.CreateDirectory(destinationSystem);
+            foreach (var name in new[] { "package.json", "package-lock.json", "server.js" })
+                File.Copy(Path.Combine(sourceSystem, name), Path.Combine(destinationSystem, name));
+            foreach (var name in new[] { "lib", "public", "windows-service", "node_modules" })
+                Copy(Path.Combine(sourceSystem, name), Path.Combine(destinationSystem, name));
+            Copy(sourceRuntime, Path.Combine(staging, "runtime"));
+            if (Directory.Exists(Dest)) Directory.Delete(Dest);
+            Directory.Move(staging, Dest);
         }
-        foreach(var dir in Directory.EnumerateDirectories(src))
+        finally
         {
-            var name=Path.GetFileName(dir);
-            if(new[]{"node_modules","logs","data","instalador-wpf",".git"}.Contains(name,StringComparer.OrdinalIgnoreCase)) continue;
-            Copy(dir,Path.Combine(dest,name));
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
         }
     }
     bool ConfirmRemoval()
@@ -382,7 +423,8 @@ public sealed class InstallerWindow : Window
             Title = "Confirmar remoção — NEXFIS",
             Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize,
-            ShowInTaskbar = false, Width = 420, Height = 305,
+            ShowInTaskbar = false, Width = 420, SizeToContent = SizeToContent.Height,
+            MaxHeight = SystemParameters.WorkArea.Height,
             Background = new SolidColorBrush(Color.FromRgb(12,16,23)),
             Foreground = Brushes.White, FontFamily = new FontFamily("Segoe UI")
         };
@@ -393,7 +435,7 @@ public sealed class InstallerWindow : Window
         };
         dialog.Content = border;
         var layout = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        border.Child = layout;
+        border.Child = new ScrollViewer { Content = layout, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var warning = new Border {
             Width = 52, Height = 52, CornerRadius = new CornerRadius(26),
             BorderThickness = new Thickness(3), BorderBrush = Orange,
@@ -445,7 +487,7 @@ public sealed class InstallerWindow : Window
                 var deleted=await Run("sc.exe",$"delete \"{name}\"",Environment.SystemDirectory); Log(deleted.Output);
                 if(deleted.Code!=0) throw new InvalidOperationException("Falha ao remover o serviço.");
                 for(int i=0;i<12 && await Service()!=null;i++) await Task.Delay(1000);
-                if(await Service()!=null) Set("Serviço marcado para remoção. Reinicie o Windows.",95);
+                if(await Service()!=null) throw new InvalidOperationException("Serviço marcado para remoção. Reinicie o Windows.");
                 else Set("Serviço removido com sucesso! Dados preservados.",100);
                 return;
             }
@@ -471,29 +513,54 @@ public sealed class InstallerWindow : Window
                 if(Directory.Exists(Dest) && Directory.EnumerateFileSystemEntries(Dest).Any())
                     throw new InvalidOperationException("A pasta C:\\NEXFIS contém arquivos não reconhecidos. Por segurança, nenhum arquivo foi sobrescrito.");
                 Set("Copiando arquivos...",25);
-                await Task.Run(()=>Copy(Source,Dest));
+                await Task.Run(CopyNewInstallation);
             }
-            Set("Verificando Node.js...",40);
-            var node=await Run("cmd.exe","/d /c node --version",Dest);
-            var npm=await Run("cmd.exe","/d /c npm --version",Dest);
-            if(node.Code!=0 || npm.Code!=0) throw new InvalidOperationException("Node.js e npm devem estar instalados e no PATH.");
-            Set("Instalando dependências...",55);
-            var deps=await Run("cmd.exe","/d /c npm install --omit=dev",Path.Combine(Dest,"sistema")); Log(deps.Output);
-            if(deps.Code!=0) throw new InvalidOperationException("Falha ao instalar dependências.");
+            Set("Verificando dependências locais...",55);
+            var system = Path.Combine(Dest, "sistema");
+            var localNode = Path.Combine(Dest, "runtime", "node.exe");
+            // Earlier installations can continue using their existing Node.js.
+            var node = File.Exists(localNode) ? localNode : "node.exe";
+            if (!File.Exists(Path.Combine(system, "node_modules", "node-windows", "package.json")))
+                throw new InvalidOperationException("As dependências da instalação existente não foram encontradas.");
+            var check = await Run(node, "-e \"require('node:sqlite')\"", system);
+            if (check.Code != 0) throw new InvalidOperationException("O NEXFIS precisa de Node.js 22.13 ou superior.");
             Set("Registrando serviço...",70);
-            var install=await Run("cmd.exe","/d /c node windows-service\\install.js",Path.Combine(Dest,"sistema")); Log(install.Output);
+            var wrapper = Path.Combine(system, "daemon", "nexfis.exe");
+            var wrapperConfig = Path.ChangeExtension(wrapper, ".xml");
+            // A previous removal unregisters the service but retains its
+            // WinSW configuration, including the data path and Node executable.
+            var install = File.Exists(wrapper) && File.Exists(wrapperConfig)
+                ? await Run(wrapper, "install", Path.GetDirectoryName(wrapper)!)
+                : await Run(node, @"windows-service\install.js", system);
+            Log(install.Output);
+            if (install.Code != 0) throw new InvalidOperationException("Falha ao registrar o serviço do Windows.");
             string? service=null;
             for(int i=0;i<45 && service==null;i++) { service=await Service(); if(service==null) await Task.Delay(1000); }
             if(service==null) throw new InvalidOperationException("Serviço não registrado.");
-            Log((await Run("sc.exe",$"config \"{service}\" start= auto",Dest)).Output);
+            var config = await Run("sc.exe", $"config \"{service}\" start= auto", Dest);
+            Log(config.Output);
+            if (config.Code != 0) throw new InvalidOperationException("Falha ao configurar a inicialização automática.");
             Set("Verificando servidor...",85);
             Log((await Run("sc.exe",$"start \"{service}\"",Dest)).Output);
             using var http=new HttpClient { Timeout=TimeSpan.FromSeconds(3) };
             bool healthy=false;
             for(int i=0;i<30 && !healthy;i++)
             {
-                try { using var response=await http.GetAsync("http://127.0.0.1:4100/api/health"); healthy=response.IsSuccessStatusCode; }
-                catch(HttpRequestException) {} catch(TaskCanceledException) {}
+                try
+                {
+                    using var response = await http.GetAsync("http://127.0.0.1:4100/api/health");
+                    if (response.IsSuccessStatusCode)
+                    {
+                        using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                        var result = payload.RootElement;
+                        healthy = result.ValueKind == JsonValueKind.Object &&
+                            result.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True &&
+                            result.TryGetProperty("version", out var version) && version.ValueKind == JsonValueKind.String;
+                    }
+                }
+                catch (HttpRequestException) {}
+                catch (TaskCanceledException) {}
+                catch (JsonException) {}
                 if(!healthy) await Task.Delay(1000);
             }
             if(!healthy) throw new InvalidOperationException("Serviço registrado, mas não respondeu em localhost:4100.");

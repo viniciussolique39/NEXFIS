@@ -1,11 +1,21 @@
-NEXFIS - Instalacao e preservacao do historico
+NEXFIS 1.0.21 | Windows x64
 
-Instale usando Instalar.bat (administrador), em C:\NEXFIS.
-O banco SQLite NEXFIS.db e criado vazio no primeiro uso, sem dados ficticios.
-O historico de uma instalacao existente NAO e apagado nem reiniciado.
-Os registros de validacao e auditoria sao protegidos contra UPDATE e DELETE via triggers SQLite.
-Essa protecao nao impede exclusao fisica do arquivo, formatacao do disco, nem alteracoes por administrador com acesso ao banco.
-Para evitar perda definitiva, faca backups externos periodicos do banco, incluindo arquivos -wal/-shm quando aplicavel ou backup SQLite consistente.
-Nao substitua uma instalacao existente sem antes preservar o banco de dados.
-O diretorio de dados padrao no Windows e %PROGRAMDATA%\XML Validator\data, salvo se XML_VALIDATOR_DATA_DIR estiver definido.
-Central administrativa remota permanece pausada.
+1. Extraia o ZIP inteiro para uma pasta separada de C:\NEXFIS.
+2. Execute Nexfis-Instalar.exe e aceite a elevação do Windows.
+3. Depois da confirmação da instalação, abra http://localhost:4100.
+
+O instalador inclui o .NET necessário. O pacote inclui Node.js x64 e as
+dependências do portal. Em uma instalação nova, não é preciso instalar
+Node.js, npm ou .NET separadamente.
+
+Nexfis-Desinstalar.exe remove o registro do serviço Windows e preserva
+os arquivos do portal, o banco SQLite e o histórico de validações.
+O diretório de dados padrão é %PROGRAMDATA%\XML Validator\data.
+Instalações anteriores podem usar outro diretório, definido por
+XML_VALIDATOR_DATA_DIR ou na configuração do serviço.
+
+Com o serviço já registrado, o instalador deixa a instalação existente
+intacta. Com o serviço removido, ele pode registrar novamente os arquivos
+já instalados. Os scripts BAT fazem parte do código-fonte legado.
+
+Log do instalador: %PROGRAMDATA%\NEXFIS\instalador.log
