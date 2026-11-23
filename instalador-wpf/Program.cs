@@ -63,6 +63,7 @@ public sealed class InstallerWindow : Window
     Grid? titleBar;
     TextBlock? versionLabel;
     Button? themeToggle;
+    Button? closeButton;
     static Brush B(byte r, byte g, byte b) => new SolidColorBrush(Color.FromRgb(r,g,b));
     Brush Surface => lightMode ? B(247,249,252) : B(35,36,40);
     Brush SurfaceAlt => lightMode ? B(234,239,246) : B(26,27,32);
@@ -102,6 +103,7 @@ public sealed class InstallerWindow : Window
             for(int i=0;i<System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);i++)
             {
                 var child = System.Windows.Media.VisualTreeHelper.GetChild(parent,i);
+                if (child == closeButton) continue;
                 if(child is TextBlock t)
                 {
                     if(t.Foreground is SolidColorBrush fb)
@@ -201,6 +203,7 @@ public sealed class InstallerWindow : Window
             Foreground = Brushes.White, Background = B(185, 40, 52),
             Margin = new Thickness(4, 5, 5, 5), ToolTip = "Fechar"
         };
+        closeButton = x;
         StyleButton(x);
         System.Windows.Automation.AutomationProperties.SetName(x, "Fechar");
         x.MouseEnter += (_, _) => x.Background = B(204, 47, 59);
