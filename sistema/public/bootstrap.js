@@ -37,7 +37,7 @@ function page(id) {
 
     const pageLoaders = {
         dashboard: loadOverview,
-        historico: history,
+        historico: () => window.nexfisLoadHistory(),
         auditoria: loadAudit,
         configuracoes: () => window.nexfisLoadSettings?.()
     };
@@ -54,7 +54,7 @@ headerRefreshButton?.addEventListener('click', async () => {
     const refreshers = {
         dashboard: loadOverview,
         auditoria: loadAudit,
-        historico: history,
+        historico: () => window.nexfisLoadHistory(),
         configuracoes: () => window.nexfisLoadSettings?.(),
         validacao: async () => { if (typeof loadCumulativeStats === 'function') await loadCumulativeStats(); }
     };

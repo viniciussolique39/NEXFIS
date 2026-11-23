@@ -150,11 +150,3 @@ function readableFilename(name) {
     } catch { return name; }
 }
 
-async function history() { try {
-    const r = await fetch('/api/history');
-    const rows = await r.json();
-    $('historyBody').innerHTML = rows.map(x => `<tr><td>${new Date(x.data).toLocaleString('pt-BR')}</td><td>${esc(readableFilename(x.relatorio) || 'Sem relatório')}</td><td>${x.resumo.total}</td><td class="status-ok">${x.resumo.ok}</td><td class="status-missing">${x.resumo.faltantes}</td><td class="status-bad">${x.resumo.divergentes}</td><td>${x.resumo.erros}</td><td><button class="outline history-open" data-id="${esc(x.id)}">Visualizar</button></td></tr>`).join('') || '<tr><td colspan="8">Nenhuma validação registrada.</td></tr>';
-}
-catch {
-    $('historyBody').innerHTML = '<tr><td colspan="8">Não foi possível carregar o histórico.</td></tr>';
-} }

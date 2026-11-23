@@ -68,8 +68,7 @@
   el('v62HistoryPrev').onclick=()=>{offset=Math.max(0,offset-limit);search()};
   el('v62HistoryNext').onclick=()=>{offset+=limit;search()};
   el('historyBody').addEventListener('click',e=>{const b=e.target.closest('.v62-documents');if(b)openDocuments(b.dataset.id).catch(err=>alert(err.message))});
-  // Substitui apenas o carregamento da página; mantém o botão de visualização legado.
-  // Não sobrescrever window.history (API nativa do navegador).
-  const originalPage=window.page;
-  if(typeof originalPage==='function')window.page=function(id){originalPage(id);if(id==='historico')search().catch(e=>el('v62HistoryCount').textContent=e.message)};
+  window.nexfisLoadHistory = () => search().catch(error => {
+    el('v62HistoryCount').textContent = error.message;
+  });
 })();
