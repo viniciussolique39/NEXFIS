@@ -14,6 +14,52 @@
     .reconciliation-value-changed { color: var(--accent, #ff9a34); font-weight: 700; }
     #historyCompareDialog { width: min(960px, 92vw); max-height: 85vh; overflow: auto; }
     #differenceSummary[hidden] { display: none; }
+    #empresas .company-card { padding: clamp(16px, 2.5vw, 28px); border-radius: 16px; }
+    #empresas .company-filters {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(104px, .24fr) minmax(130px, .32fr);
+      gap: 16px; align-items: end;
+    }
+    #empresas .company-filters label, #empresas #companyPending label {
+      display: grid; gap: 7px; font-weight: 650; min-width: 0;
+    }
+    #empresas select {
+      width: 100%; min-width: 0; min-height: 42px; padding: 8px 11px;
+      border: 1px solid var(--line, #405269); border-radius: 8px;
+      background: var(--bg, #111820); color: var(--text, var(--white)); font: inherit;
+    }
+    #empresas select:focus-visible, #empresas button:focus-visible, #empresas a:focus-visible {
+      outline: 2px solid #e88833; outline-offset: 2px;
+    }
+    #empresas .company-summary {
+      display: grid; gap: 6px; margin: 22px 0 16px; padding-top: 18px;
+      border-top: 1px solid var(--line, #405269);
+    }
+    #empresas #companyPeriod { margin: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+    #empresas #companyCounts { margin: 0; font-size: 13px; }
+    #empresas .company-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    #empresas .company-tabs button[aria-pressed="true"] {
+      color: #241609; background: #ffac5e; border-color: #ffac5e; font-weight: 750;
+    }
+    #empresas #companyContent {
+      border: 1px solid var(--line, #405269); border-radius: 10px; max-height: 54vh;
+    }
+    #empresas #companyContent table { min-width: 450px; }
+    #empresas #companyContent th, #empresas #companyContent td { padding: 10px 12px; }
+    #empresas #companyContent th {
+      position: sticky; top: 0; z-index: 1; background: var(--panel, #151a22);
+    }
+    #empresas #companyContent p { margin: 0; padding: 16px; }
+    #empresas .company-file-unavailable { color: var(--muted, #8795a9); }
+    #empresas #companyPending form {
+      display: grid; grid-template-columns: minmax(0,1fr) auto auto;
+      gap: 12px; align-items: end; padding: 14px 0; border-top: 1px solid var(--line, #405269);
+    }
+    #empresas #companyPending select { min-height: 72px; }
+    @media (max-width: 700px) {
+      #empresas .company-filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+      #empresas .company-filters label:first-child { grid-column: 1 / -1; }
+      #empresas #companyPending form { grid-template-columns: minmax(0,1fr); }
+    }
     #auditPdfPreview {
       border: 1px solid var(--line, #344151);
       border-radius: 14px;
@@ -560,22 +606,24 @@
     <section class="page nexfis-settings" id="empresas">
       <div class="settings-wrap">
         <header class="settings-header"><h1>Empresas</h1><button type="button" class="outline" id="companyRefresh">Atualizar</button></header>
-        <div class="settings-card">
-          <div class="settings-grid">
+        <div class="settings-card company-card">
+          <div class="company-filters">
             <label>Empresa <select id="companySelect"></select></label>
             <label>Ano <select id="companyYear"></select></label>
             <label>Mês <select id="companyMonth"></select></label>
           </div>
-          <p id="companyPeriod"></p>
-          <p id="companyCounts" class="settings-muted"></p>
-          <div role="group" aria-label="Conteúdo do mês">
+          <div class="company-summary">
+            <p id="companyPeriod"></p>
+            <p id="companyCounts" class="settings-muted"></p>
+          </div>
+          <div class="company-tabs" role="group" aria-label="Conteúdo do mês">
             <button type="button" class="outline" data-company-tab="xmls">XMLs</button>
             <button type="button" class="outline" data-company-tab="reports">Relatórios</button>
             <button type="button" class="outline" data-company-tab="history">Histórico de validações</button>
           </div>
           <div id="companyContent" class="v62-scroll" aria-live="polite"></div>
         </div>
-        <div class="settings-card"><h2>Relatórios a classificar</h2>
+        <div class="settings-card company-card"><h2>Relatórios a classificar</h2>
           <p>Selecione os períodos que o relatório cobre e confirme o vínculo. Use Ctrl para selecionar mais de um período.</p>
           <div id="companyPending"></div>
         </div>
@@ -662,7 +710,7 @@
   <script src="/details.js"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
-  <script src="/companies.js" defer></script>
+  <script src="/companies.js?v=126-layout" defer></script>
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>

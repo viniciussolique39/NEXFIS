@@ -17,6 +17,13 @@
         return data;
     }
     const when = date => new Date(date).toLocaleString('pt-BR');
+    const originalUnavailable = '<span class="company-file-unavailable">Original indisponível</span>';
+    function emission(value) {
+        const parts = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/.exec(value || '');
+        if (!parts) return value || '—';
+        const [,year,month,day,time] = parts;
+        return day+'/'+month+'/'+year+(time ? ' · '+time : '');
+    }
     function download(type,key) {
         return '<a href="/api/empresa-arquivo/'+type+'/'+encodeURIComponent(key)+'" download>Baixar</a>';
     }
@@ -30,11 +37,12 @@
             button.setAttribute('aria-pressed',String(button.dataset.companyTab===state.tab));
         const data = state.view;
         if (!data) return;
-        el('companyCounts').textContent = data.xmls.length+' XML(s) · '+data.reports.length+' relatório(s) · '+data.history.length+' validação(ões)';
+        el('companyCounts').textContent = [[data.xmls.length,'XML','XMLs'],[data.reports.length,'relatório','relatórios'],[data.history.length,'validação','validações']]
+            .map(([count,singular,plural])=>count.toLocaleString('pt-BR')+' '+(count===1?singular:plural)).join(' · ');
         if (state.tab === 'xmls') content.innerHTML = table(['NF / série','Emissão','Situação','Arquivo'],
-            data.xmls.map(x=>[esc(x.numero+' / '+x.serie),esc(x.emissao),esc(x.situacao),x.available?download('xml',x.hash):'Original indisponível']));
+            data.xmls.map(x=>[esc(x.numero+' / '+x.serie),esc(emission(x.emissao)),esc(x.situacao),x.available?download('xml',x.hash):originalUnavailable]));
         if (state.tab === 'reports') content.innerHTML = table(['Relatório','Validação','Arquivo'],
-            data.reports.map(x=>[esc(x.arquivo),esc(when(x.data)),x.available?download('relatorio',x.id):'Original indisponível']));
+            data.reports.map(x=>[esc(x.arquivo),esc(when(x.data)),x.available?download('relatorio',x.id):originalUnavailable]));
         if (state.tab === 'history') content.innerHTML = table(['Validado em','Relatório','Ação'],
             data.history.map(x=>[esc(when(x.data)),esc(x.relatorio || 'Sem relatório'),
                 '<button type="button" class="outline" data-id="'+esc(x.id)+'">Abrir validação original</button>']));
