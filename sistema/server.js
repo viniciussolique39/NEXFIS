@@ -29,68 +29,39 @@ const DATA = process.env.XML_VALIDATOR_DATA_DIR || (process.platform === 'win32'
 fs.mkdirSync(DATA, { recursive: true });
 const store = require('./lib/sqlite-store').openStore(DATA);
 const historyFile = path.join(DATA, 'historico.json');
-const FIXED_USERNAME = 'XML.AUDI';
 function admin(req, res, next) { if (req.auth.role !== 'admin')
     return res.status(403).json({ error: 'Acesso restrito ao administrador' }); next(); }
 function canValidate(req, res, next) { if (!['admin', 'operador'].includes(req.auth.role))
     return res.status(403).json({ error: 'Perfil sem permissão para validar' }); next(); }
-function cleanUsername(s) { return String(s || '').trim().toUpperCase(); }
 function cnpjValid(s) { const n = String(s || '').replace(/\D/g, ''); if (!/^\d{14}$/.test(n) || /^(\d)\1{13}$/.test(n))
     return false; let calc = (len) => { let sum = 0, weight = len === 12 ? 5 : 6; for (let i = 0; i < len; i++) {
     sum += Number(n[i]) * weight;
     weight = weight === 2 ? 9 : weight - 1;
 } const r = sum % 11; return r < 2 ? 0 : 11 - r; }; return calc(12) === Number(n[12]) && calc(13) === Number(n[13]); }
-const sessions = new Map();
-function readUsers() { return store.readUsers(); }
-function saveUsers(u) { store.saveUsers(u); }
-function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) { return salt + ':' + crypto.scryptSync(password, salt, 64).toString('hex'); }
-function checkPassword(p, stored) { try {
-    const [salt, h] = stored.split(':');
-    return crypto.timingSafeEqual(Buffer.from(h, 'hex'), crypto.scryptSync(p, salt, 64));
-}
-catch {
-    return false;
-} }
-function audit(action, req, detail = {}) { const record = { id: crypto.randomUUID(), time: new Date().toISOString(), user: req?.auth?.username || 'anonymous', ip: req?.ip || null, action, detail, previousHash: store.auditLast() }; record.hash = crypto.createHash('sha256').update(JSON.stringify(record)).digest('hex'); store.auditAppend(record); }
-// Acesso remoto desabilitado por padrão. Para a LAN, defina uma senha forte no ambiente.
-const LAN_PASSWORD = process.env.NEXFIS_LAN_PASSWORD || '';
-const LAN_ENABLED = LAN_PASSWORD.length >= 16;
-function isLoopback(req) { return ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(String(req.socket.remoteAddress || '')); }
-app.use((req,res,next) => {
-  if (isLoopback(req)) return next();
-  if (!LAN_ENABLED) return res.status(403).send('Acesso pela rede desativado. Configure NEXFIS_LAN_PASSWORD com no mínimo 16 caracteres.');
-  const authorization = String(req.headers.authorization || '');
-  let supplied = '';
-  try { if (authorization.startsWith('Basic ')) { const decoded=Buffer.from(authorization.slice(6),'base64').toString('utf8'); supplied=decoded.slice(decoded.indexOf(':')+1); } } catch {}
-  const expected=crypto.createHash('sha256').update(LAN_PASSWORD).digest();
-  const actual=crypto.createHash('sha256').update(supplied).digest();
-  if (!crypto.timingSafeEqual(actual,expected) || !authorization.startsWith('Basic ')) {
-    res.setHeader('WWW-Authenticate','Basic realm="NEXFIS - Rede local", charset="UTF-8"');
-    return res.status(401).send('Autenticação necessária para acesso pela rede local.');
-  }
-  req.lanAuthorized=true;
-  next();
+function audit(action, req, detail = {}) { const record = { id: crypto.randomUUID(), time: new Date().toISOString(), user: store.getProfile()?.nome_completo || req?.auth?.username || 'LOCAL', ip: req?.ip || null, action, detail, previousHash: store.auditLast() }; record.hash = crypto.createHash('sha256').update(JSON.stringify(record)).digest('hex'); store.auditAppend(record); }
+// O serviço aceita somente HTTP no endereço local.
+app.use((req, res, next) => {
+    const port = req.socket.localPort;
+    const hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
+    if (!hosts.includes(req.headers.host?.toLowerCase()))
+        return res.status(403).json({ error: 'Endereço local não autorizado.' });
+    const origin = req.headers.origin;
+    if ((origin && origin !== 'http://' + req.headers.host.toLowerCase()) ||
+        ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site']))
+        return res.status(403).json({ error: 'Origem não autorizada.' });
+    res.set({
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    });
+    next();
 });
 app.use(express.json({ limit: '64kb' }));
 app.use('/api', (req, res, next) => { req.setTimeout(65000); res.setTimeout(65000); next(); });
-app.use((req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Cache-Control', 'no-store'); if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method)) {
-    const origin = req.headers.origin;
-    if (origin) {
-        try {
-            if (new URL(origin).host !== req.headers.host)
-                return res.status(403).json({ error: 'Origem não autorizada' });
-        }
-        catch {
-            return res.status(403).json({ error: 'Origem inválida' });
-        }
-    }
-} next(); });
-function cookies(req) { const out = {}; for (const part of (req.headers.cookie || '').split(';')) { const index = part.indexOf('='); if (index < 0) continue; try { out[decodeURIComponent(part.slice(0,index).trim())] = decodeURIComponent(part.slice(index+1).trim()); } catch { /* Ignore malformed cookie, do not return 500. */ } } return out; }
-// Autorização administrativa para o acesso local e para dispositivos autenticados da LAN.
+
 function auth(req, res, next) {
-  if (!isLoopback(req) && !req.lanAuthorized) return res.status(401).json({error:'Acesso não autorizado.'});
-  req.auth = { username: isLoopback(req) ? 'LOCAL' : 'REDE_LOCAL', role: 'admin' };
-  next();
+    req.auth = { username: 'LOCAL', role: 'admin' };
+    next();
 }
 // Identidade de exibição por instalação (não substitui autenticação).
 const normalizeProfileName = value => String(value ?? '').trim().replace(/\s+/g, ' ');
@@ -102,59 +73,6 @@ app.post('/api/installation/profile', (req, res) => {
   try { res.json({ profile: store.setProfile(name) }); }
   catch (error) { criticalLog('PROFILE_SAVE', error); res.status(500).json({ error: 'Não foi possível salvar o cadastro no banco de dados.' }); }
 });
-app.get('/api/auth/status', (req, res) => res.json({ setup: readUsers().length === 0, authenticated: !!sessions.get(cookies(req).xvsid), username: sessions.get(cookies(req).xvsid)?.username || null, role: sessions.get(cookies(req).xvsid)?.role || null }));
-app.post('/api/auth/setup', (req, res) => { if (readUsers().length)
-    return res.status(409).json({ error: 'Administrador já configurado' }); const { password } = req.body || {}; if (typeof password !== 'string' || password.length !== 7)
-    return res.status(400).json({ error: 'A senha deve ter exatamente 7 caracteres' }); saveUsers([{ username: FIXED_USERNAME, passwordHash: hashPassword(password), role: 'admin' }]); audit('ADMIN_CREATED', req, { username: FIXED_USERNAME }); res.json({ ok: true }); });
-// Recuperação offline: somente quem tem acesso ao computador servidor pode emitir um código.
-const recoveryAttempts = new Map();
-app.post('/api/auth/recover', (req, res) => {
-    const key = req.ip || 'unknown';
-    const current = recoveryAttempts.get(key) || { count: 0, until: 0 };
-    if (current.until > Date.now()) return res.status(429).json({ error: 'Aguarde antes de tentar novamente.' });
-    const username = cleanUsername(req.body?.username);
-    const code = String(req.body?.code || '').trim();
-    const password = req.body?.password;
-    if (typeof password !== 'string' || password.length !== 7 || !/^[A-F0-9]{8}-[A-F0-9]{8}$/.test(code))
-        return res.status(400).json({ error: 'Informe um código válido e uma senha de exatamente 7 caracteres.' });
-    const record = store.getRecovery();
-    const digest = crypto.createHash('sha256').update(code).digest('hex');
-    const valid = record && record.username === username && record.expires > Date.now() &&
-        typeof record.hash === 'string' && /^[a-f0-9]{64}$/.test(record.hash) &&
-        crypto.timingSafeEqual(Buffer.from(record.hash, 'hex'), Buffer.from(digest, 'hex'));
-    const users = readUsers();
-    const user = users.find(u => cleanUsername(u.username) === username);
-    if (!valid || !user) {
-        current.count += 1;
-        if (current.count >= 5) { current.until = Date.now() + 15 * 60 * 1000; current.count = 0; }
-        recoveryAttempts.set(key, current);
-        audit('PASSWORD_RECOVERY_FAILED', req, { username: username.slice(0, 40) });
-        return res.status(400).json({ error: 'Código inválido ou expirado.' });
-    }
-    // Invalida o código antes de persistir a nova senha.
-    store.clearRecovery();
-    user.passwordHash = hashPassword(password);
-    saveUsers(users);
-    sessions.clear();
-    attempts.clear();
-    recoveryAttempts.clear();
-    audit('PASSWORD_RECOVERED', req, { username });
-    res.setHeader('Set-Cookie', 'xvsid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
-    res.json({ ok: true });
-});
-const attempts = new Map();
-app.post('/api/auth/login', (req, res) => { const ip = cleanUsername(req.body?.username) || 'UNKNOWN', entry = attempts.get(ip) || { count: 0, until: 0 }; if (entry.until > Date.now())
-    return res.status(429).json({ error: 'Muitas tentativas. Aguarde 15 minutos.' }); const user = readUsers().find(u => cleanUsername(u.username) === cleanUsername(req.body?.username)); if (!user || !checkPassword(req.body?.password || '', user.passwordHash)) {
-    entry.count++;
-    if (entry.count >= 5) {
-        entry.until = Date.now() + 15 * 60 * 1000;
-        entry.count = 0;
-    }
-    attempts.set(ip, entry);
-    audit('LOGIN_FAILED', req, { username: String(req.body?.username || '').slice(0, 40) });
-    return res.status(401).json({ error: 'Credenciais inválidas' });
-} attempts.delete(ip); const token = crypto.randomBytes(32).toString('hex'); sessions.set(token, { username: user.username, role: user.role, expires: Date.now() + 8 * 3600 * 1000 }); res.setHeader('Set-Cookie', `xvsid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800`); req.auth = { username: user.username }; audit('LOGIN_SUCCESS', req); res.json({ ok: true, username: user.username, role: user.role }); });
-app.post('/api/auth/logout', auth, (req, res) => { sessions.delete(cookies(req).xvsid); audit('LOGOUT', req); res.setHeader('Set-Cookie', 'xvsid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'); res.json({ ok: true }); });
 app.get('/api/audit', auth, admin, (req, res) => { const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 100)); let lines = []; try {
     lines = store.auditList(limit);
 }
@@ -206,6 +124,7 @@ function requireResponsible(req, res, next) {
 }
 function validationFingerprint(req) {
     const h = crypto.createHash('sha256');
+    // Mantém compatibilidade com os lotes registrados antes desta atualização.
     h.update('XML_VALIDATOR_6.00.04\0');
     h.update(req.auth.username + '\0' + req.validationResponsible + '\0');
     for (const field of ['valueColumn'])
@@ -257,7 +176,14 @@ function idempotencyGuard(req, res, next) {
     next();
 }
 const { archive: archiveCompanyFiles, readBatch } = require('./lib/company-archive')(app,{auth,audit,store});
-app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([{ name: 'xmls', maxCount: 100 }, { name: 'report', maxCount: 1 }]), idempotencyGuard, validateBatch);
+app.post('/api/validate', auth, canValidate, requireResponsible, (req, res, next) => {
+    const length = Number(req.headers['content-length']);
+    if (!Number.isSafeInteger(length) || length < 1)
+        return res.status(411).json({error:'O tamanho do envio precisa ser informado.'});
+    if (length > 128 * 1024 * 1024)
+        return res.status(413).json({error:'O envio excede 128 MB. Divida os arquivos em lotes menores.'});
+    next();
+}, upload.fields([{ name: 'xmls', maxCount: 100 }, { name: 'report', maxCount: 1 }]), idempotencyGuard, validateBatch);
 app.post('/api/history/:id/reprocess', auth, canValidate, requireResponsible, async (req,res) => {
     const previous = store.getValidation(req.params.id);
     if (!previous) return res.status(404).json({error:'Validação não encontrada.'});
@@ -444,12 +370,13 @@ async function validateBatch(req, res) {
         res.json({ id, comparison, summary, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed, reportEngine: report?.originalname?.toLowerCase().endsWith('.pdf') ? 'PDF com preservação de colunas' : 'CSV' });
     }
     catch (e) {
-        audit('VALIDATION_FAILED', req, { error: e.message });
-        res.status(500).json({ error: e.message });
+        criticalLog('VALIDATION_FAILED', e);
+        audit('VALIDATION_FAILED', req);
+        res.status(500).json({ error: 'Não foi possível concluir a validação. Consulte o log do serviço NEXFIS.' });
     }
 }
 require('./lib/audit-report')(app, { auth, audit, DATA, store });
-require('./lib/admin-routes')(app, { auth, admin, readUsers, cleanUsername, FIXED_USERNAME, hashPassword, saveUsers, sessions, audit, DATA, store });
+require('./lib/admin-routes')(app, { auth, admin, audit, DATA, store });
 require('./lib/extended-routes')(app, {auth,admin,audit,DATA,historyFile,store});
 // Integração móvel removida: distribuição exclusiva do Portal Web.
 app.get('/api/system/info', auth, (req, res) => {
@@ -460,7 +387,7 @@ app.get('/api/health', (req, res) => { res.json({ ok: true, version: VERSION, bu
 app.use('/api', (req, res) => res.status(404).json({ error: 'Rota de API não encontrada', code: 'NOT_FOUND' }));
 app.use((err, req, res, next) => { criticalLog('HTTP_ERROR', err); if (res.headersSent)
     return next(err); res.status(err.status || 500).json({ error: err.status && err.status < 500 ? err.message : 'Falha interna do servidor', code: 'SERVER_ERROR' }); });
-serverInstance = app.listen(PORT, process.env.HOST || (LAN_ENABLED ? '0.0.0.0' : '127.0.0.1'), () => console.log(`NEXFIS ${VERSION}: http://localhost:${serverInstance.address().port}`));
+serverInstance = app.listen(PORT, '127.0.0.1', () => console.log(`NEXFIS ${VERSION}: http://localhost:${serverInstance.address().port}`));
 serverInstance.on('error', e => { if (e.code === 'EADDRINUSE')
     console.error(`A porta ${PORT} já está ocupada. Feche a outra instância ou acesse http://localhost:${serverInstance.address().port}`);
 else

@@ -43,31 +43,7 @@ function restore(db, incoming) {
 }
 
 module.exports = function registerAdminRoutes(app, context) {
-  const { auth, admin, readUsers, cleanUsername, FIXED_USERNAME, hashPassword, saveUsers, sessions, audit, DATA, store } = context;
-// Administração: perfis, empresas e cópia de segurança dos dados locais.
-app.get('/api/admin/users', auth, admin, (req, res) => res.json(readUsers().map(({ username, role }) => ({ username, role }))));
-// 5.00.06e: gerenciamento de múltiplos usuários desativado.
-// Endpoint legado de listagem permanece disponível para compatibilidade.
-app.post('/api/admin/users', auth, admin, (req, res) => res.status(403).json({ error: 'Criação de usuários desativada nesta versão' }));
-app.delete('/api/admin/users/:username', auth, admin, (req, res) => res.status(403).json({ error: 'Exclusão de usuários desativada nesta versão' }));
-app.patch('/api/admin/users/:username', auth, admin, (req, res) => {
-    if (cleanUsername(req.params.username) !== FIXED_USERNAME)
-        return res.status(403).json({ error: 'Somente a senha do administrador inicial pode ser alterada' });
-    const password = req.body?.password;
-    if (typeof password !== 'string' || password.length !== 7 || req.body?.role !== undefined)
-        return res.status(400).json({ error: 'Informe somente a nova senha, com exatamente 7 caracteres' });
-    const users = readUsers(), u = users.find(x => x.username === FIXED_USERNAME);
-    if (!u)
-        return res.status(404).json({ error: 'Administrador não encontrado' });
-    u.passwordHash = hashPassword(password);
-    saveUsers(users);
-    for (const [token, session] of sessions) {
-        if (session.username === FIXED_USERNAME)
-            sessions.delete(token);
-    }
-    audit('ADMIN_PASSWORD_CHANGED', req, { username: FIXED_USERNAME });
-    res.json({ ok: true });
-});
+    const { auth, admin, audit, DATA, store } = context;
 app.get('/api/admin/backup', auth, admin, (req, res) => {
     const zip = new AdmZip();
     // VACUUM INTO produz snapshot consistente mesmo com WAL ativo.
@@ -125,7 +101,6 @@ function readBackup(req,res,preview) {
         const previous = 'antes-da-restauracao-' + crypto.randomUUID() + '.db';
         snapshot(store.db,path.join(backups,previous));
         restore(store.db,incoming);
-        sessions.clear();
         audit('BACKUP_RESTORED',req,{previous});
         res.json({ok:true,previous,safetyCopyPath:path.join(backups,previous)});
     } catch (error) {

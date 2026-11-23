@@ -1,16 +1,5 @@
 // NEXFIS: bootstrap
 
-// Trata sessão expirada inclusive em chamadas diretas que não passam pelo cliente de API.
-const nativeFetch = window.fetch.bind(window);
-window.fetch = async (...args) => {
-    const response = await nativeFetch(...args);
-    const url = String(args[0]?.url || args[0] || '');
-    if (response.status === 401 && url.startsWith('/api/') && !url.startsWith('/api/auth/')) {
-        const overlay = document.getElementById('authOverlay');
-        if (overlay) { overlay.hidden = false; const hint = document.getElementById('authHint'); if (hint) hint.textContent = 'Sessão expirada. Entre novamente para continuar.'; }
-    }
-    return response;
-};
 const $ = id => document.getElementById(id);
 let results = [], lastValidationId = null;
 const fmt = n => n == null ? '—' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

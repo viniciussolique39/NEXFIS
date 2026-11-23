@@ -191,3 +191,50 @@ test('reprocessa originais arquivados, preserva histórico e compara sem inflar 
     assert.equal(month.pending.filter(item=>[first.id,fresh.id].includes(item.id)).length,1);
     assert.ok(versions.every(item=>item.issues===1 && item.replayable));
 });
+
+test('limita o portal a HTTP local e recusa endereços e origens externos', async () => {
+    const http = require('node:http');
+    const run = headers => new Promise((resolve,reject) => {
+        http.get(origin+'/api/health',{headers},response=>{
+            response.resume();
+            response.once('end',()=>resolve(response));
+        }).once('error',reject);
+    });
+    const ok = await run({});
+    assert.equal(ok.statusCode,200);
+    assert.match(ok.headers['content-security-policy'], /script-src 'self'/);
+    assert.match(ok.headers['content-security-policy'], /frame-ancestors 'none'/);
+    assert.equal((await run({Host:new URL(origin).host.replace('127.0.0.1','localhost')})).statusCode,200);
+    assert.equal((await run({Host:'127.0.0.1:1'})).statusCode,403);
+    assert.equal((await run({Host:'external.invalid'})).statusCode,403);
+    assert.equal((await run({Origin:'https://'+new URL(origin).host})).statusCode,403);
+    assert.equal((await run({'Sec-Fetch-Site':'cross-site'})).statusCode,403);
+    assert.equal((await fetch(origin+'/api/auth/status')).status,404);
+});
+
+test('backup e restauração preservam histórico, originais e identidade de auditoria', async () => {
+    const cnpj='12345678000196';
+    const doc=xml(918,25).replace('</ide>', '<dhEmi>2026-10-01T09:00:00-04:00</dhEmi></ide><emit><CNPJ>'+cnpj+'</CNPJ></emit>');
+    const initial=await validate([['backup-doc',doc]],'918 / 1;24,00');
+    const month=()=>fetch(origin+'/api/empresas/'+cnpj+'/2026-10').then(r=>r.json());
+    const hash=(await month()).xmls[0].hash;
+    const original=await fetch(origin+'/api/empresa-arquivo/xml/'+hash).then(r=>r.text());
+    const backup=await fetch(origin+'/api/admin/backup');
+    assert.equal(backup.status,200);
+    const body=await backup.arrayBuffer();
+    const headers={'Content-Type':'application/zip'};
+    const preview=await fetch(origin+'/api/admin/restore/preview',{method:'POST',headers,body});
+    assert.equal(preview.status,200);
+    const {fingerprint,validations}=await preview.json();
+    assert.ok(validations>0);
+    const later=await validate([['depois-backup',xml(919,9)]]);
+    const restore=await fetch(origin+'/api/admin/restore',{method:'POST',body,headers:{
+        ...headers,'X-Nexfis-Restore':'confirmado','X-Nexfis-Backup-Hash':fingerprint
+    }});
+    assert.equal(restore.status,200,await restore.text());
+    assert.equal((await fetch(origin+'/api/history/'+later.id)).status,404);
+    assert.equal((await fetch(origin+'/api/history/'+initial.id)).status,200);
+    assert.equal(await fetch(origin+'/api/empresa-arquivo/xml/'+hash).then(r=>r.text()),original);
+    const events=await fetch(origin+'/api/audit?limit=20').then(r=>r.json());
+    assert.ok(events.some(event=>event.action==='BACKUP_RESTORED' && event.user==='Responsável de Teste'));
+});
