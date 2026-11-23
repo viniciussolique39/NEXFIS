@@ -78,6 +78,7 @@ function renderValidationErrors(errors, events = []) {
     const target = $('validationFileErrors');
     if (!target) return;
     target.replaceChildren();
+    target.classList.toggle('fiscal-events-only', !errors.length);
     if (!errors.length && !events.length) { target.hidden = true; return; }
     target.hidden = false;
     const heading = document.createElement('strong');
@@ -94,8 +95,10 @@ function renderValidationErrors(errors, events = []) {
     }
     if (errors.length) target.append(list);
     if (events.length) {
-        const title = document.createElement('strong');
-        title.textContent = 'Eventos fiscais encontrados no XML';
+        const details = document.createElement('details');
+        details.className = 'fiscal-events-disclosure';
+        const title = document.createElement('summary');
+        title.textContent = events.length === 1 ? '1 evento fiscal no XML' : `${events.length} eventos fiscais no XML`;
         const occurrences = document.createElement('ul');
         for (const event of events) {
             const item = document.createElement('li');
@@ -114,7 +117,8 @@ function renderValidationErrors(errors, events = []) {
                 event.confirmado ? 'Cancelamento confirmado' : 'Cancelamento não confirmado'].filter(Boolean).join(' · ');
             occurrences.append(item);
         }
-        target.append(title, occurrences);
+        details.append(title, occurrences);
+        target.append(details);
     }
 }
 $('reprocess').onclick = () => { if (!$('run').disabled) $('run').click(); };

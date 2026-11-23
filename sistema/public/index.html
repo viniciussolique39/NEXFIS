@@ -27,6 +27,9 @@
     @media (min-width: 761px) {
       .main > #auditoria { padding-inline: 87px !important; }
     }
+    #validationFileErrors.fiscal-events-only { padding:0; border:0; background:none; }
+    .fiscal-events-disclosure { margin-top:8px; }
+    .fiscal-events-disclosure > summary { cursor:pointer; color:var(--muted); font-size:.875rem; padding:4px 0; }
     #empresas > .settings-wrap { max-width: none; }
     #empresas .company-explorer { display:grid; grid-template-columns:clamp(210px, 22%, 320px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
     #empresas .company-sidebar { padding:16px; background:var(--bg); border-inline-end:1px solid var(--line); min-width:0; }
@@ -745,7 +748,7 @@
   <script src="/core/render.js">
   </script>
   <script src="/bootstrap.js?v=126-retorno"></script>
-  <script src="/validation.js?v=126-inutilizacao"></script>
+  <script src="/validation.js?v=126-eventos-recolhidos"></script>
   <script src="/charts.js"></script>
   <script src="/session.js?v=126-refresh"></script>
   <script src="/reconciliation.js?v=126-composicao" defer></script>
