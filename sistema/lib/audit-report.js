@@ -156,8 +156,17 @@ module.exports = (app, {auth,audit,DATA,store}) => app.get('/api/history/:id/rep
  const filename=`Auditoria_${mode==='sintetico'?'Sintetica':'Analitica'}_${stamp}.pdf`;
  const allRows=Array.isArray(v.results)?v.results:[];
  const statusFilter=String(req.query.status||'').toUpperCase().slice(0,24);
- const searchFilter=String(req.query.search||'').trim().toLocaleLowerCase('pt-BR').slice(0,120);
- const rows=allRows.filter(r=>(!statusFilter || r.status===statusFilter) && (!searchFilter || [r.numero,r.serie,r.chave,r.emitente,r.emitenteCnpj,r.situacao].some(x=>String(x||'').toLocaleLowerCase('pt-BR').includes(searchFilter))));
+ const searchFilter=String(req.query.search||'').trim().slice(0,120);
+ const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+ const terms=searchFilter ? normalize(searchFilter).split(/\s+/) : [];
+ const values=value=>value == null ? [] : typeof value === 'object'
+  ? Object.values(value).flatMap(values) : [String(value)];
+ const rows=allRows.filter(row=>{
+  if(statusFilter && row.status !== statusFilter && !(statusFilter === 'VALIDADO' && row.status === 'OK')) return false;
+  if(!terms.length) return true;
+  const indexed=normalize(values(row).join(' '));
+  return terms.every(term=>indexed.includes(term));
+ });
  const sum=v.resumo||{};
  const pdf=new PDFDocument({size:'A4',margin:43,bufferPages:true,info:{Title:`Auditoria ${mode} - NEXFIS`,Author:'NEXFIS',Subject:'Conferência de documentos fiscais'}});
  res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition',`${req.query.preview === '1' ? 'inline' : 'attachment'}; filename="${filename}"`);
