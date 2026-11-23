@@ -11,6 +11,7 @@ const { extractArchiveXml } = require('./lib/archive-extractor');
 const { cumulativeStats } = require('./lib/cumulative-stats');
 const app = express(), PORT = Number(process.env.PORT || 4100);
 const VERSION = require('./package.json').version;
+const BUILD = '1.0.23';
 // O Multer recebe nomes multipart em Latin-1; navegadores enviam UTF-8.
 function decodeUploadFilename(name) {
     if (typeof name !== 'string' || !/[ÃÂâ]/.test(name)) return name;
@@ -395,9 +396,9 @@ require('./lib/extended-routes')(app, {auth,admin,audit,DATA,historyFile,store})
 // Integração móvel removida: distribuição exclusiva do Portal Web.
 app.get('/api/system/info', auth, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ hostname: os.hostname(), port: serverInstance?.address()?.port || PORT, version: VERSION, uptimeSeconds: Math.floor(process.uptime()), database: 'NEXFIS.db' });
+  res.json({ hostname: os.hostname(), port: serverInstance?.address()?.port || PORT, version: VERSION, build: BUILD, uptimeSeconds: Math.floor(process.uptime()), database: 'NEXFIS.db' });
 });
-app.get('/api/health', (req, res) => { res.json({ ok: true, version: VERSION, build: '1.0.22', uptimeSeconds: Math.floor(process.uptime()) }); });
+app.get('/api/health', (req, res) => { res.json({ ok: true, version: VERSION, build: BUILD, uptimeSeconds: Math.floor(process.uptime()) }); });
 app.use('/api', (req, res) => res.status(404).json({ error: 'Rota de API não encontrada', code: 'NOT_FOUND' }));
 app.use((err, req, res, next) => { criticalLog('HTTP_ERROR', err); if (res.headersSent)
     return next(err); res.status(err.status || 500).json({ error: err.status && err.status < 500 ? err.message : 'Falha interna do servidor', code: 'SERVER_ERROR' }); });

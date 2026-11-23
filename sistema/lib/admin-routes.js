@@ -81,32 +81,59 @@ app.get('/api/admin/backup', auth, admin, (req, res) => {
     res.send(zip.toBuffer());
 });
 
-app.post('/api/admin/restore', auth, admin, express.raw({type:'application/zip',limit:'256mb'}), (req,res) => {
+const localRestore = (req,res,next) => {
     if (!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))
         return res.status(403).json({error:'Restaure o backup no computador do servidor.'});
-    if (req.get('X-Nexfis-Restore') !== 'confirmado' || !Buffer.isBuffer(req.body))
-        return res.status(400).json({error:'Selecione e confirme um ZIP de backup do NEXFIS.'});
+    next();
+};
+const backupBody = express.raw({type:'application/zip',limit:'256mb'});
+function readBackup(req,res,preview) {
+    if (!Buffer.isBuffer(req.body))
+        return res.status(400).json({error:'Selecione um ZIP de backup do NEXFIS.'});
+    const fingerprint = crypto.createHash('sha256').update(req.body).digest('hex');
+    if (!preview && (req.get('X-Nexfis-Restore') !== 'confirmado' || req.get('X-Nexfis-Backup-Hash') !== fingerprint))
+        return res.status(400).json({error:'Confira a prévia e confirme a restauração do mesmo arquivo.'});
     const temp = fs.mkdtempSync(path.join(require('os').tmpdir(),'nexfis-restore-'));
     try {
         const entries = new AdmZip(req.body).getEntries();
         if (entries.length !== 1 || entries[0].entryName !== 'NEXFIS.db' || entries[0].header.size > 512*1024*1024)
             return res.status(400).json({error:'ZIP de backup inválido ou maior que o limite de restauração.'});
+        const entry = entries[0];
         const incoming = path.join(temp,'NEXFIS.db');
-        fs.writeFileSync(incoming,entries[0].getData());
+        fs.writeFileSync(incoming,entry.getData());
         const probe = new DatabaseSync(incoming,{readOnly:true});
-        probe.close();
+        const schema = db => db.prepare(
+            "SELECT type,name,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name"
+        ).all();
+        let validations;
+        try {
+            probe.exec('PRAGMA trusted_schema=OFF');
+            if (JSON.stringify(schema(store.db)) !== JSON.stringify(schema(probe)))
+                throw new Error('Estrutura incompatível com esta versão do NEXFIS.');
+            if (probe.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok')
+                throw new Error('Banco de backup corrompido.');
+            validations = probe.prepare('SELECT COUNT(*) AS total FROM validacoes').get().total;
+        } finally { probe.close(); }
+
         const backups = path.join(DATA,'backups');
+        if (preview) {
+            const date = entry.header.time;
+            return res.json({fingerprint, validations, date: date instanceof Date && !isNaN(date) ? date.toISOString() : null,
+                safetyCopyDirectory: backups});
+        }
         fs.mkdirSync(backups,{recursive:true});
         const previous = 'antes-da-restauracao-' + crypto.randomUUID() + '.db';
         snapshot(store.db,path.join(backups,previous));
         restore(store.db,incoming);
         sessions.clear();
         audit('BACKUP_RESTORED',req,{previous});
-        res.json({ok:true,previous});
+        res.json({ok:true,previous,safetyCopyPath:path.join(backups,previous)});
     } catch (error) {
-        res.status(400).json({error:'Falha na restauração: ' + error.message});
+        res.status(400).json({error:(preview ? 'Falha na prévia: ' : 'Falha na restauração: ') + error.message});
     } finally {
         fs.rmSync(temp,{recursive:true,force:true});
     }
-});
+}
+app.post('/api/admin/restore/preview', auth, admin, localRestore, backupBody, (req,res) => readBackup(req,res,true));
+app.post('/api/admin/restore', auth, admin, localRestore, backupBody, (req,res) => readBackup(req,res,false));
 };

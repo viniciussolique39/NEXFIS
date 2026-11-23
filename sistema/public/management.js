@@ -89,20 +89,42 @@ catch (e) {
   widget.addEventListener('pointerdown', event => event.stopPropagation());
 })();
 
+async function sendBackup(url, file, headers = {}) {
+    const response = await fetch(url, {method:'POST', headers:{'Content-Type':'application/zip', ...headers}, body:file});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result;
+}
 $('restoreBackup').onclick = async () => {
     const file = $('restoreBackupFile').files[0];
     const message = $('backupMessage');
     if (!file) { message.textContent = 'Selecione o arquivo ZIP de backup.'; return; }
-    if (!confirm('Substituir os dados atuais pelos dados do backup selecionado? Uma cópia dos dados atuais será salva antes da restauração.')) return;
-    $('restoreBackup').disabled = true;
+    const button = $('restoreBackup');
+    button.disabled = true;
+    message.textContent = 'Conferindo o backup...';
     try {
-        const response = await fetch('/api/admin/restore', {method:'POST', headers:{
-            'Content-Type':'application/zip','X-Nexfis-Restore':'confirmado'
-        },body:file});
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error);
-        alert('Backup restaurado. A cópia anterior foi salva na pasta de dados, em backups/' + result.previous);
-        location.reload();
+        const preview = await sendBackup('/api/admin/restore/preview', file);
+        const dialog = $('restoreBackupPreview');
+        const confirm = $('confirmRestoreBackup');
+        const status = $('restoreBackupProgress');
+        $('restoreBackupDate').textContent = preview.date ? new Date(preview.date).toLocaleString('pt-BR') : 'Data indisponível';
+        $('restoreBackupCount').textContent = preview.validations.toLocaleString('pt-BR');
+        $('restoreBackupDirectory').textContent = preview.safetyCopyDirectory;
+        message.textContent = '';
+        status.textContent = '';
+        confirm.onclick = async () => {
+            confirm.disabled = true;
+            status.textContent = 'Restaurando...';
+            try {
+                const result = await sendBackup('/api/admin/restore', file, {
+                    'X-Nexfis-Restore':'confirmado', 'X-Nexfis-Backup-Hash':preview.fingerprint
+                });
+                alert('Backup restaurado. Cópia anterior: ' + result.safetyCopyPath);
+                location.reload();
+            } catch (error) { status.textContent = error.message; }
+            finally { confirm.disabled = false; }
+        };
+        dialog.showModal();
     } catch (error) { message.textContent = error.message; }
-    finally { $('restoreBackup').disabled = false; }
+    finally { button.disabled = false; }
 };

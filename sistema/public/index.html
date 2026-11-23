@@ -516,7 +516,7 @@
           <button class="outline management-backup-btn" id="downloadBackup" type="button">Baixar backup</button>
           <label for="restoreBackupFile">Restaurar backup ZIP</label>
           <input type="file" id="restoreBackupFile" accept=".zip,application/zip">
-          <button type="button" class="outline" id="restoreBackup">Restaurar</button>
+          <button type="button" class="outline" id="restoreBackup">Conferir backup</button>
           <p id="backupMessage" role="status" aria-live="polite"></p>
         </div>
         <div class="settings-card" id="nexfis-about"><h2>ⓘ Sobre o NEXFIS</h2><p class="settings-muted">Software de validação e auditoria fiscal.</p><p><strong>© 2026 Vinícius de Souza Solique. Todos os direitos reservados.</strong></p><p class="settings-muted">O código-fonte, a identidade visual, a documentação e os componentes originais do NEXFIS são protegidos pela legislação aplicável, incluindo as Leis nº 9.609/1998 e nº 9.610/1998. A utilização do software não transfere a titularidade de direitos autorais. A reprodução, redistribuição, modificação ou comercialização sem autorização está sujeita à legislação e às licenças aplicáveis, respeitados os direitos sobre componentes de terceiros.</p><p class="settings-muted">Desenvolvido por Vinícius de Souza Solique.</p></div>
@@ -623,7 +623,21 @@
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>
- <dialog id="auditPdfPreview" aria-label="Prévia do relatório de auditoria">
+ <dialog class="audit-details-dialog" id="restoreBackupPreview" aria-labelledby="restoreBackupTitle">
+    <h2 id="restoreBackupTitle">Conferir backup</h2>
+    <dl>
+      <dt>Data do backup</dt><dd id="restoreBackupDate"></dd>
+      <dt>Validações</dt><dd id="restoreBackupCount"></dd>
+      <dt>Pasta da cópia de segurança</dt><dd id="restoreBackupDirectory"></dd>
+    </dl>
+    <p>Ao confirmar, os dados atuais serão substituídos pelos do backup selecionado.</p>
+    <form method="dialog" class="audit-preview-actions">
+      <button type="submit" class="audit-preview-action">Cancelar</button>
+      <button type="button" class="audit-preview-action audit-preview-download" id="confirmRestoreBackup">Confirmar restauração</button>
+    </form>
+    <p role="status" id="restoreBackupProgress"></p>
+  </dialog>
+  <dialog id="auditPdfPreview" aria-label="Prévia do relatório de auditoria">
     <form method="dialog" class="audit-preview-actions">
       <a id="auditPdfDownload" class="audit-preview-action audit-preview-download">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>

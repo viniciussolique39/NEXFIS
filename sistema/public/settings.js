@@ -11,7 +11,7 @@
       display('cfgHostname', data.hostname || 'Não disponível');
       display('cfgPort', data.port);
       display('cfgAddress', `http://localhost:${data.port}`);
-      display('cfgVersion', data.version || 'Não disponível');
+      display('cfgVersion', data.build || data.version || 'Não disponível');
       display('cfgDatabase', (data.database || 'NEXFIS.db') + ' · SQLite');
       const seconds = Number(data.uptimeSeconds) || 0;
       display('cfgUptime', `${Math.floor(seconds / 3600)}h ${Math.floor(seconds % 3600 / 60)}min`);

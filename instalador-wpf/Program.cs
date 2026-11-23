@@ -258,7 +258,7 @@ public sealed class InstallerWindow : Window
         bottom.ColumnDefinitions.Add(new ColumnDefinition());
         bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var footer = new TextBlock {
-            Text = "v1.0.22", FontSize = 12, Foreground = Muted,
+            Text = "v1.0.23", FontSize = 12, Foreground = Muted,
             VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(17,0,0,0)
         };
         bottom.Children.Add(footer);
@@ -629,7 +629,7 @@ public sealed class InstallerWindow : Window
             var startResult = await Run("sc.exe", $"start \"{service}\"", Environment.SystemDirectory);
             if (startResult.Code != 0) throw new InvalidOperationException(startResult.Output);
             Set("Conferindo o portal atualizado...",85);
-            await WaitForPortal("1.0.22");
+            await WaitForPortal("1.0.23");
             Set("NEXFIS atualizado com sucesso.",100,"Backup anterior: " + root);
         }
         catch
@@ -647,7 +647,10 @@ public sealed class InstallerWindow : Window
                         else File.Move(entry.Previous,entry.Destination);
                     }
                 }
-                await Run("sc.exe", $"start \"{service}\"", Environment.SystemDirectory);
+                var restart = await Run("sc.exe", $"start \"{service}\"", Environment.SystemDirectory);
+                if (restart.Code != 0) throw new InvalidOperationException("Falha ao reiniciar a versão anterior. Backup: " + root + " " + restart.Output);
+                await WaitForPortal();
+                throw new InvalidOperationException("A atualização falhou. A versão anterior voltou a funcionar. Backup: " + root);
             }
             throw;
         }
