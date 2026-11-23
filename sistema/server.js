@@ -222,11 +222,11 @@ function idempotencyGuard(req, res, next) {
     if (!(req.files?.xmls || []).length)
         return next();
     const key = validationFingerprint(req), old = store.getIdempotency(key);
-    if (old?.id && store.getValidation(old.id)) {
+    if (old?.id) {
         const saved = store.getValidation(old.id);
-        if (saved?.results) {
+        if (saved?.resumo && Array.isArray(saved.results)) {
             audit('VALIDATION_REUSED', req, { id: old.id });
-            return res.status(200).json({ ...saved, id: old.id, reused: true });
+            return res.status(200).json({ ...saved, summary: saved.resumo, id: old.id, reused: true });
         }
     }
     if (activeValidations.has(key))

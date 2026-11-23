@@ -56,6 +56,15 @@ test('identifica documentos ausentes nas duas direções', async () => {
     assert.equal(result.results[0].status,'FALTANTE');
     assert.deepEqual(result.linhasSemXml.map(row=>row.numero),['202']);
 });
+test('reenviar o mesmo lote entrega o mesmo resumo sem duplicar a validação', async () => {
+    const files = [['reenvio', xml(203, 18)]];
+    const first = await validate(files, '203 / 1;18,00');
+    const reused = await validate(files, '203 / 1;18,00');
+    assert.equal(reused.reused, true);
+    assert.equal(reused.id, first.id);
+    assert.deepEqual(reused.summary, first.summary);
+    assert.deepEqual(reused.results, first.results);
+});
 test('documentos duplicados não são contados duas vezes e linhas repetidas ficam ambíguas', async () => {
     const document = xml(301,5);
     const result = await validate([['primeiro',document],['copia',document]],'301 / 1;5,00\n301 / 1;6,00');
