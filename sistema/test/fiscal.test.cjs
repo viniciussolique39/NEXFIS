@@ -157,3 +157,16 @@ test('organiza por emitente e emissão, arquiva originais e permite classificar 
     assert.equal(legacy.reports[0].available,false);
     assert.equal(legacy.history[0].id,legacyId);
 });
+
+test('classifica inutilização pelo XML, preserva o retorno e não soma como nota', async () => {
+    const request = '<inutNFe><infInut><nNFIni>633</nNFIni><nNFFin>634</nNFFin></infInut></inutNFe>';
+    const response = '<retInutNFe><infInut><cStat>102</cStat><xMotivo>Inutilização homologada</xMotivo></infInut></retInutNFe>';
+    const result = await validate([['nota-inut', xml(616, 10)], ['protocolo', '<procInutNFe>'+request+response+'</procInutNFe>'], ['pedido', request]]);
+    assert.equal(result.summary.total, 1);
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.fiscalEvents.map(e => [e.tipo, e.cStat, e.inicio, e.fim, e.confirmado]), [
+        ['inutilizacao','102','633','634',true], ['inutilizacao','','633','634',false]
+    ]);
+    const archived = await (await fetch(origin+'/api/history/'+result.id)).json();
+    assert.deepEqual(archived.fiscalEvents, result.fiscalEvents);
+});

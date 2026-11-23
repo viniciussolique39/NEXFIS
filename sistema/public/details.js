@@ -77,7 +77,9 @@ async function refreshArchivedValidation(id, opening = false) {
     }
         results = data.results || [];
         lastValidationId = data.id;
-        const s = data.resumo || {};
+        const archivedErrors = data.errors || [];
+        const legacyCount = archivedErrors.filter(isLegacyInutilizacao).length;
+        const s = { ...data.resumo, erros: Math.max(0, (data.resumo?.erros || 0) - legacyCount) };
         $('resultsArea').hidden = false; updateReverseAudit(data);
         for (const [id, v] of Object.entries({ rTotal: s.total || 0, rOk: s.ok || 0, rMissing: s.faltantes || 0, rBad: (s.divergentes || 0) + (s.erros || 0) }))
             $(id).textContent = v;
@@ -85,7 +87,7 @@ async function refreshArchivedValidation(id, opening = false) {
         updateFinancial({ ...data, summary: s, results });
         drawChart(s);
         renderValidationErrors(data.errors || [], data.fiscalEvents || []);
-        $('errors').innerHTML = (data.errors || []).length ? '<b>Erros de leitura:</b> ' + data.errors.map(x => esc(x.arquivo + ': ' + x.erro)).join(' | ') : '';
+        $('errors').textContent = '';
     showDuplicates(data.duplicates || []);
     render();
 }

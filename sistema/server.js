@@ -264,6 +264,23 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
                 return;
             try {
                 const raw = buffer.toString('utf8');
+                if (/<(?:[\w.-]+:)?(?:procInutNFe|inutNFe|retInutNFe)(?=[\s/>])/.test(raw)) {
+                    const syntax = require('fast-xml-parser').XMLValidator.validate(raw);
+                    if (syntax !== true) throw new Error('XML de inutilização malformado: ' + syntax.err.msg);
+                    const tree = parser.parse(raw);
+                    const envelope = tree.procInutNFe || tree;
+                    if (Object.hasOwn(tree, 'procInutNFe') || Object.hasOwn(tree, 'inutNFe') || Object.hasOwn(tree, 'retInutNFe')) {
+                        const request = envelope.inutNFe?.infInut;
+                        const response = envelope.retInutNFe?.infInut;
+                        if (!request && !response) throw new Error('XML de inutilização sem infInut');
+                        const cStat = text(response?.cStat);
+                        fiscalEvents.push({ arquivo: name, origem: 'XML', tipo: 'inutilizacao',
+                            significado: 'Inutilização de numeração', cStat, motivo: text(response?.xMotivo),
+                            inicio: text(response?.nNFIni || request?.nNFIni),
+                            fim: text(response?.nNFFin || request?.nNFFin), confirmado: cStat === '102' });
+                        return;
+                    }
+                }
                 if (/<(?:[\w.-]+:)?(?:procEventoNFe|evento)(?=[\s>])/.test(raw)) {
                     const syntax = require('fast-xml-parser').XMLValidator.validate(raw);
                     if (syntax !== true) throw new Error('XML de evento malformado: ' + syntax.err.msg);
@@ -326,7 +343,7 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
             else errors.push({ arquivo: f.originalname, erro: 'Formato não reconhecido. Envie XML, ZIP ou RAR.' });
         }
         for (const d of docs) if (cancellationEvents.has(d.chave)) { d.situacao = 'CANCELADA'; d.eventoFiscal = cancellationEvents.get(d.chave); }
-        if (!docs.length) return res.status(422).json({ error: 'Nenhum XML fiscal válido neste lote. Nenhuma validação foi salva no histórico.', errors });
+        if (!docs.length) return res.status(422).json({ error: 'Nenhum XML fiscal válido neste lote. Nenhuma validação foi salva no histórico.', errors, fiscalEvents });
         const column = -1; // última coluna monetária; mapeamento manual removido na 6.00.03c
         let rows = [], reportWarning = '', reportProcessed = false, reportText = '';
         if (report) {

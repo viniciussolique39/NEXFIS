@@ -65,7 +65,16 @@ $('search').addEventListener('keydown', event => {
 });
 $('filter').addEventListener('change', render);
 
+function isLegacyInutilizacao({ arquivo, erro }) {
+    return /(?:^|[-_/\\])(?:nfce?-)?inut\.xml$/i.test(arquivo || '')
+        && erro === 'Não é um XML de NF-e/NFC-e (infNFe ausente)';
+}
 function renderValidationErrors(errors, events = []) {
+    const legacy = errors.filter(isLegacyInutilizacao);
+    errors = errors.filter(error => !isLegacyInutilizacao(error));
+    events = [...events, ...legacy.map(({ arquivo }) => ({
+        arquivo, tipo: 'inutilizacao', significado: 'Possível inutilização de numeração', legado: true
+    }))];
     const target = $('validationFileErrors');
     if (!target) return;
     target.replaceChildren();
@@ -90,6 +99,16 @@ function renderValidationErrors(errors, events = []) {
         const occurrences = document.createElement('ul');
         for (const event of events) {
             const item = document.createElement('li');
+            if (event.tipo === 'inutilizacao') {
+                const range = event.inicio && event.fim ? `Numeração ${event.inicio} a ${event.fim}` : '';
+                item.textContent = [readableFilename(event.arquivo), event.significado, range,
+                    event.cStat && 'cStat ' + event.cStat, event.motivo,
+                    event.legado ? 'Identificada pelo nome do arquivo · protocolo não verificado'
+                        : event.confirmado ? 'Inutilização homologada' : 'Inutilização sem confirmação'
+                ].filter(Boolean).join(' · ');
+                occurrences.append(item);
+                continue;
+            }
             item.textContent = [event.arquivo, event.codigo || 'Código ausente', event.significado,
                 event.cStat ? 'cStat ' + event.cStat : 'Sem retorno no XML', event.motivo,
                 event.confirmado ? 'Cancelamento confirmado' : 'Cancelamento não confirmado'].filter(Boolean).join(' · ');
