@@ -195,7 +195,7 @@
           </div>
         </div>
         <button class="outline" id="exportPdf">
-         <svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> <span>Auditoria PDF</span>
+         <svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> <span>Prévia da auditoria</span>
         </button>
        </div>
       </div>
@@ -458,6 +458,9 @@
           <div class="management-backup-header"><div><h3>Backup dos dados</h3><p>Exporte o histórico de validações e os registros de auditoria.</p></div><span class="management-backup-tag">Arquivo ZIP</span></div>
           <p class="settings-note">O arquivo pode conter informações fiscais confidenciais. Armazene-o em local seguro.</p>
           <button class="outline management-backup-btn" id="downloadBackup" type="button">Baixar backup</button>
+          <label for="restoreBackupFile">Restaurar backup ZIP</label>
+          <input type="file" id="restoreBackupFile" accept=".zip,application/zip">
+          <button type="button" class="outline" id="restoreBackup">Restaurar</button>
           <p id="backupMessage" role="status" aria-live="polite"></p>
         </div>
         <div class="settings-card" id="nexfis-about"><h2>ⓘ Sobre o NEXFIS</h2><p class="settings-muted">Software de validação e auditoria fiscal.</p><p><strong>© 2026 Vinícius de Souza Solique. Todos os direitos reservados.</strong></p><p class="settings-muted">O código-fonte, a identidade visual, a documentação e os componentes originais do NEXFIS são protegidos pela legislação aplicável, incluindo as Leis nº 9.609/1998 e nº 9.610/1998. A utilização do software não transfere a titularidade de direitos autorais. A reprodução, redistribuição, modificação ou comercialização sem autorização está sujeita à legislação e às licenças aplicáveis, respeitados os direitos sobre componentes de terceiros.</p><p class="settings-muted">Desenvolvido por Vinícius de Souza Solique.</p></div>
@@ -564,5 +567,9 @@
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>
- </body>
+ <dialog id="auditPdfPreview" aria-label="Prévia do relatório de auditoria">
+    <div><a id="auditPdfDownload">Baixar PDF</a> <button type="button" id="auditPdfClose">Fechar</button></div>
+    <iframe id="auditPdfFrame" title="Relatório de auditoria em PDF" style="width:min(85vw,920px);height:72vh;border:0"></iframe>
+  </dialog>
+</body>
 </html>

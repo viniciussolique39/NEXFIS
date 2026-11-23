@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
+using System.Xml.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,7 +22,7 @@ public sealed class Program : Application
     [STAThread]
     public static void Main()
     {
-        using var instance = new Mutex(true, @"Global\NEXFIS-Setup-1.0.21", out var first);
+        using var instance = new Mutex(true, @"Global\NEXFIS-Setup", out var first);
         if (!first)
         {
             MessageBox.Show("Já existe uma janela de instalação ou desinstalação aberta.", "NEXFIS");
@@ -229,7 +231,7 @@ public sealed class InstallerWindow : Window
         bottom.ColumnDefinitions.Add(new ColumnDefinition());
         bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var footer = new TextBlock {
-            Text = "v1.0.21", FontSize = 12, Foreground = Muted,
+            Text = "v1.0.22", FontSize = 12, Foreground = Muted,
             VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(17,0,0,0)
         };
         bottom.Children.Add(footer);
@@ -296,7 +298,7 @@ public sealed class InstallerWindow : Window
         close.Margin = new Thickness(0,0,8,0);
         close.Click += (_,_) => Close();
         actionsHost.Children.Add(close);
-        start.Content = Remove ? "Desinstalar" : "Instalar";
+        start.Content = Remove ? "Desinstalar" : File.Exists(Path.Combine(Dest,"sistema","server.js")) ? "Atualizar" : "Instalar";
         start.Height = 36;
         start.MinWidth = 118;
         start.FontSize = 14;
@@ -505,6 +507,124 @@ public sealed class InstallerWindow : Window
         dialog.ShowDialog();
         return accepted;
     }
+    static async Task StopService(string service)
+    {
+        await Run("sc.exe", $"stop \"{service}\"", Environment.SystemDirectory);
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            var state = await Run("sc.exe", $"query \"{service}\"", Environment.SystemDirectory);
+            if (state.Code == 0 && state.Output.Contains("STOPPED", StringComparison.OrdinalIgnoreCase)) return;
+            await Task.Delay(1000);
+        }
+        throw new InvalidOperationException("O serviço não parou. A atualização foi interrompida.");
+    }
+
+    static async Task WaitForPortal(string? expectedBuild = null)
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            try
+            {
+                using var response = await http.GetAsync("http://127.0.0.1:4100/api/health");
+                if (response.IsSuccessStatusCode)
+                {
+                    using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                    var health = json.RootElement;
+                    if (health.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True &&
+                        (expectedBuild == null || health.TryGetProperty("build", out var build) && build.GetString() == expectedBuild))
+                        return;
+                }
+            }
+            catch (HttpRequestException) {}
+            catch (TaskCanceledException) {}
+            catch (JsonException) {}
+            await Task.Delay(1000);
+        }
+        throw new InvalidOperationException("O portal não respondeu com a versão esperada na porta 4100.");
+    }
+
+    async Task UpdateExisting(string service)
+    {
+        var sourceSystem = Path.Combine(Source, "sistema");
+        var installed = Path.Combine(Dest, "sistema");
+        var wrapper = Path.Combine(installed, "daemon", "nexfis.xml");
+        var oldWrapper = Path.Combine(installed, "daemon", "nexfisexe.xml");
+        if (!File.Exists(wrapper) && File.Exists(oldWrapper)) wrapper = oldWrapper;
+        if (!File.Exists(wrapper))
+            throw new InvalidOperationException("A configuração do serviço NEXFIS não foi encontrada.");
+        var config = XDocument.Load(wrapper);
+        var data = config.Descendants("env")
+            .FirstOrDefault(e => (string?)e.Attribute("name") == "XML_VALIDATOR_DATA_DIR")?.Attribute("value")?.Value;
+        if (string.IsNullOrWhiteSpace(data))
+            data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "XML Validator", "data");
+        if (!Path.IsPathFullyQualified(data)) data = Path.GetFullPath(data, installed);
+        var root = Path.Combine(Dest, "backups", "atualizacao-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
+        var staged = Path.Combine(root, "novo");
+        var previous = Path.Combine(root, "anterior");
+        Directory.CreateDirectory(staged);
+        Directory.CreateDirectory(previous);
+        var files = new[] { "server.js", "package.json", "package-lock.json" };
+        var directories = new[] { "lib", "public", "windows-service", "node_modules" };
+        var moved = new Stack<(string Destination,string Previous,bool Existed)>();
+        bool stopped = false;
+        try
+        {
+            Set("Preparando os arquivos da atualização...",25);
+            await Task.Run(() => {
+                foreach (var name in files) File.Copy(Path.Combine(sourceSystem,name),Path.Combine(staged,name));
+                foreach (var name in directories) Copy(Path.Combine(sourceSystem,name),Path.Combine(staged,name));
+            });
+            Set("Parando o serviço para fazer o backup...",45);
+            await StopService(service);
+            stopped = true;
+            var database = Path.Combine(data,"NEXFIS.db");
+            if (File.Exists(database))
+            {
+                var node = Path.Combine(Source,"runtime","node.exe");
+                var backup = Path.Combine(root,"NEXFIS.db");
+                var result = await Run(node, $"-e \"const d=new (require('node:sqlite').DatabaseSync)(process.argv[1]);d.prepare('VACUUM INTO ?').run(process.argv[2]);d.close()\" \"{database}\" \"{backup}\"", installed);
+                if (result.Code != 0 || !File.Exists(backup)) throw new IOException("Não foi possível fazer o backup SQLite. " + result.Output);
+            }
+            Set("Atualizando a instalação...",65);
+            foreach (var name in files.Concat(directories))
+            {
+                var destination = Path.Combine(installed,name);
+                var saved = Path.Combine(previous,name);
+                var directory = Directory.Exists(Path.Combine(staged,name));
+                var exists = directory ? Directory.Exists(destination) : File.Exists(destination);
+                Action<string,string> move = directory ? Directory.Move : File.Move;
+                if (exists) move(destination,saved);
+                moved.Push((destination,saved,exists));
+                move(Path.Combine(staged,name),destination);
+            }
+            var startResult = await Run("sc.exe", $"start \"{service}\"", Environment.SystemDirectory);
+            if (startResult.Code != 0) throw new InvalidOperationException(startResult.Output);
+            Set("Conferindo o portal atualizado...",85);
+            await WaitForPortal("1.0.22");
+            Set("NEXFIS atualizado com sucesso.",100,"Backup anterior: " + root);
+        }
+        catch
+        {
+            if (stopped)
+            {
+                await StopService(service);
+                while (moved.TryPop(out var entry))
+                {
+                    if (Directory.Exists(entry.Destination)) Directory.Move(entry.Destination,Path.Combine(staged,Path.GetFileName(entry.Destination)));
+                    else if (File.Exists(entry.Destination)) File.Move(entry.Destination,Path.Combine(staged,Path.GetFileName(entry.Destination)));
+                    if (entry.Existed)
+                    {
+                        if (Directory.Exists(entry.Previous)) Directory.Move(entry.Previous,entry.Destination);
+                        else File.Move(entry.Previous,entry.Destination);
+                    }
+                }
+                await Run("sc.exe", $"start \"{service}\"", Environment.SystemDirectory);
+            }
+            throw;
+        }
+    }
+
     async void Execute(object sender,RoutedEventArgs e)
     {
         if(Remove && !ConfirmRemoval()) return;
@@ -532,8 +652,14 @@ public sealed class InstallerWindow : Window
             var existingServer = Path.Combine(Dest,"sistema","server.js");
             var sourceServer = Path.Combine(Source,"sistema","server.js");
             var existingService = await Service();
-            if(existingService != null)
-                throw new InvalidOperationException("O serviço NEXFIS já está registrado (" + existingService + "). Nenhum arquivo foi alterado.");
+            if (existingService != null)
+            {
+                if (!File.Exists(existingServer) || !File.Exists(sourceServer) ||
+                    string.Equals(Path.GetFullPath(Source).TrimEnd(Path.DirectorySeparatorChar), Dest, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Extraia o pacote completo em uma pasta separada de C:\\NEXFIS.");
+                await UpdateExisting(existingService);
+                return;
+            }
             if(File.Exists(existingServer))
             {
                 var existingPackage = Path.Combine(Dest,"sistema","package.json");

@@ -88,3 +88,21 @@ catch (e) {
   widget.addEventListener('click', event => event.stopPropagation());
   widget.addEventListener('pointerdown', event => event.stopPropagation());
 })();
+
+$('restoreBackup').onclick = async () => {
+    const file = $('restoreBackupFile').files[0];
+    const message = $('backupMessage');
+    if (!file) { message.textContent = 'Selecione o arquivo ZIP de backup.'; return; }
+    if (!confirm('Substituir os dados atuais pelos dados do backup selecionado? Uma cópia dos dados atuais será salva antes da restauração.')) return;
+    $('restoreBackup').disabled = true;
+    try {
+        const response = await fetch('/api/admin/restore', {method:'POST', headers:{
+            'Content-Type':'application/zip','X-Nexfis-Restore':'confirmado'
+        },body:file});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        alert('Backup restaurado. A cópia anterior foi salva na pasta de dados, em backups/' + result.previous);
+        location.reload();
+    } catch (error) { message.textContent = error.message; }
+    finally { $('restoreBackup').disabled = false; }
+};

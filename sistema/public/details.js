@@ -66,6 +66,7 @@ document.getElementById('historyBody').addEventListener('click', async (e) => {
         $('message').textContent = 'Visualizando validação arquivada de ' + new Date(data.data).toLocaleString('pt-BR') + '. Nenhum arquivo foi reprocessado.';
         updateFinancial({ summary: s, results, reportProcessed: data.reportProcessed });
         drawChart(s);
+        renderValidationErrors(data.errors || [], data.fiscalEvents || []);
         $('errors').innerHTML = (data.errors || []).length ? '<b>Erros de leitura:</b> ' + data.errors.map(x => esc(x.arquivo + ': ' + x.erro)).join(' | ') : '';
         $('search').value = '';
         $('filter').value = '';
@@ -96,7 +97,9 @@ $('exportPdf').onclick = async (event) => {
     button.disabled = true;
     button.textContent = 'Gerando PDF...';
     try {
-        const url = '/api/history/' + encodeURIComponent(lastValidationId) + '/report.pdf?mode=' + encodeURIComponent($('auditPdfMode').value);
+        const mode = $('auditPdfMode').value;
+        const params = new URLSearchParams({mode, preview:'1', status:$('filter').value, search:$('search').value});
+        const url = '/api/history/' + encodeURIComponent(lastValidationId) + '/report.pdf?' + params;
         const response = await fetch(url, { credentials: 'same-origin' });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
@@ -105,12 +108,19 @@ $('exportPdf').onclick = async (event) => {
         const blob = await response.blob();
         if (!blob.size || !blob.type.includes('pdf')) throw new Error('O servidor não retornou um PDF válido.');
         const objectUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = objectUrl;
-        a.download = 'Auditoria_' + $('auditPdfMode').value + '_' + lastValidationId.slice(0, 8) + '.pdf';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        const dialog = $('auditPdfPreview');
+        const download = $('auditPdfDownload');
+        const frame = $('auditPdfFrame');
+        download.href = objectUrl;
+        download.download = 'Auditoria_' + mode + '_' + lastValidationId.slice(0, 8) + '.pdf';
+        frame.src = objectUrl;
+        dialog.addEventListener('close', () => {
+            frame.removeAttribute('src'); download.removeAttribute('href'); URL.revokeObjectURL(objectUrl);
+        }, {once:true});
+        dialog.showModal();
     } catch (error) { alert('Não foi possível exportar a auditoria: ' + error.message); }
     finally { button.disabled = false; button.textContent = original; }
 };
 // Gestão 5.00.05a
+
+$('auditPdfClose').onclick = () => $('auditPdfPreview').close();

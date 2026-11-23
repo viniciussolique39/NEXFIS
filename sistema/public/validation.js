@@ -65,15 +65,15 @@ $('search').addEventListener('keydown', event => {
 });
 $('filter').addEventListener('change', render);
 
-function renderValidationErrors(errors) {
+function renderValidationErrors(errors, events = []) {
     const target = $('validationFileErrors');
     if (!target) return;
     target.replaceChildren();
-    if (!errors.length) { target.hidden = true; return; }
+    if (!errors.length && !events.length) { target.hidden = true; return; }
     target.hidden = false;
     const heading = document.createElement('strong');
     heading.textContent = `${errors.length} arquivo(s) com problema de leitura`;
-    target.append(heading);
+    if (errors.length) target.append(heading);
     const list = document.createElement('ul');
     for (const error of errors) {
         const item = document.createElement('li');
@@ -83,7 +83,20 @@ function renderValidationErrors(errors) {
         reason.textContent = ': ' + (error.erro || 'Erro desconhecido');
         item.append(name, reason); list.append(item);
     }
-    target.append(list);
+    if (errors.length) target.append(list);
+    if (events.length) {
+        const title = document.createElement('strong');
+        title.textContent = 'Eventos fiscais encontrados no XML';
+        const occurrences = document.createElement('ul');
+        for (const event of events) {
+            const item = document.createElement('li');
+            item.textContent = [event.arquivo, event.codigo || 'Código ausente', event.significado,
+                event.cStat ? 'cStat ' + event.cStat : 'Sem retorno no XML', event.motivo,
+                event.confirmado ? 'Cancelamento confirmado' : 'Cancelamento não confirmado'].filter(Boolean).join(' · ');
+            occurrences.append(item);
+        }
+        target.append(title, occurrences);
+    }
 }
 $('reprocess').onclick = () => { if (!$('run').disabled) $('run').click(); };
 $('run').onclick = async () => { const files = $('xmlFiles').files; if (!files.length) {
@@ -101,7 +114,7 @@ $('run').onclick = async () => { const files = $('xmlFiles').files; if (!files.l
         window.XMLState.setValidation(null, []);
         $('resultsArea').hidden = true;
         for (const id of ['rTotal', 'rOk', 'rMissing', 'rBad']) $(id).textContent = '0';
-        renderValidationErrors(data.errors || []);
+        renderValidationErrors(data.errors || [], data.fiscalEvents || []);
         throw Error(data.error || 'Falha na validação');
     }
     results = data.results;
@@ -114,7 +127,7 @@ $('run').onclick = async () => { const files = $('xmlFiles').files; if (!files.l
     $('message').textContent = `Análise concluída em ${((performance.now()-startedAt)/1000).toFixed(2)}s: ${s.total} XML(s), ${s.linhasRelatorio} linha(s) de relatório. ${data.reportWarning || ''}`;
     updateFinancial(data);
     drawChart(s);
-    renderValidationErrors(data.errors || []);
+    renderValidationErrors(data.errors || [], data.fiscalEvents || []);
     render();
     showDuplicates(data.duplicates || []);
     await loadOverview();

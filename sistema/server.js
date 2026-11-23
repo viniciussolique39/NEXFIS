@@ -50,8 +50,7 @@ function checkPassword(p, stored) { try {
 catch {
     return false;
 } }
-let auditPrev = store.auditLast();
-function audit(action, req, detail = {}) { const record = { id: crypto.randomUUID(), time: new Date().toISOString(), user: req?.auth?.username || 'anonymous', ip: req?.ip || null, action, detail, previousHash: auditPrev }; record.hash = crypto.createHash('sha256').update(JSON.stringify(record)).digest('hex'); store.auditAppend(record); auditPrev = record.hash; }
+function audit(action, req, detail = {}) { const record = { id: crypto.randomUUID(), time: new Date().toISOString(), user: req?.auth?.username || 'anonymous', ip: req?.ip || null, action, detail, previousHash: store.auditLast() }; record.hash = crypto.createHash('sha256').update(JSON.stringify(record)).digest('hex'); store.auditAppend(record); }
 // Acesso remoto desabilitado por padrão. Para a LAN, defina uma senha forte no ambiente.
 const LAN_PASSWORD = process.env.NEXFIS_LAN_PASSWORD || '';
 const LAN_ENABLED = LAN_PASSWORD.length >= 16;
@@ -256,19 +255,28 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
         audit('VALIDATION_STARTED', req, { files: uploads.map(f => ({ name: f.originalname, size: f.size, sha256: crypto.createHash('sha256').update(f.buffer).digest('hex') })), report: report ? { name: report.originalname, size: report.size, sha256: crypto.createHash('sha256').update(report.buffer).digest('hex') } : null });
         if (!uploads.length)
             return res.status(400).json({ error: 'Selecione XMLs ou arquivos ZIP, RAR ou 7z.' });
-        const docs = [], errors = [], seen = new Set(), seenKeys = new Map(), seenNumbers = new Map(), numberGroups = new Map(), duplicates = [], cancellationEvents = new Set();
+        const docs = [], errors = [], seen = new Set(), seenKeys = new Map(), seenNumbers = new Map(), numberGroups = new Map(), duplicates = [], cancellationEvents = new Map(), fiscalEvents = [];
         function ingest(buffer, name) {
             if (!/\.xml$/i.test(name))
                 return;
             try {
                 const raw = buffer.toString('utf8');
-                if (raw.includes('procEventoNFe') || raw.includes('<evento') || raw.includes(':evento')) {
-                    const event = parser.parse(raw); const infEv = find(event, 'infEvento');
-                    const code = String(text(find(event, 'cStat') || ''));
+                if (/<(?:[\w.-]+:)?(?:procEventoNFe|evento)(?=[\s>])/.test(raw)) {
+                    const syntax = require('fast-xml-parser').XMLValidator.validate(raw);
+                    if (syntax !== true) throw new Error('XML de evento malformado: ' + syntax.err.msg);
+                    const event = parser.parse(raw); const infEv = find(find(event,'evento'), 'infEvento');
+                    const response = find(event,'retEvento');
+                    const returned = find(response,'infEvento');
+                    const code = text(returned?.cStat);
                     const type = String(text(infEv?.tpEvento || ''));
                     const key = String(text(infEv?.chNFe || ''));
-                    if (type === '110111' && ['101','135','155'].includes(code) && /^\d{44}$/.test(key)) cancellationEvents.add(key);
-                    else errors.push({ arquivo: name, erro: 'Evento fiscal não confirmado como cancelamento: verifique o protocolo e a chave' });
+                    const eventNames = {'110111':'Cancelamento','110112':'Cancelamento por substituição'};
+                    const accepted = Boolean(eventNames[type] && returned && ['101','135','155'].includes(code)
+                        && /^\d{44}$/.test(key) && (type !== '110112' || key.slice(20,22) === '65') && text(returned.chNFe) === key && text(returned.tpEvento) === type);
+                    const occurrence = {arquivo:name, origem:'XML', chave:key, codigo:type, cStat:code,
+                        significado:eventNames[type] || 'Outro evento fiscal', motivo:text(returned?.xMotivo), confirmado:accepted};
+                    fiscalEvents.push(occurrence);
+                    if (accepted) cancellationEvents.set(key, occurrence);
                     return;
                 }
                 const d = parseXml(buffer, name);
@@ -295,7 +303,7 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
                     seenKeys.set(d.chave, name);
             }
             catch (e) {
-                errors.push({ arquivo: name, erro: e.message });
+                errors.push({ arquivo: name, origem: 'Processamento do arquivo', erro: e.message });
             }
         }
         for (const f of uploads) {
@@ -312,7 +320,7 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
                 ingest(f.buffer, f.originalname);
             else errors.push({ arquivo: f.originalname, erro: 'Formato não reconhecido. Envie XML, ZIP ou RAR.' });
         }
-        for (const d of docs) if (cancellationEvents.has(d.chave)) { d.situacao = 'CANCELADA'; d.cstat = '135'; }
+        for (const d of docs) if (cancellationEvents.has(d.chave)) { d.situacao = 'CANCELADA'; d.eventoFiscal = cancellationEvents.get(d.chave); }
         if (!docs.length) return res.status(422).json({ error: 'Nenhum XML fiscal válido neste lote. Nenhuma validação foi salva no histórico.', errors });
         const column = -1; // última coluna monetária; mapeamento manual removido na 6.00.03c
         let rows = [], reportWarning = '', reportProcessed = false;
@@ -372,9 +380,9 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
         });
         const summary = { conciliacaoRealizada: reportProcessed, xmlsProcessados: docs.length, conformesConciliados: reportProcessed ? results.filter(x => x.status === 'OK').length : 0, xmlsValidadosSemConciliacao: !reportProcessed ? results.filter(x => x.status === 'VALIDADO').length : 0, valorTotalRelatorio: rows.reduce((a, r) => a + r.valor, 0), total: docs.length, ok: results.filter(x => ['OK', 'VALIDADO'].includes(x.status)).length, faltantes: results.filter(x => x.status === 'FALTANTE').length, divergentes: results.filter(x => x.status === 'DIVERGENTE').length, conferir: results.filter(x => x.status === 'CONFERIR').length, canceladas: results.filter(x => x.status === 'CANCELADA').length, linhasSemXml: linhasSemXml.length, erros: errors.length, duplicados: duplicates.length, linhasRelatorio: rows.length };
         const id = crypto.randomUUID(), record = { id, data: new Date().toISOString(), usuario: req.validationResponsible, resumo: summary, relatorio: report ? decodeUploadFilename(report.originalname) : null };
-        store.putValidation({ ...record, results, errors, duplicates, linhasSemXml, reportWarning, reportProcessed });
+        store.putValidation({ ...record, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed });
         audit('VALIDATION_COMPLETED', req, { id, summary, reportProcessed, errors: errors.length });
-        res.json({ id, summary, results, errors, duplicates, linhasSemXml, reportWarning, reportProcessed, reportEngine: report?.originalname?.toLowerCase().endsWith('.pdf') ? 'PDF com preservação de colunas' : 'CSV' });
+        res.json({ id, summary, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed, reportEngine: report?.originalname?.toLowerCase().endsWith('.pdf') ? 'PDF com preservação de colunas' : 'CSV' });
     }
     catch (e) {
         audit('VALIDATION_FAILED', req, { error: e.message });
@@ -389,7 +397,7 @@ app.get('/api/system/info', auth, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({ hostname: os.hostname(), port: serverInstance?.address()?.port || PORT, version: VERSION, uptimeSeconds: Math.floor(process.uptime()), database: 'NEXFIS.db' });
 });
-app.get('/api/health', (req, res) => { res.json({ ok: true, version: VERSION, uptimeSeconds: Math.floor(process.uptime()) }); });
+app.get('/api/health', (req, res) => { res.json({ ok: true, version: VERSION, build: '1.0.22', uptimeSeconds: Math.floor(process.uptime()) }); });
 app.use('/api', (req, res) => res.status(404).json({ error: 'Rota de API não encontrada', code: 'NOT_FOUND' }));
 app.use((err, req, res, next) => { criticalLog('HTTP_ERROR', err); if (res.headersSent)
     return next(err); res.status(err.status || 500).json({ error: err.status && err.status < 500 ? err.message : 'Falha interna do servidor', code: 'SERVER_ERROR' }); });

@@ -160,7 +160,7 @@ module.exports = (app, {auth,audit,DATA,store}) => app.get('/api/history/:id/rep
  const rows=allRows.filter(r=>(!statusFilter || r.status===statusFilter) && (!searchFilter || [r.numero,r.serie,r.chave,r.emitente,r.emitenteCnpj,r.situacao].some(x=>String(x||'').toLocaleLowerCase('pt-BR').includes(searchFilter))));
  const sum=v.resumo||{};
  const pdf=new PDFDocument({size:'A4',margin:43,bufferPages:true,info:{Title:`Auditoria ${mode} - NEXFIS`,Author:'NEXFIS',Subject:'Conferência de documentos fiscais'}});
- res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition',`attachment; filename="${filename}"`);
+ res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition',`${req.query.preview === '1' ? 'inline' : 'attachment'}; filename="${filename}"`);
  audit('AUDIT_PDF_EXPORT',req,{id,mode,filename});pdf.pipe(res);
  if(mode==='sintetico'){premiumSynthetic(pdf,v,rows,allRows,sum,id,statusFilter,searchFilter);pdf.end();return;}
  // Relatório analítico premium: conteúdo integral, paginação e cores consistentes com o sintético.
