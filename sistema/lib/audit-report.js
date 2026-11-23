@@ -71,7 +71,11 @@ function premiumSynthetic(pdf, v, rows, allRows, sum, id, statusFilter, searchFi
  if(statusFilter||searchFilter){pdf.font('Helvetica').fontSize(7).fillColor(C.muted).text(`Filtros aplicados: ${safe(statusFilter||'Todos')} / ${safe(searchFilter||'Sem busca')} — ${rows.length} de ${allRows.length}`,L,768,{width:W,lineBreak:false});}
  pdf.font('Helvetica').fontSize(7.2).fillColor(C.muted).text('Documento gerado pelo NEXFIS. Não substitui consulta de autenticidade junto à SEFAZ.',L,779,{width:W,align:'center',lineBreak:false});
  pdf.moveTo(L,794).lineTo(R,794).strokeColor(C.line).stroke();
- pdf.font('Helvetica').fontSize(8).fillColor(C.muted);text('© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.',L,800,370);text('Página 1 de 1',R-110,800,110,{align:'right'});
+ // The footer sits below PDFKit's body margin, so draw it without a wrapping width.
+ pdf.font('Helvetica').fontSize(8).fillColor(C.muted);
+ pdf.text('© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.',L,800,{lineBreak:false});
+ const pageLabel='Página 1 de 1';
+ pdf.text(pageLabel,R-pdf.widthOfString(pageLabel),800,{lineBreak:false});
 }
 
 function premiumAnalytical(pdf,v,rows,allRows,sum,id,statusFilter,searchFilter){
