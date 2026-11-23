@@ -24,7 +24,8 @@
     #differenceSummary .difference-body { border:1px solid var(--line); border-radius:10px; }
     #differenceSummary #differenceEmpty { padding:13px; }
     #empresas .company-card { padding: clamp(16px, 2.5vw, 28px); border-radius: 16px; }
-    #empresas .company-explorer { display:grid; grid-template-columns:minmax(205px, 250px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    #empresas > .settings-wrap { max-width: none; }
+    #empresas .company-explorer { display:grid; grid-template-columns:clamp(210px, 22%, 320px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
     #empresas .company-sidebar { padding:16px; background:var(--bg); border-inline-end:1px solid var(--line); min-width:0; }
     #empresas .company-sidebar h2 { margin:0 0 12px; font-size:14px; }
     #empresas #companyTree { max-height:55vh; overflow:auto; margin-bottom:14px; }
@@ -62,9 +63,9 @@
       color: #241609; background: #ffac5e; border-color: #ffac5e; font-weight: 750;
     }
     #empresas #companyContent {
-      border: 1px solid var(--line, #405269); border-radius: 10px; max-height: 54vh;
+      border: 1px solid var(--line, #405269); border-radius: 10px; max-height: 62vh; max-height: 62dvh;
     }
-    #empresas #companyContent table { min-width: 450px; }
+    #empresas #companyContent table { width: 100%; min-width: 450px; }
     #empresas #companyContent th, #empresas #companyContent td { padding: 10px 12px; }
     #empresas #companyContent th {
       position: sticky; top: 0; z-index: 1; background: var(--panel, #151a22);
