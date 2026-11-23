@@ -33,8 +33,20 @@ function Invoke-Installer([string]$action, [string]$expected) {
         if (!$window) { throw 'Janela do instalador indisponível no runner.' }
         $name = [Windows.Automation.AutomationElement]::NameProperty
         $condition = [Windows.Automation.PropertyCondition]::new($name,$action)
-        $button = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
-        if (!$button) { throw "Botão $action não encontrado." }
+        for ($i = 0; $i -lt 15; $i++) {
+            $button = $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+            if ($button -and $button.Current.IsEnabled) { break }
+            Start-Sleep -Seconds 1
+        }
+        if (!$button -or !$button.Current.IsEnabled) { throw "Botão $action indisponível." }
+        $title = if ($action -eq 'Atualizar') { 'Pronto para atualizar' } else { 'Pronto para instalar' }
+        $heading = [Windows.Automation.PropertyCondition]::new($name,$title)
+        if (!$window.FindFirst([Windows.Automation.TreeScope]::Descendants,$heading)) { throw "Título ausente: $title" }
+        if (!$expected) {
+            $cancel = [Windows.Automation.PropertyCondition]::new($name,'Cancelar')
+            $window.FindFirst([Windows.Automation.TreeScope]::Descendants,$cancel).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            return
+        }
         $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
         $done = [Windows.Automation.PropertyCondition]::new($name,'Concluir')
         for ($i=0; $i -lt 150; $i++) {
@@ -83,7 +95,15 @@ store.db.close();
     Invoke-Installer 'Atualizar' 'Instalação concluída'
     Get-Health '1.0.26'
     Assert-History
-    Write-Host 'Windows: atualização, reversão e preservação do histórico confirmadas.'
+    $service = Get-Service -Name 'nexfis.exe','nexfisexe.exe','NEXFIS' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (!$service) { throw 'Serviço NEXFIS não encontrado após a atualização.' }
+    Stop-Service -Name $service.Name
+    Invoke-Installer 'Atualizar' ''
+    & sc.exe delete $service.Name
+    if ($LASTEXITCODE) { throw 'Falha ao remover o serviço de teste.' }
+    if (!(Test-Path 'C:/NEXFIS/sistema/server.js')) { throw 'Arquivos deveriam permanecer após a remoção do serviço.' }
+    Invoke-Installer 'Instalar' ''
+    Write-Host 'Windows: instalação limpa, atualização, reversão, serviço parado e remoção com arquivos preservados verificados.'
 } finally {
     [IO.File]::WriteAllText($server,$original)
     $log = Join-Path $env:ProgramData 'NEXFIS/instalador.log'

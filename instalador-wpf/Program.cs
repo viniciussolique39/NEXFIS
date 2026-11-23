@@ -308,14 +308,14 @@ public sealed class InstallerWindow : Window
     {
         stage = 0; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
         var body = Body(); stageHost.Children.Add(body);
-        var title = Text(Remove ? "Pronto para desinstalar" : "Pronto para instalar", 23, true, Orange);
+        var title = Text(Remove ? "Pronto para desinstalar" : "Verificando instalação", 23, true, Orange);
         body.Children.Add(title);
         body.Children.Add(new Border {
             Height = 2, Background = B(79,74,71), Margin = new Thickness(0,14,0,16)
         });
         var description = Text(Remove
             ? "Selecione Desinstalar para remover o serviço do Windows."
-            : "Selecione Instalar para configurar o serviço do Windows.", 14, false, Muted);
+            : "Consultando o serviço NEXFIS no Windows.", 14, false, Muted);
         description.Margin = new Thickness(0,0,0,20);
         body.Children.Add(description);
         body.Children.Add(InfoLine("✓", "Banco SQLite e histórico preservados", Green));
@@ -325,7 +325,8 @@ public sealed class InstallerWindow : Window
         close.Margin = new Thickness(0,0,8,0);
         close.Click += (_,_) => Close();
         actionsHost.Children.Add(close);
-        start.Content = Remove ? "Desinstalar" : File.Exists(Path.Combine(Dest,"sistema","server.js")) ? "Atualizar" : "Instalar";
+        start.Content = Remove ? "Desinstalar" : "Verificando…";
+        start.IsEnabled = Remove;
         start.Height = 36;
         start.MinWidth = 118;
         start.FontSize = 14;
@@ -335,7 +336,29 @@ public sealed class InstallerWindow : Window
         start.Click += Execute;
         StyleButton(start);
         actionsHost.Children.Add(start);
+        if (!Remove) Loaded += DetectInstallation;
         ApplyTheme();
+
+        async void DetectInstallation(object sender, RoutedEventArgs e)
+        {
+            Loaded -= DetectInstallation;
+            try
+            {
+                var installed = await Service() != null;
+                title.Text = installed ? "Pronto para atualizar" : "Pronto para instalar";
+                description.Text = installed
+                    ? "Selecione Atualizar para atualizar o NEXFIS instalado."
+                    : "Selecione Instalar para configurar o serviço do Windows.";
+                start.Content = installed ? "Atualizar" : "Instalar";
+                start.IsEnabled = true;
+            }
+            catch
+            {
+                title.Text = "Não foi possível verificar a instalação";
+                description.Text = "Feche esta janela e abra o instalador novamente para consultar o serviço NEXFIS.";
+                start.Visibility = Visibility.Collapsed;
+            }
+        }
     }
     void RenderProgress()
     {
