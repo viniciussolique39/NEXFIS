@@ -238,3 +238,28 @@ test('backup e restauração preservam histórico, originais e identidade de aud
     const events=await fetch(origin+'/api/audit?limit=20').then(r=>r.json());
     assert.ok(events.some(event=>event.action==='BACKUP_RESTORED' && event.user==='Responsável de Teste'));
 });
+
+test('cStat 150, homologação fora da conciliação e lacunas cobertas por inutilização', async () => {
+    const fiscal = (n,env,status) => xml(n,10).replace('</ide>', '<tpAmb>'+env+'</tpAmb><dhEmi>2026-01-02T10:00:00-04:00</dhEmi></ide><emit><CNPJ>12345678000195</CNPJ></emit>').replace('<cStat>100</cStat>','<cStat>'+status+'</cStat>');
+    const inutil = '<retInutNFe><infInut><tpAmb>1</tpAmb><cStat>102</cStat><ano>26</ano><CNPJ>12345678000195</CNPJ><mod>55</mod><serie>1</serie><nNFIni>812</nNFIni><nNFFin>812</nNFFin></infInut></retInutNFe>';
+    const data = await validate([['a',fiscal(811,1,150)],['b',fiscal(814,1,100)],['teste',fiscal(813,2,100)],['inut',inutil]],'811 / 1;10,00\n813 / 1;10,00');
+    assert.equal(data.results[0].situacao,'AUTORIZADA');
+    assert.equal(data.results[2].situacao,'HOMOLOGAÇÃO');
+    assert.equal(data.results[2].valorRelatorio,null);
+    assert.equal(data.results[2].status,'CONFERIR');
+    assert.ok(data.results[0].avisosFiscais.some(value=>value.includes('Chave')));
+    assert.deepEqual(data.fiscalEvents.filter(e=>e.tipo==='lacuna').map(e=>[e.inicio,e.fim]),[[813,813]]);
+    assert.deepEqual(data.linhasSemXml.map(row=>row.numero),['813']);
+});
+
+test('confere CNPJ, dígito da chave, campos e total em centavos', () => {
+    const { fiscalWarnings } = require('../lib/fiscal-checks');
+    const prefix = ['35','2601','12345678000195','55','001','000000811','1','00000000'].join('');
+    const sum = [...prefix].reduce((acc,d,i)=>acc+Number(d)*(2+(42-i)%8),0);
+    const key = prefix + (sum%11 < 2 ? 0 : 11-sum%11);
+    const base = {key,ide:{cUF:'35',dhEmi:'2026-01-02',mod:'55',serie:'1',nNF:'811'},
+        issuer:'12345678000195',protocol:{chNFe:key},total:{vProd:'100.00',vDesc:'10.00',vFrete:'3.00',vNF:'93.00'},number:value=>Number(value ?? 0)};
+    assert.deepEqual(fiscalWarnings(base),[]);
+    assert.ok(fiscalWarnings({...base,issuer:'11111111111111'}).some(x=>x.includes('CNPJ')));
+    assert.ok(fiscalWarnings({...base,total:{...base.total,vNF:'93.02'}}).some(x=>x.includes('vNF')));
+});

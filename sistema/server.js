@@ -8,6 +8,7 @@ const express = require('express');
 const multer = require('multer');
 const AdmZip = require('adm-zip');
 const { extractArchiveXml } = require('./lib/archive-extractor');
+const { numberingGaps } = require('./lib/fiscal-checks');
 const { cumulativeStats } = require('./lib/cumulative-stats');
 const app = express(), PORT = Number(process.env.PORT || 4100);
 const VERSION = require('./package.json').version;
@@ -33,11 +34,6 @@ function admin(req, res, next) { if (req.auth.role !== 'admin')
     return res.status(403).json({ error: 'Acesso restrito ao administrador' }); next(); }
 function canValidate(req, res, next) { if (!['admin', 'operador'].includes(req.auth.role))
     return res.status(403).json({ error: 'Perfil sem permissão para validar' }); next(); }
-function cnpjValid(s) { const n = String(s || '').replace(/\D/g, ''); if (!/^\d{14}$/.test(n) || /^(\d)\1{13}$/.test(n))
-    return false; let calc = (len) => { let sum = 0, weight = len === 12 ? 5 : 6; for (let i = 0; i < len; i++) {
-    sum += Number(n[i]) * weight;
-    weight = weight === 2 ? 9 : weight - 1;
-} const r = sum % 11; return r < 2 ? 0 : 11 - r; }; return calc(12) === Number(n[12]) && calc(13) === Number(n[13]); }
 function audit(action, req, detail = {}) { const record = { id: crypto.randomUUID(), time: new Date().toISOString(), user: store.getProfile()?.nome_completo || req?.auth?.username || 'LOCAL', ip: req?.ip || null, action, detail, previousHash: store.auditLast() }; record.hash = crypto.createHash('sha256').update(JSON.stringify(record)).digest('hex'); store.auditAppend(record); }
 // O serviço aceita somente HTTP no endereço local.
 app.use((req, res, next) => {
@@ -52,7 +48,7 @@ app.use((req, res, next) => {
     res.set({
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'no-store',
-        'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+        'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; frame-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
     });
     next();
 });
@@ -230,8 +226,10 @@ async function validateBatch(req, res) {
                         const response = envelope.retInutNFe?.infInut;
                         if (!request && !response) throw new Error('XML de inutilização sem infInut');
                         const cStat = text(response?.cStat);
+                        const field = name => text(response?.[name] || request?.[name]);
                         fiscalEvents.push({ arquivo: name, origem: 'XML', tipo: 'inutilizacao',
                             significado: 'Inutilização de numeração', cStat, motivo: text(response?.xMotivo),
+                            cnpj:field('CNPJ'), modelo:field('mod'), serie:field('serie'), ano:field('ano'), ambiente:field('tpAmb'),
                             inicio: text(response?.nNFIni || request?.nNFIni),
                             fim: text(response?.nNFFin || request?.nNFFin), confirmado: cStat === '102' });
                         return;
@@ -298,8 +296,9 @@ async function validateBatch(req, res) {
                 ingest(f.buffer, f.originalname);
             else errors.push({ arquivo: f.originalname, erro: 'Formato não reconhecido. Envie XML, ZIP ou RAR.' });
         }
-        for (const d of docs) if (cancellationEvents.has(d.chave)) { d.situacao = 'CANCELADA'; d.eventoFiscal = cancellationEvents.get(d.chave); }
+        for (const d of docs) if (!d.homologacao && cancellationEvents.has(d.chave)) { d.situacao = 'CANCELADA'; d.eventoFiscal = cancellationEvents.get(d.chave); }
         if (!docs.length) return res.status(422).json({ error: 'Nenhum XML fiscal válido neste lote. Nenhuma validação foi salva no histórico.', errors, fiscalEvents });
+        fiscalEvents.push(...numberingGaps(docs, fiscalEvents));
         const column = -1; // última coluna monetária; mapeamento manual removido na 6.00.03c
         let rows = [], reportWarning = '', reportProcessed = false, reportText = '';
         if (report) {
@@ -325,9 +324,9 @@ async function validateBatch(req, res) {
         }
         const byKey = new Map();
         for (const r of rows) { const k = digits(r.numero) + '/' + digits(r.serie); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(r); }
-        const documentKeys = new Set(docs.map(d => digits(d.numero) + '/' + digits(d.serie)));
+        const documentKeys = new Set(docs.filter(d=>!d.homologacao).map(d => digits(d.numero) + '/' + digits(d.serie)));
         const documentKeyCounts = new Map();
-        for (const d of docs) { const k = digits(d.numero) + '/' + digits(d.serie); documentKeyCounts.set(k, (documentKeyCounts.get(k) || 0) + 1); }
+        for (const d of docs.filter(d=>!d.homologacao)) { const k = digits(d.numero) + '/' + digits(d.serie); documentKeyCounts.set(k, (documentKeyCounts.get(k) || 0) + 1); }
         const linhasSemXml = reportProcessed ? rows.filter(r => !documentKeys.has(digits(r.numero) + '/' + digits(r.serie))) : [];
         const byNum = new Map();
         for (const r of rows) {
@@ -339,9 +338,10 @@ async function validateBatch(req, res) {
             const compositeKey = digits(d.numero) + '/' + digits(d.serie);
             const ambiguousDocuments = (documentKeyCounts.get(compositeKey) || 0) > 1;
             const exact = candidates.length === 1 && !ambiguousDocuments ? candidates[0] : null;
-            const match = exact;
-            const metodo = exact ? 'Número + série' : '—';
+            const match = d.homologacao ? null : exact;
+            const metodo = match ? 'Número + série' : '—';
             const notes = [];
+            if (d.homologacao) notes.push('Documento de homologação, sem valor fiscal.');
             if (candidates.length > 1) notes.push('Múltiplas linhas com mesmo número/série no relatório; pareamento ambíguo');
             if (ambiguousDocuments && reportProcessed) notes.push('Múltiplos XMLs com mesmo número/série: não é seguro vincular a uma única linha do relatório');
             if (Math.abs(d.somaItens - d.produtos) > 0.01)
@@ -353,8 +353,8 @@ async function validateBatch(req, res) {
             if (match && match.valor == null)
                 notes.push('Valor não extraído do relatório');
             if (d.numeroDuplicado) notes.push('Número/série duplicado com chaves diferentes');
-            const status = d.situacao === 'CANCELADA' ? 'CANCELADA' : (d.numeroDuplicado || candidates.length > 1 || (ambiguousDocuments && reportProcessed)) ? 'CONFERIR' : reportProcessed ? (!match ? 'FALTANTE' : notes.some(n => n.includes('divergente') || n.includes('diferente')) ? 'DIVERGENTE' : notes.length ? 'CONFERIR' : 'OK') : notes.length ? 'CONFERIR' : 'VALIDADO';
-            return { ...d, valorRelatorio: match?.valor ?? null, metodo, status, validacaoXml: { processado: true, situacaoFiscal: d.situacao, avisos: notes.filter(n => n.includes('XML')) }, conciliacao: { realizada: reportProcessed, resultado: !reportProcessed ? 'NAO_REALIZADA' : status === 'CANCELADA' ? 'CANCELADA' : status === 'OK' ? 'CONFORME' : status, pareamentoAmbiguo: candidates.length > 1 || ambiguousDocuments }, observacoes: notes, linhasCandidatas: candidates.length > 1 || ambiguousDocuments ? candidates : undefined, linhaRelatorio: match?.linha ?? null, camposRelatorio: match ? {frete:match.frete, desconto:match.desconto, trecho:match.original} : null };
+            const status = d.homologacao ? 'CONFERIR' : d.situacao === 'CANCELADA' ? 'CANCELADA' : (d.numeroDuplicado || candidates.length > 1 || (ambiguousDocuments && reportProcessed)) ? 'CONFERIR' : reportProcessed ? (!match ? 'FALTANTE' : notes.some(n => n.includes('divergente') || n.includes('diferente')) ? 'DIVERGENTE' : notes.length ? 'CONFERIR' : 'OK') : notes.length ? 'CONFERIR' : 'VALIDADO';
+            return { ...d, valorRelatorio: match?.valor ?? null, metodo, status, validacaoXml: { processado: true, situacaoFiscal: d.situacao, avisos: [...notes.filter(n => n.includes('XML')), ...d.avisosFiscais] }, conciliacao: { realizada: reportProcessed, resultado: !reportProcessed ? 'NAO_REALIZADA' : status === 'CANCELADA' ? 'CANCELADA' : status === 'OK' ? 'CONFORME' : status, pareamentoAmbiguo: candidates.length > 1 || ambiguousDocuments }, observacoes: [...notes, ...d.avisosFiscais], linhasCandidatas: !d.homologacao && (candidates.length > 1 || ambiguousDocuments) ? candidates : undefined, linhaRelatorio: match?.linha ?? null, camposRelatorio: match ? {frete:match.frete, desconto:match.desconto, trecho:match.original} : null };
         });
         const summary = { conciliacaoRealizada: reportProcessed, xmlsProcessados: docs.length, conformesConciliados: reportProcessed ? results.filter(x => x.status === 'OK').length : 0, xmlsValidadosSemConciliacao: !reportProcessed ? results.filter(x => x.status === 'VALIDADO').length : 0, valorTotalRelatorio: rows.reduce((a, r) => a + Math.round(r.valor * 100), 0) / 100, total: docs.length, ok: results.filter(x => ['OK', 'VALIDADO'].includes(x.status)).length, faltantes: results.filter(x => x.status === 'FALTANTE').length, divergentes: results.filter(x => x.status === 'DIVERGENTE').length, conferir: results.filter(x => x.status === 'CONFERIR').length, canceladas: results.filter(x => x.status === 'CANCELADA').length, linhasSemXml: linhasSemXml.length, erros: errors.length, duplicados: duplicates.length, linhasRelatorio: rows.length };
         const id = crypto.randomUUID(), record = { id, data: new Date().toISOString(), usuario: req.validationResponsible, resumo: summary, relatorio: report ? decodeUploadFilename(report.originalname) : null };

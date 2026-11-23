@@ -9,6 +9,7 @@ function contributions(record, reviews) {
     });
     let total = -cents(record.resumo?.valorTotalRelatorio);
     for (const doc of record.results || []) {
+        if (doc.homologacao) continue;
         const xml = cents(doc.valor);
         total += xml;
         const review = reviews[doc.hash];

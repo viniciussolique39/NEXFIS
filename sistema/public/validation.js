@@ -98,10 +98,15 @@ function renderValidationErrors(errors, events = []) {
         const details = document.createElement('details');
         details.className = 'fiscal-events-disclosure';
         const title = document.createElement('summary');
-        title.textContent = events.length === 1 ? '1 evento fiscal no XML' : `${events.length} eventos fiscais no XML`;
+        title.textContent = events.length === 1 ? '1 ocorrência fiscal' : `${events.length} ocorrências fiscais`;
         const occurrences = document.createElement('ul');
         for (const event of events) {
             const item = document.createElement('li');
+            if (event.tipo === 'lacuna') {
+                item.textContent = `Lacuna no lote · CNPJ ${event.cnpj} · modelo ${event.modelo} · série ${event.serie} · numeração ${event.inicio} a ${event.fim}`;
+                occurrences.append(item);
+                continue;
+            }
             if (event.tipo === 'inutilizacao') {
                 const range = event.inicio && event.fim ? `Numeração ${event.inicio} a ${event.fim}` : '';
                 item.textContent = [readableFilename(event.arquivo), event.significado, range,

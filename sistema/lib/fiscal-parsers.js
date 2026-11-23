@@ -1,4 +1,5 @@
 'use strict';
+const { fiscalWarnings } = require('./fiscal-checks');
 const crypto = require('crypto');
 const pdf = require('pdf-parse');
 const { XMLParser, XMLValidator } = require('fast-xml-parser');
@@ -41,8 +42,12 @@ function parseXml(buffer, name) {
         throw Error('Somente NF-e modelo 55 e NFC-e modelo 65');
     const items = arr(inf.det), sum = items.reduce((a, i) => a + num(i.prod?.vProd), 0);
     const status = String(text(prot.cStat) || text(ev.cStat) || '');
-    const situation = status === '100' ? 'AUTORIZADA' : status === '101' || status === '135' || status === '155' ? 'CANCELADA' : status === '110' || status === '301' || status === '302' ? 'DENEGADA' : status ? 'OUTRA / VERIFICAR' : 'SEM PROTOCOLO';
-    return { modelo: text(ide.mod), arquivo: name, numero: text(ide.nNF), serie: text(ide.serie), chave: String(inf['@_Id'] || '').replace(/^NFe/, ''), emissao: text(ide.dhEmi || ide.dEmi), valor: num(total.vNF), produtos: num(total.vProd), somaItens: sum, frete: num(total.vFrete), desconto: num(total.vDesc), situacao: situation, cstat: status, emitente: text(inf.emit?.xNome), cnpj: text(inf.emit?.CNPJ), hash: crypto.createHash('sha256').update(buffer).digest('hex'), destinatario: text(inf.dest?.xNome), cnpjDestinatario: text(inf.dest?.CNPJ || inf.dest?.CPF), natureza: text(ide.natOp), protocolo: text(prot.nProt), tributos: { icms: num(total.vICMS), pis: num(total.vPIS), cofins: num(total.vCOFINS), ipi: num(total.vIPI) }, itens: items.map(i => ({ codigo: text(i.prod?.cProd), descricao: text(i.prod?.xProd), ncm: text(i.prod?.NCM), cfop: text(i.prod?.CFOP), quantidade: num(i.prod?.qCom), unitario: num(i.prod?.vUnCom), total: num(i.prod?.vProd) })) };
+    const ambiente = text(ide.tpAmb || prot.tpAmb);
+    const homologacao = text(ide.tpAmb) === '2' || text(prot.tpAmb) === '2';
+    const key = String(inf['@_Id'] || '').replace(/^NFe/, '');
+    const alerts = fiscalWarnings({key, ide, issuer:text(inf.emit?.CNPJ), protocol:prot, total, number:num});
+    const situation = homologacao ? 'HOMOLOGAÇÃO' : ['100','150'].includes(status) ? 'AUTORIZADA' : status === '101' || status === '135' || status === '155' ? 'CANCELADA' : status === '110' || status === '301' || status === '302' ? 'DENEGADA' : status ? 'OUTRA / VERIFICAR' : 'SEM PROTOCOLO';
+    return { modelo: text(ide.mod), arquivo: name, numero: text(ide.nNF), serie: text(ide.serie), chave: key, ambiente, homologacao, avisosFiscais: alerts, emissao: text(ide.dhEmi || ide.dEmi), valor: num(total.vNF), produtos: num(total.vProd), somaItens: sum, frete: num(total.vFrete), desconto: num(total.vDesc), situacao: situation, cstat: status, emitente: text(inf.emit?.xNome), cnpj: text(inf.emit?.CNPJ), hash: crypto.createHash('sha256').update(buffer).digest('hex'), destinatario: text(inf.dest?.xNome), cnpjDestinatario: text(inf.dest?.CNPJ || inf.dest?.CPF), natureza: text(ide.natOp), protocolo: text(prot.nProt), tributos: { icms: num(total.vICMS), pis: num(total.vPIS), cofins: num(total.vCOFINS), ipi: num(total.vIPI) }, itens: items.map(i => ({ codigo: text(i.prod?.cProd), descricao: text(i.prod?.xProd), ncm: text(i.prod?.NCM), cfop: text(i.prod?.CFOP), quantidade: num(i.prod?.qCom), unitario: num(i.prod?.vUnCom), total: num(i.prod?.vProd) })) };
 }
 function money(x) { let s = x.replace(/[^\d,.-]/g, ''); if (s.includes(','))
     s = s.replace(/\./g, '').replace(',', '.'); return Number(s); }

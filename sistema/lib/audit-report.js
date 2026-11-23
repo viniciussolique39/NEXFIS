@@ -51,7 +51,7 @@ function premiumSynthetic(pdf, v, rows, allRows, sum, id, statusFilter, searchFi
  const vals=[['Faltantes',sum.faltantes],['Divergentes',sum.divergentes],['A conferir',sum.conferir],['Cancelados',sum.canceladas],['Erros',sum.erros],['Duplicados',sum.duplicados],['Sem XML',sum.linhasSemXml]];
  vals.forEach(([k,n],i)=>{const w=(W-16)/7,x=L+8+i*w;pdf.font('Helvetica').fontSize(7.2).fillColor(C.muted);text(k,x,y+72,w,{align:'center'});pdf.font('Helvetica-Bold').fontSize(13).fillColor(Number(n)?C.red:C.ink);text(count(n),x,y+88,w,{align:'center'});});
  y+=129;y=section('CONCILIAÇÃO FINANCEIRA',y);box(y,115);
- const xmlCents=allRows.reduce((a,r)=>a+Math.round(Number(r.valor||0)*100),0);
+ const xmlCents=allRows.filter(r=>!r.homologacao).reduce((a,r)=>a+Math.round(Number(r.valor||0)*100),0);
  const reportCents=Math.round(Number(sum.valorTotalRelatorio||0)*100);
  const matched=allRows.filter(r=>r.valorRelatorio!==null&&r.valorRelatorio!==undefined&&r.metodo==='Número + série');
  const matchedDiff=matched.reduce((a,r)=>a+Math.round(Number(r.valor||0)*100)-Math.round(Number(r.valorRelatorio||0)*100),0);
@@ -103,7 +103,7 @@ function premiumAnalytical(pdf,v,rows,allRows,sum,id,statusFilter,searchFilter){
  info('XMLs analisados',count(sum.total??allRows.length));info('Resultado da conciliação',v.reportProcessed?'Processada':'Não realizada');info('Validados',count(sum.ok));
  info('Faltantes / divergentes',`${count(sum.faltantes)} / ${count(sum.divergentes)}`);info('A conferir / cancelados',`${count(sum.conferir)} / ${count(sum.canceladas)}`);info('Erros / duplicados',`${count(sum.erros)} / ${count(sum.duplicados)}`);info('Linhas do relatório sem XML',count(sum.linhasSemXml));
  section('Conciliação financeira');
- const xmlCents=allRows.reduce((a,r)=>a+Math.round(Number(r.valor||0)*100),0);
+ const xmlCents=allRows.filter(r=>!r.homologacao).reduce((a,r)=>a+Math.round(Number(r.valor||0)*100),0);
  const reportCents=Math.round(Number(sum.valorTotalRelatorio||0)*100);
  const matched=allRows.filter(r=>r.valorRelatorio!=null&&r.metodo==='Número + série');
  const diff=matched.reduce((a,r)=>a+Math.round(Number(r.valor||0)*100)-Math.round(Number(r.valorRelatorio||0)*100),0);

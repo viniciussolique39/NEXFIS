@@ -17,7 +17,7 @@ function updateReverseAudit(data) {
     renderReportOnlyRows();
 }
 function updateFinancial(data) {
-    const s = data.summary || {}, rows = data.results || [], hasReport = Boolean(data.reportProcessed);
+    const s = data.summary || {}, rows = (data.results || []).filter(row=>!row.homologacao), hasReport = Boolean(data.reportProcessed);
     const xmlCents = rows.reduce((n, r) => n + Math.round(Number(r.valor || 0) * 100), 0);
     const reportCents = Math.round(Number(s.valorTotalRelatorio || 0) * 100);
     const paired = rows.filter(r => r.valorRelatorio !== null && r.valorRelatorio !== undefined && r.metodo === 'Número + série');

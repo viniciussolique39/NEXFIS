@@ -44,6 +44,29 @@ function restore(db, incoming) {
 
 module.exports = function registerAdminRoutes(app, context) {
     const { auth, admin, audit, DATA, store } = context;
+    const backupDir = path.join(DATA, 'backups', 'automaticos');
+    function dailyBackup() {
+        const day = new Date().toISOString().slice(0,10);
+        const current = path.join(backupDir, 'NEXFIS-' + day + '.db');
+        const temporary = current + '.' + crypto.randomUUID() + '.tmp';
+        try {
+            fs.mkdirSync(backupDir,{recursive:true});
+            if (!fs.existsSync(current) && store.db.prepare('SELECT 1 FROM validacoes LIMIT 1').get()) {
+                snapshot(store.db, temporary);
+                fs.renameSync(temporary,current);
+            }
+            if (!fs.existsSync(current)) return;
+            const files = fs.readdirSync(backupDir).filter(name=>/^NEXFIS-\d{4}-\d{2}-\d{2}\.db$/.test(name)).sort().reverse();
+            for (const name of files.slice(7)) fs.unlinkSync(path.join(backupDir,name));
+        } catch (error) {
+            console.error('[BACKUP_AUTOMATICO]',error.message);
+        } finally {
+            try { fs.rmSync(temporary,{force:true}); } catch (error) { console.error('[BACKUP_AUTOMATICO]',error.message); }
+        }
+    }
+    setTimeout(dailyBackup, 10000).unref();
+    setInterval(dailyBackup, 60 * 60 * 1000).unref();
+
 app.get('/api/admin/backup', auth, admin, (req, res) => {
     const zip = new AdmZip();
     // VACUUM INTO produz snapshot consistente mesmo com WAL ativo.
