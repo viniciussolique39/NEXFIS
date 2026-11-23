@@ -97,6 +97,7 @@
     <button class="nav" data-page="validacao">
      ▤ &nbsp; Validar documentos
     </button>
+    <button class="nav" data-page="empresas">▣ &nbsp; Empresas</button>
     <button class="nav" data-page="historico">
      ◷ &nbsp; Hist&oacute;rico
     </button>
@@ -556,6 +557,31 @@
         <dl id="auditDetailsContent"></dl>
       </dialog>
     </section>
+    <section class="page nexfis-settings" id="empresas">
+      <div class="settings-wrap">
+        <header class="settings-header"><h1>Empresas</h1><button type="button" class="outline" id="companyRefresh">Atualizar</button></header>
+        <div class="settings-card">
+          <div class="settings-grid">
+            <label>Empresa <select id="companySelect"></select></label>
+            <label>Ano <select id="companyYear"></select></label>
+            <label>Mês <select id="companyMonth"></select></label>
+          </div>
+          <p id="companyPeriod"></p>
+          <p id="companyCounts" class="settings-muted"></p>
+          <div role="group" aria-label="Conteúdo do mês">
+            <button type="button" class="outline" data-company-tab="xmls">XMLs</button>
+            <button type="button" class="outline" data-company-tab="reports">Relatórios</button>
+            <button type="button" class="outline" data-company-tab="history">Histórico de validações</button>
+          </div>
+          <div id="companyContent" class="v62-scroll" aria-live="polite"></div>
+        </div>
+        <div class="settings-card"><h2>Relatórios a classificar</h2>
+          <p>Selecione os períodos que o relatório cobre e confirme o vínculo. Use Ctrl para selecionar mais de um período.</p>
+          <div id="companyPending"></div>
+        </div>
+        <p id="companyStatus" role="status"></p>
+      </div>
+    </section>
     <section class="page nexfis-history" id="historico">
       <div class="history-shell">
         <header class="history-heading">
@@ -636,6 +662,7 @@
   <script src="/details.js"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
+  <script src="/companies.js" defer></script>
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>

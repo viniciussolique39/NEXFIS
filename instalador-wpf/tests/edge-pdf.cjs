@@ -67,6 +67,31 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
         assert.match(await detail.innerText(),/XML e relatório lado a lado/);
         assert.match(await detail.innerText(),/15,00/);
         console.log('Edge: diferença, valores lado a lado e pendência resolvida no histórico.');
+        await detail.evaluate(dialog => dialog.close());
+        const companyRecord = await page.evaluate(async () => {
+            const form = new FormData();
+            const key = '35261100000000000000550010000008911000000000';
+            form.append('xmls',new Blob(['<NFe><infNFe Id="NFe'+key+'"><ide><mod>55</mod><nNF>891</nNF><serie>1</serie><dhEmi>2027-01-31T23:50:00-04:00</dhEmi></ide><emit><CNPJ>12345678000190</CNPJ><xNome>Mercado Teste</xNome></emit><total><ICMSTot><vNF>10</vNF></ICMSTot></total></infNFe></NFe>']),'empresa.xml');
+            form.append('report',new Blob(['Documento;Valor\n891 / 1;10,00']),'empresa.csv');
+            const response = await fetch('/api/validate',{method:'POST',body:form});
+            const result = await response.json();
+            if (!response.ok) throw Error(result.error);
+            return result.id;
+        });
+        await page.evaluate(()=>window.page('empresas'));
+        await page.locator('#companyContent').getByText('891 / 1').waitFor();
+        assert.equal(await page.locator('#companyMonth').inputValue(),'2027-01');
+        const pending = page.locator('#companyPending form').filter({hasText:'empresa.csv'});
+        await pending.locator('select').selectOption('12345678000190:2027-01');
+        await pending.getByRole('button',{name:'Confirmar vínculo'}).click();
+        await page.getByText('Vínculo confirmado.',{exact:true}).waitFor();
+        await page.locator('[data-company-tab="reports"]').click();
+        await page.locator('#companyContent').getByText('empresa.csv').waitFor();
+        await page.locator('[data-company-tab="history"]').click();
+        await page.locator('#companyContent button[data-id="'+companyRecord+'"]').click();
+        await page.locator('#resultsArea').waitFor({state:'visible'});
+        console.log('Edge: empresa criada, mês da emissão e relatório classificado.');
+
 
     } finally { await browser.close(); }
 })().catch(error=>{ console.error(error); process.exitCode=1; });

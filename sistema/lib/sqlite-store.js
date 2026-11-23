@@ -27,7 +27,7 @@ function openStore(dataDir) {
  const json = (s)=>JSON.parse(s);
  const history = ()=>db.prepare('SELECT id,data,usuario,relatorio,resumo_json FROM validacoes ORDER BY data DESC').all().map(r=>({id:r.id,data:r.data,usuario:r.usuario,relatorio:r.relatorio,resumo:json(r.resumo_json)}));
  const getValidation = id => {const r=db.prepare('SELECT registro_json FROM validacoes WHERE id=?').get(id);return r?json(r.registro_json):null;};
- const putValidation = record => transaction(()=>{db.prepare('INSERT INTO validacoes(id,data,usuario,relatorio,resumo_json,registro_json) VALUES(?,?,?,?,?,?)').run(record.id,record.data,record.usuario||null,record.relatorio||null,JSON.stringify(record.resumo),JSON.stringify(record));});
+ const putValidation = (record, saveFiles) => transaction(()=>{db.prepare('INSERT INTO validacoes(id,data,usuario,relatorio,resumo_json,registro_json) VALUES(?,?,?,?,?,?)').run(record.id,record.data,record.usuario||null,record.relatorio||null,JSON.stringify(record.resumo),JSON.stringify(record));saveFiles?.();});
  const readUsers = ()=>db.prepare('SELECT username,password_hash,role FROM usuarios ORDER BY username').all().map(r=>({username:r.username,passwordHash:r.password_hash,role:r.role}));
  const saveUsers = users=>transaction(()=>{db.exec('DELETE FROM usuarios');const insert=db.prepare('INSERT INTO usuarios(username,password_hash,role) VALUES(?,?,?)');for(const u of users)insert.run(u.username,u.passwordHash,u.role);});
  const getRecovery = ()=>{const r=db.prepare('SELECT username,hash,expires FROM recuperacao_senha LIMIT 1').get();return r||null;};

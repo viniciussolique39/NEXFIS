@@ -20,6 +20,7 @@ const PAGE_LABELS = {
     dashboard: 'Visão geral',
     validacao: 'Validar documentos',
     historico: 'Histórico',
+    empresas: 'Empresas',
     auditoria: 'Log de consultas',
     configuracoes: 'Configurações'
 };
@@ -38,6 +39,7 @@ function page(id) {
     const pageLoaders = {
         dashboard: loadOverview,
         historico: () => window.nexfisLoadHistory(),
+        empresas: () => window.nexfisLoadCompanies?.(),
         auditoria: loadAudit,
         configuracoes: () => window.nexfisLoadSettings?.()
     };
@@ -55,6 +57,7 @@ headerRefreshButton?.addEventListener('click', async () => {
         dashboard: loadOverview,
         auditoria: loadAudit,
         historico: () => window.nexfisLoadHistory(),
+        empresas: () => window.nexfisLoadCompanies?.(),
         configuracoes: () => window.nexfisLoadSettings?.(),
         validacao: async () => { if (typeof loadCumulativeStats === 'function') await loadCumulativeStats(); }
     };

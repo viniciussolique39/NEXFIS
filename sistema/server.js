@@ -11,7 +11,7 @@ const { extractArchiveXml } = require('./lib/archive-extractor');
 const { cumulativeStats } = require('./lib/cumulative-stats');
 const app = express(), PORT = Number(process.env.PORT || 4100);
 const VERSION = require('./package.json').version;
-const BUILD = '1.0.25';
+const BUILD = '1.0.26';
 // O Multer recebe nomes multipart em Latin-1; navegadores enviam UTF-8.
 function decodeUploadFilename(name) {
     if (typeof name !== 'string' || !/[ÃÂâ]/.test(name)) return name;
@@ -206,7 +206,7 @@ function requireResponsible(req, res, next) {
 }
 function validationFingerprint(req) {
     const h = crypto.createHash('sha256');
-    h.update('XML_VALIDATOR_6.00.03\0');
+    h.update('XML_VALIDATOR_6.00.04\0');
     h.update(req.auth.username + '\0' + req.validationResponsible + '\0');
     for (const field of ['valueColumn'])
         h.update(field + '=' + String(req.body?.[field] || '') + '\0');
@@ -248,6 +248,7 @@ function idempotencyGuard(req, res, next) {
     };
     next();
 }
+const archiveCompanyFiles = require('./lib/company-archive')(app,{auth,audit,store});
 app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([{ name: 'xmls', maxCount: 100 }, { name: 'report', maxCount: 1 }]), idempotencyGuard, async (req, res) => {
     try {
         const uploads = req.files?.xmls || [], report = req.files?.report?.[0];
@@ -256,6 +257,7 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
         audit('VALIDATION_STARTED', req, { files: uploads.map(f => ({ name: f.originalname, size: f.size, sha256: crypto.createHash('sha256').update(f.buffer).digest('hex') })), report: report ? { name: report.originalname, size: report.size, sha256: crypto.createHash('sha256').update(report.buffer).digest('hex') } : null });
         if (!uploads.length)
             return res.status(400).json({ error: 'Selecione XMLs ou arquivos ZIP, RAR ou 7z.' });
+        const xmlArchives = new Map();
         const docs = [], errors = [], seen = new Set(), seenKeys = new Map(), seenNumbers = new Map(), numberGroups = new Map(), duplicates = [], cancellationEvents = new Map(), fiscalEvents = [];
         function ingest(buffer, name) {
             if (!/\.xml$/i.test(name))
@@ -296,6 +298,8 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
                     for (const previous of (numberGroups.get(numberKey) || [])) previous.numeroDuplicado = true;
                 }
                 seenNumbers.set(numberKey, d.chave);
+                d.arquivado = true;
+                xmlArchives.set(d.hash,buffer);
                 docs.push(d);
                 if (!numberGroups.has(numberKey)) numberGroups.set(numberKey, []);
                 numberGroups.get(numberKey).push(d);
@@ -324,10 +328,10 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
         for (const d of docs) if (cancellationEvents.has(d.chave)) { d.situacao = 'CANCELADA'; d.eventoFiscal = cancellationEvents.get(d.chave); }
         if (!docs.length) return res.status(422).json({ error: 'Nenhum XML fiscal válido neste lote. Nenhuma validação foi salva no histórico.', errors });
         const column = -1; // última coluna monetária; mapeamento manual removido na 6.00.03c
-        let rows = [], reportWarning = '', reportProcessed = false;
+        let rows = [], reportWarning = '', reportProcessed = false, reportText = '';
         if (report) {
             if (/\.csv$/i.test(report.originalname)) {
-                let csvText; try { csvText = new TextDecoder('utf-8', { fatal: true }).decode(report.buffer); } catch { csvText = report.buffer.toString('latin1'); } rows = csvRows(csvText, column);
+                let csvText; try { csvText = new TextDecoder('utf-8', { fatal: true }).decode(report.buffer); } catch { csvText = report.buffer.toString('latin1'); } reportText = csvText; rows = csvRows(csvText, column);
                 reportProcessed = rows.length > 0;
                 if (!reportProcessed)
                     reportWarning = 'CSV sem registros reconhecidos. Comparação não realizada.';
@@ -335,7 +339,7 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
             else if (/\.pdf$/i.test(report.originalname)) {
                 const parsed = await extractPdfText(report.buffer);
                 if (parsed.text) {
-                    rows = reportRows(parsed.text, column);
+                    reportText = parsed.text; rows = reportRows(parsed.text, column);
                     reportProcessed = rows.length > 0;
                 }
                 if (!parsed.text)
@@ -381,7 +385,7 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
         });
         const summary = { conciliacaoRealizada: reportProcessed, xmlsProcessados: docs.length, conformesConciliados: reportProcessed ? results.filter(x => x.status === 'OK').length : 0, xmlsValidadosSemConciliacao: !reportProcessed ? results.filter(x => x.status === 'VALIDADO').length : 0, valorTotalRelatorio: rows.reduce((a, r) => a + Math.round(r.valor * 100), 0) / 100, total: docs.length, ok: results.filter(x => ['OK', 'VALIDADO'].includes(x.status)).length, faltantes: results.filter(x => x.status === 'FALTANTE').length, divergentes: results.filter(x => x.status === 'DIVERGENTE').length, conferir: results.filter(x => x.status === 'CONFERIR').length, canceladas: results.filter(x => x.status === 'CANCELADA').length, linhasSemXml: linhasSemXml.length, erros: errors.length, duplicados: duplicates.length, linhasRelatorio: rows.length };
         const id = crypto.randomUUID(), record = { id, data: new Date().toISOString(), usuario: req.validationResponsible, resumo: summary, relatorio: report ? decodeUploadFilename(report.originalname) : null };
-        store.putValidation({ ...record, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed });
+        archiveCompanyFiles({ ...record, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed }, xmlArchives, report, reportText);
         audit('VALIDATION_COMPLETED', req, { id, summary, reportProcessed, errors: errors.length });
         res.json({ id, summary, results, errors, fiscalEvents, duplicates, linhasSemXml, reportWarning, reportProcessed, reportEngine: report?.originalname?.toLowerCase().endsWith('.pdf') ? 'PDF com preservação de colunas' : 'CSV' });
     }

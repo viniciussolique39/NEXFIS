@@ -46,10 +46,11 @@ function updateFinancial(data) {
     $('financeNote').textContent = allMatched && equal ? 'Os valores e as quantidades coincidem. Isso não substitui a verificação de situação fiscal e demais campos.' : 'A diferença geral considera todos os documentos de cada fonte. A diferença vinculada considera apenas pares com número e série coincidentes. Totais iguais não garantem que todas as notas estejam presentes.';
 }
 // Recupera os resultados persistidos sem reprocessar arquivos.
-document.getElementById('historyBody').addEventListener('click', async (e) => {
+document.getElementById('historyBody').addEventListener('click', e => {
     const btn = e.target.closest('.history-open');
-    if (!btn)
-        return;
+    if (btn) openArchivedValidation(btn);
+});
+async function openArchivedValidation(btn) {
     btn.disabled = true;
     const old = btn.textContent;
     btn.textContent = 'Abrindo...';
@@ -81,7 +82,7 @@ document.getElementById('historyBody').addEventListener('click', async (e) => {
         btn.disabled = false;
         btn.textContent = old;
     }
-});
+}
 // Conferência avançada: visualização fiscal e exportação de auditoria
 function showDuplicates(items) { const el = $('duplicates'); el.hidden = !items.length; if (items.length)
     el.innerHTML = '<b>Duplicidades identificadas (' + items.length + ')</b><p>' + items.map(x => esc(x.tipo + ' — ' + x.arquivo + ' — ' + x.chave)).join('<br>') + '</p>'; }

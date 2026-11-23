@@ -101,3 +101,50 @@ test('revisão manual persiste no histórico e Excel fecha a composição em cen
     const history = await (await fetch(origin+'/api/history/'+result.id)).json();
     assert.equal(history.results[0].status,'CONFERIR');
 });
+
+test('organiza por emitente e emissão, arquiva originais e permite classificar relatórios', async () => {
+    const branchA='12345678000190', branchB='12345678000270';
+    const fiscalXml=(n,cnpj,date)=>xml(n,10).replace('</ide>', '<dhEmi>'+date+'</dhEmi></ide><emit><CNPJ>'+cnpj+'</CNPJ><xNome>Mercado Teste</xNome></emit>');
+    const jan=fiscalXml(601,branchA,'2027-01-31T23:30:00-04:00');
+    const feb=fiscalXml(602,branchA,'2027-02-01T00:30:00-04:00');
+    const other=fiscalXml(603,branchB,'2027-01-04T09:00:00-04:00');
+    const report = await validate([['jan',jan],['fev',feb],['filial',other]],
+        '601 / 1;10,00\n602 / 1;10,00\n603 / 1;10,00');
+    const automatic = await validate([['jan',jan]],'CNPJ: '+branchA+'\n601 / 1;10,00');
+    const api = path => fetch(origin+path).then(r=>r.json());
+    const month = (cnpj,period)=>api('/api/empresas/'+cnpj+'/'+period);
+    const list=await api('/api/empresas');
+    assert.deepEqual(list.companies.filter(x=>x.name==='Mercado Teste').map(x=>x.cnpj).sort(),[branchA,branchB]);
+    assert.ok(list.pending.some(x=>x.id===report.id));
+    const january=await month(branchA,'2027-01');
+    assert.equal(january.xmls.length,1);
+    assert.equal(january.xmls[0].numero,'601');
+    assert.ok(january.history.some(x=>x.id===report.id));
+    assert.deepEqual(january.reports.map(x=>x.id),[automatic.id]);
+    assert.equal((await month(branchB,'2027-01')).xmls[0].numero,'603');
+    assert.equal((await month(branchA,'2027-02')).xmls[0].numero,'602');
+    const downloaded=await fetch(origin+'/api/empresa-arquivo/xml/'+january.xmls[0].hash);
+    assert.equal(await downloaded.text(),jan);
+    const assign=periodos=>fetch(origin+'/api/empresas/relatorio/'+report.id,{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({periodos})});
+    assert.equal((await assign([branchA+':2030-01'])).status,400);
+    assert.equal((await assign([branchA+':2027-01',branchA+':2027-02'])).status,200);
+    assert.ok((await month(branchA,'2027-01')).reports.some(x=>x.id===report.id));
+    assert.ok((await month(branchA,'2027-02')).reports.some(x=>x.id===report.id));
+    assert.ok(!(await api('/api/empresas')).pending.some(x=>x.id===report.id));
+    const reportFile=await fetch(origin+'/api/empresa-arquivo/relatorio/'+report.id);
+    assert.match(await reportFile.text(),/602 \/ 1;10,00/);
+
+    const db = new (require('node:sqlite').DatabaseSync)(path.join(temp,'NEXFIS.db'));
+    const legacyId='e8e2873e-9d03-493f-a94a-150134f3cb13';
+    const date='2026-01-03T00:00:00Z';
+    db.prepare('INSERT INTO validacoes(id,data,relatorio,resumo_json,registro_json) VALUES (?,?,?,?,?)')
+        .run(legacyId,date,'antigo.pdf','{}',JSON.stringify({id:legacyId,data:date,results:[
+            {cnpj:branchA,emitente:'Mercado Teste',numero:'99',serie:'1',emissao:'2025-12-01'}
+        ]}));
+    db.close();
+    const legacy=await month(branchA,'2025-12');
+    assert.equal(legacy.xmls[0].available,false);
+    assert.equal(legacy.reports[0].available,false);
+    assert.equal(legacy.history[0].id,legacyId);
+});
