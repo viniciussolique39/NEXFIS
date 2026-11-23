@@ -24,6 +24,9 @@
     #differenceSummary .difference-body { border:1px solid var(--line); border-radius:10px; }
     #differenceSummary #differenceEmpty { padding:13px; }
     #empresas .company-card { padding: clamp(16px, 2.5vw, 28px); border-radius: 16px; }
+    @media (min-width: 761px) {
+      .main > #auditoria { padding-inline: 87px !important; }
+    }
     #empresas > .settings-wrap { max-width: none; }
     #empresas .company-explorer { display:grid; grid-template-columns:clamp(210px, 22%, 320px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
     #empresas .company-sidebar { padding:16px; background:var(--bg); border-inline-end:1px solid var(--line); min-width:0; }
