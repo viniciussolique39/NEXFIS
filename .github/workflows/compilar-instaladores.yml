@@ -1,9 +1,9 @@
-name: Compilar instaladores NEXFIS v1.0.19
+name: Compilar instaladores NEXFIS v1.0.21
 on:
   workflow_dispatch:
   push:
     branches:
-      - feature/wpf-installer-1.0.19
+      - feature/wpf-installer-1.0.21
     paths:
       - 'instalador-wpf/**'
       - '.github/workflows/compilar-instaladores.yml'
@@ -31,7 +31,7 @@ jobs:
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table
       - uses: actions/upload-artifact@v4
         with:
-          name: nexfis-v1.0.19-executaveis-windows-x64
+          name: nexfis-v1.0.21-executaveis-windows-x64
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 30
