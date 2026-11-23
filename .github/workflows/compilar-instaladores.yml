@@ -1,4 +1,4 @@
-name: Compilar instaladores NEXFIS v1.0.24
+name: Compilar instaladores NEXFIS v1.0.25
 on:
   workflow_dispatch:
   push:
@@ -58,7 +58,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: nexfis-v1.0.24-executaveis-windows-x64
+          name: nexfis-v1.0.25-executaveis-windows-x64
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 30

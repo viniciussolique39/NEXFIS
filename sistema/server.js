@@ -11,7 +11,7 @@ const { extractArchiveXml } = require('./lib/archive-extractor');
 const { cumulativeStats } = require('./lib/cumulative-stats');
 const app = express(), PORT = Number(process.env.PORT || 4100);
 const VERSION = require('./package.json').version;
-const BUILD = '1.0.24';
+const BUILD = '1.0.25';
 // O Multer recebe nomes multipart em Latin-1; navegadores enviam UTF-8.
 function decodeUploadFilename(name) {
     if (typeof name !== 'string' || !/[ÃÂâ]/.test(name)) return name;
@@ -206,7 +206,7 @@ function requireResponsible(req, res, next) {
 }
 function validationFingerprint(req) {
     const h = crypto.createHash('sha256');
-    h.update('XML_VALIDATOR_6.00.02\0');
+    h.update('XML_VALIDATOR_6.00.03\0');
     h.update(req.auth.username + '\0' + req.validationResponsible + '\0');
     for (const field of ['valueColumn'])
         h.update(field + '=' + String(req.body?.[field] || '') + '\0');
@@ -377,7 +377,7 @@ app.post('/api/validate', auth, canValidate, requireResponsible, upload.fields([
                 notes.push('Valor não extraído do relatório');
             if (d.numeroDuplicado) notes.push('Número/série duplicado com chaves diferentes');
             const status = d.situacao === 'CANCELADA' ? 'CANCELADA' : (d.numeroDuplicado || candidates.length > 1 || (ambiguousDocuments && reportProcessed)) ? 'CONFERIR' : reportProcessed ? (!match ? 'FALTANTE' : notes.some(n => n.includes('divergente') || n.includes('diferente')) ? 'DIVERGENTE' : notes.length ? 'CONFERIR' : 'OK') : notes.length ? 'CONFERIR' : 'VALIDADO';
-            return { ...d, valorRelatorio: match?.valor ?? null, metodo, status, validacaoXml: { processado: true, situacaoFiscal: d.situacao, avisos: notes.filter(n => n.includes('XML')) }, conciliacao: { realizada: reportProcessed, resultado: !reportProcessed ? 'NAO_REALIZADA' : status === 'CANCELADA' ? 'CANCELADA' : status === 'OK' ? 'CONFORME' : status, pareamentoAmbiguo: candidates.length > 1 || ambiguousDocuments }, observacoes: notes, linhaRelatorio: match?.linha ?? null, camposRelatorio: match ? {frete:match.frete, desconto:match.desconto, trecho:match.original} : null };
+            return { ...d, valorRelatorio: match?.valor ?? null, metodo, status, validacaoXml: { processado: true, situacaoFiscal: d.situacao, avisos: notes.filter(n => n.includes('XML')) }, conciliacao: { realizada: reportProcessed, resultado: !reportProcessed ? 'NAO_REALIZADA' : status === 'CANCELADA' ? 'CANCELADA' : status === 'OK' ? 'CONFORME' : status, pareamentoAmbiguo: candidates.length > 1 || ambiguousDocuments }, observacoes: notes, linhasCandidatas: candidates.length > 1 || ambiguousDocuments ? candidates : undefined, linhaRelatorio: match?.linha ?? null, camposRelatorio: match ? {frete:match.frete, desconto:match.desconto, trecho:match.original} : null };
         });
         const summary = { conciliacaoRealizada: reportProcessed, xmlsProcessados: docs.length, conformesConciliados: reportProcessed ? results.filter(x => x.status === 'OK').length : 0, xmlsValidadosSemConciliacao: !reportProcessed ? results.filter(x => x.status === 'VALIDADO').length : 0, valorTotalRelatorio: rows.reduce((a, r) => a + Math.round(r.valor * 100), 0) / 100, total: docs.length, ok: results.filter(x => ['OK', 'VALIDADO'].includes(x.status)).length, faltantes: results.filter(x => x.status === 'FALTANTE').length, divergentes: results.filter(x => x.status === 'DIVERGENTE').length, conferir: results.filter(x => x.status === 'CONFERIR').length, canceladas: results.filter(x => x.status === 'CANCELADA').length, linhasSemXml: linhasSemXml.length, erros: errors.length, duplicados: duplicates.length, linhasRelatorio: rows.length };
         const id = crypto.randomUUID(), record = { id, data: new Date().toISOString(), usuario: req.validationResponsible, resumo: summary, relatorio: report ? decodeUploadFilename(report.originalname) : null };

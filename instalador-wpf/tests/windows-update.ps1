@@ -58,9 +58,9 @@ function Assert-History {
 }
 try {
     if (Test-Path 'C:/NEXFIS') { throw 'O teste requer um runner limpo.' }
-    [IO.File]::WriteAllText($server,$original.Replace("const BUILD = '1.0.24'","const BUILD = '1.0.23'"))
+    [IO.File]::WriteAllText($server,$original.Replace("const BUILD = '1.0.25'","const BUILD = '1.0.24'"))
     Invoke-Installer 'Instalar' 'Instalação concluída'
-    Get-Health '1.0.23'
+    Get-Health '1.0.24'
     $fixture = @'
 const store = require("C:/NEXFIS/sistema/lib/sqlite-store").openStore(process.env.XML_VALIDATOR_DATA_DIR);
 store.putValidation({id:"301f2f28-a156-4d7a-b916-2c172af5f292",data:new Date().toISOString(),usuario:"Teste de atualização",resumo:{total:1,ok:1},results:[{status:"VALIDADO",numero:"123",serie:"1",valor:10}]});
@@ -70,9 +70,9 @@ store.db.close();
     if ($LASTEXITCODE) { throw 'Falha ao criar histórico de controle.' }
     Assert-History
 
-    [IO.File]::WriteAllText($server,$original.Replace("const BUILD = '1.0.24'","const BUILD = 'teste-falha'"))
+    [IO.File]::WriteAllText($server,$original.Replace("const BUILD = '1.0.25'","const BUILD = 'teste-falha'"))
     Invoke-Installer 'Atualizar' 'A versão anterior voltou a funcionar'
-    Get-Health '1.0.23'
+    Get-Health '1.0.24'
     Assert-History
     $backup = Get-ChildItem 'C:/NEXFIS/backups' -Filter 'NEXFIS.db' -Recurse | Select-Object -First 1
     if (!$backup) { throw 'Backup de atualização ausente.' }
@@ -81,7 +81,7 @@ store.db.close();
 
     [IO.File]::WriteAllText($server,$original)
     Invoke-Installer 'Atualizar' 'Instalação concluída'
-    Get-Health '1.0.24'
+    Get-Health '1.0.25'
     Assert-History
     Write-Host 'Windows: atualização, reversão e preservação do histórico confirmadas.'
 } finally {

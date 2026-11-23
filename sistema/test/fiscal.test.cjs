@@ -74,3 +74,30 @@ test('cancelamento confirmado mantém o retorno do XML separado de erros', async
     assert.equal(result.fiscalEvents[0].cStat,'155');
     assert.deepEqual(result.errors,[]);
 });
+
+test('revisão manual persiste no histórico e Excel fecha a composição em centavos', async () => {
+    const result = await validate([['ambigua',xml(501,10)]],'501 / 1;9,50\n501 / 1;9,75');
+    const doc = result.results[0];
+    assert.equal(doc.status,'CONFERIR');
+    assert.deepEqual(doc.linhasCandidatas.map(row=>row.linha),[2,3]);
+    const endpoint = origin+'/api/history/'+result.id+'/difference';
+    const post = linha=>fetch(endpoint+'/review',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({hash:doc.hash,linha,justificativa:'Conferência da linha de origem'})});
+    assert.equal((await post(99)).status,400);
+    assert.equal((await post(3)).status,200);
+    const summary = await (await fetch(endpoint)).json();
+    assert.equal(summary.reviews[doc.hash].linha,3);
+    assert.ok(summary.reviews[doc.hash].data);
+    assert.equal(summary.items.find(row=>row.hash===doc.hash).centavos,25);
+    assert.equal(summary.items.reduce((sum,row)=>sum+row.centavos,0),summary.total);
+    assert.equal(summary.total,-925);
+    const workbook = await fetch(endpoint+'.xlsx');
+    assert.equal(workbook.status,200);
+    const zip = new (require('adm-zip'))(Buffer.from(await workbook.arrayBuffer()));
+    const sheet = zip.readAsText('xl/worksheets/sheet1.xml');
+    assert.match(sheet,/<v>0.25<\/v>/);
+    assert.match(sheet,/<v>-9.25<\/v>/);
+    assert.match(sheet,/Saldo sem atribuição segura/);
+    const history = await (await fetch(origin+'/api/history/'+result.id)).json();
+    assert.equal(history.results[0].status,'CONFERIR');
+});

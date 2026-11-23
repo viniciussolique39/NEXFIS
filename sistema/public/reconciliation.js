@@ -1,38 +1,76 @@
 const fiscalCents = value => Math.round(Number(value ?? 0) * 100);
 
-function showDifferenceSummary(data, paired, total) {
+let currentDifference;
+async function showDifferenceSummary(data) {
     const panel = $('differenceSummary');
     panel.hidden = !data.reportProcessed;
+    currentDifference = null;
     $('differenceRows').replaceChildren();
     if (panel.hidden) return;
-    const pairedSet = new Set(paired);
-    const contributions = [];
-    for (const [index, doc] of (data.results || []).entries()) {
-        const linked = pairedSet.has(doc);
-        const delta = fiscalCents(doc.valor) - (linked ? fiscalCents(doc.valorRelatorio) : 0);
-        if (linked && !delta && ['OK','VALIDADO'].includes(doc.status)) continue;
-        const evidence = (doc.observacoes || []).join(' · ');
-        const reason = linked ? (evidence || (doc.status === 'CANCELADA' ? 'Cancelamento registrado no XML' :
-            delta ? 'Diferença de até R$ 0,01, dentro da tolerância' : doc.status)) :
-            (evidence || 'XML sem linha vinculada');
-        contributions.push({number:doc.numero, series:doc.serie, reason, delta, index});
+    const id = data.id;
+    const endpoint = '/api/history/' + encodeURIComponent(id) + '/difference';
+    $('differenceExport').href = endpoint + '.xlsx';
+    $('differenceExplanation').textContent = 'Carregando composição...';
+    try {
+        const response = await fetch(endpoint);
+        const result = await response.json();
+        if (lastValidationId !== id) return;
+        if (!response.ok) throw Error(result.error);
+        renderDifference(result, id);
+    } catch (error) {
+        if (lastValidationId === id) $('differenceExplanation').textContent = error.message;
     }
-    for (const row of data.linhasSemXml || []) {
-        contributions.push({number:row.numero, series:row.serie,
-            reason:'Linha ' + row.linha + ' do relatório sem XML correspondente', delta:-fiscalCents(row.valor)});
-    }
-    const remaining = total - contributions.reduce((sum,item)=>sum+item.delta,0);
-    if (remaining) contributions.push({delta:remaining,reason:'Saldo do relatório sem atribuição segura a uma nota'});
-    contributions.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
-    $('differenceExplanation').textContent = contributions.length
-        ? 'Diferença total: ' + fmt(total/100) + '. Valores positivos somam pelo XML; negativos somam pelo relatório.'
-        : 'Os valores coincidem e todas as linhas estão vinculadas.';
-    $('differenceRows').innerHTML = contributions.map(item => {
-        const name = item.number ? esc(item.number + ' / ' + item.series) : '—';
-        const button = Number.isInteger(item.index)
-            ? '<button type="button" class="outline" data-fiscal-document="' + item.index + '">Conferir nota</button>' : '—';
-        return '<tr><td>'+name+'</td><td>'+esc(item.reason)+'</td><td class="reconciliation-value-changed">'+fmt(item.delta/100)+'</td><td>'+button+'</td></tr>';
+}
+function renderDifference(data, id) {
+    currentDifference = { ...data, id };
+    $('differenceExplanation').textContent = 'Diferença total: ' + fmt(data.total/100) +
+        '. Valores positivos somam pelo XML; negativos somam pelo relatório.';
+    $('differenceRows').innerHTML = data.items.map(item => {
+        const index = results.findIndex(doc=>doc.hash === item.hash);
+        const button = index < 0 ? '—' :
+            '<button type="button" class="outline" data-fiscal-document="' + index + '">Conferir nota</button>';
+        return '<tr><td>'+esc(item.numero ? item.numero+' / '+item.serie : '—')+'</td><td>'+esc(item.motivo)+
+            '</td><td class="reconciliation-value-changed">'+fmt(item.centavos/100)+'</td><td>'+button+'</td></tr>';
     }).join('');
+}
+
+function manualReview(doc) {
+    const rows = doc.linhasCandidatas || [];
+    if (!rows.length) return '';
+    const prior = currentDifference?.reviews?.[doc.hash];
+    return '<h3>Revisar vínculo ambíguo</h3>' +
+        (prior ? '<p>Vínculo registrado na linha '+esc(prior.linha)+' · '+esc(new Date(prior.data).toLocaleString('pt-BR'))+
+            ' · '+esc(prior.usuario)+' · '+esc(prior.justificativa)+'</p>' : '<p>Aguardando conferência manual.</p>')+
+        '<form id="reviewCandidate"><div class="v62-scroll"><table><thead><tr><th>Selecionar linha</th><th>Valor XML</th><th>Valor relatório</th><th>Trecho</th></tr></thead><tbody>'+
+        rows.map(row=>'<tr><td><label><input type="radio" name="linha" required value="'+esc(row.linha)+'"'+
+            (prior?.linha===row.linha ? ' checked' : '')+'> Linha '+esc(row.linha)+'</label></td><td>'+fmt(doc.valor)+
+            '</td><td>'+fmt(row.valor)+'</td><td>'+esc(row.original || '')+'</td></tr>').join('')+
+        '</tbody></table></div><p><label>Justificativa <textarea name="justificativa" required minlength="5" maxlength="500"></textarea></label></p>'+
+        '<button class="outline" type="submit">Confirmar vínculo</button><p role="status" id="reviewCandidateStatus"></p></form>';
+}
+function bindManualReview(doc) {
+    const form = $('reviewCandidate');
+    if (!form) return;
+    const id = lastValidationId;
+    form.onsubmit = async event => {
+        event.preventDefault();
+        const button = form.querySelector('button');
+        const fields = new FormData(form);
+        button.disabled = true;
+        try {
+            const response = await fetch('/api/history/'+encodeURIComponent(id)+'/difference/review',{
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({hash:doc.hash,linha:Number(fields.get('linha')),justificativa:fields.get('justificativa')})
+            });
+            const data = await response.json();
+            if (!response.ok) throw Error(data.error);
+            if (lastValidationId !== id) return;
+            renderDifference(data,id);
+            if ($('docDialog').open && form.isConnected) openFiscalDocument(doc);
+        } catch (error) {
+            if (form.isConnected) form.querySelector('[role=status]').textContent = error.message;
+        } finally { button.disabled = false; }
+    };
 }
 $('differenceRows').addEventListener('click', event => {
     const button = event.target.closest('[data-fiscal-document]');
@@ -40,8 +78,10 @@ $('differenceRows').addEventListener('click', event => {
 });
 
 function documentComparison(doc) {
-    const source = doc.camposRelatorio;
-    const fields = [['Total',doc.valor,doc.valorRelatorio],['Frete',doc.frete,source?.frete],
+    const chosen = currentDifference?.reviews?.[doc.hash]?.linha;
+    const row = doc.linhasCandidatas?.find(item=>item.linha===chosen);
+    const source = row ? {...row, trecho:row.original} : doc.camposRelatorio;
+    const fields = [['Total',doc.valor,row?.valor ?? doc.valorRelatorio],['Frete',doc.frete,source?.frete],
         ['Desconto',doc.desconto,source?.desconto]];
     const table = fields.map(([label,xml,report])=>{
         const delta = xml == null || report == null ? null : fiscalCents(xml)-fiscalCents(report);
@@ -50,7 +90,7 @@ function documentComparison(doc) {
     }).join('');
     const evidence = (doc.observacoes || []).join(' · ');
     return '<h3>XML e relatório lado a lado</h3><p>'+
-        (doc.linhaRelatorio != null ? 'Linha do relatório: '+esc(doc.linhaRelatorio) : 'Sem linha do relatório vinculada.')+
+        ((chosen ?? doc.linhaRelatorio) != null ? 'Linha do relatório: '+esc(chosen ?? doc.linhaRelatorio) : 'Sem linha do relatório vinculada.')+
         '</p><div class="v62-scroll"><table><thead><tr><th>Campo</th><th>XML</th><th>Relatório</th><th>Diferença</th></tr></thead><tbody>'+
         table+'</tbody></table></div>' + (evidence ? '<p>'+esc(evidence)+'</p>' : '') +
         (source?.trecho ? '<details><summary>Trecho do relatório</summary><pre class="xml-preview">'+esc(source.trecho)+'</pre></details>' : '');

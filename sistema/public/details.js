@@ -31,7 +31,7 @@ function updateFinancial(data) {
     $('financeDiff').textContent = hasReport ? money(xmlCents - reportCents) : 'Não comparado';
     $('financeMatched').textContent = hasReport ? money(matchedXml - matchedReport) : 'Não comparado';
     $('financeMatchedCount').textContent = `${paired.length} documento(s) vinculados por número e série`;
-    showDifferenceSummary(data, paired, xmlCents - reportCents);
+    showDifferenceSummary(data);
     const status = $('financeStatus');
     status.className = 'finance-badge';
     if (!hasReport) {
@@ -91,7 +91,7 @@ $('resultBody').addEventListener('click', e => {
 });
 function openFiscalDocument(d) {
     if (!d) return;
-    const rows = (d.itens || []).map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.descricao)}</td><td>${esc(x.ncm)}</td><td>${esc(x.cfop)}</td><td>${esc(x.quantidade)}</td><td>${fmt(x.total)}</td></tr>`).join(''); $('docTitle').textContent = `NF ${d.numero} / ${d.serie} · Modelo ${d.modelo}`; $('docDetail').innerHTML = `<p><b>Situação:</b> ${esc(d.situacao)} · <b>Resultado:</b> ${esc(d.status)}</p><p><b>Chave:</b> ${esc(d.chave)}<br><b>Emitente:</b> ${esc(d.emitente)} (${esc(d.cnpj)})<br><b>Destinatário:</b> ${esc(d.destinatario || 'Não informado')}<br><b>Emissão:</b> ${esc(d.emissao)}<br><b>Protocolo:</b> ${esc(d.protocolo || 'Não informado')}</p>${documentComparison(d)}<h3>Valores e tributos</h3><p>Documento ${fmt(d.valor)} · Produtos ${fmt(d.produtos)} · Frete ${fmt(d.frete)} · Desconto ${fmt(d.desconto)} · ICMS ${fmt(d.tributos?.icms)} · PIS ${fmt(d.tributos?.pis)} · COFINS ${fmt(d.tributos?.cofins)}</p><h3>Itens</h3><div style="overflow:auto"><table><thead><tr><th>Código</th><th>Descrição</th><th>NCM</th><th>CFOP</th><th>Quantidade</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div><details><summary>XML original</summary><pre class="xml-preview">${esc(d.xmlOriginal || 'Não armazenado nesta validação')}</pre></details>`; $('docDialog').showModal();
+    const rows = (d.itens || []).map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.descricao)}</td><td>${esc(x.ncm)}</td><td>${esc(x.cfop)}</td><td>${esc(x.quantidade)}</td><td>${fmt(x.total)}</td></tr>`).join(''); $('docTitle').textContent = `NF ${d.numero} / ${d.serie} · Modelo ${d.modelo}`; $('docDetail').innerHTML = `<p><b>Situação:</b> ${esc(d.situacao)} · <b>Resultado:</b> ${esc(d.status)}</p><p><b>Chave:</b> ${esc(d.chave)}<br><b>Emitente:</b> ${esc(d.emitente)} (${esc(d.cnpj)})<br><b>Destinatário:</b> ${esc(d.destinatario || 'Não informado')}<br><b>Emissão:</b> ${esc(d.emissao)}<br><b>Protocolo:</b> ${esc(d.protocolo || 'Não informado')}</p>${documentComparison(d)}${manualReview(d)}<h3>Valores e tributos</h3><p>Documento ${fmt(d.valor)} · Produtos ${fmt(d.produtos)} · Frete ${fmt(d.frete)} · Desconto ${fmt(d.desconto)} · ICMS ${fmt(d.tributos?.icms)} · PIS ${fmt(d.tributos?.pis)} · COFINS ${fmt(d.tributos?.cofins)}</p><h3>Itens</h3><div style="overflow:auto"><table><thead><tr><th>Código</th><th>Descrição</th><th>NCM</th><th>CFOP</th><th>Quantidade</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div><details><summary>XML original</summary><pre class="xml-preview">${esc(d.xmlOriginal || 'Não armazenado nesta validação')}</pre></details>`; bindManualReview(d); if (!$('docDialog').open) $('docDialog').showModal();
 }
 $('closeDoc').onclick = () => $('docDialog').close();
 $('docDialog').addEventListener('click', e => { if (e.target === $('docDialog')) $('docDialog').close(); });
