@@ -196,7 +196,15 @@ public sealed class InstallerWindow : Window
         top.Children.Add(brand);
         brand.Children.Add(new Border { Width = 23, Height = 23, Background = Orange, CornerRadius = new CornerRadius(5), Child = new TextBlock { Text = "N", Foreground = Brushes.Black, FontSize = 16, FontWeight = FontWeights.Black, TextAlignment = TextAlignment.Center } });
         brand.Children.Add(new TextBlock { Text = Remove ? "  NEXFIS — Desinstalador" : "  NEXFIS — Instalador", FontSize = 14, Foreground = Orange, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-        var x = new Button { Content = "×", FontSize = 23, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand };
+        var x = new Button {
+            Content = "×", FontSize = 23, FontWeight = FontWeights.SemiBold,
+            Foreground = Brushes.White, Background = B(185, 40, 52),
+            Margin = new Thickness(4, 5, 5, 5), ToolTip = "Fechar"
+        };
+        StyleButton(x);
+        System.Windows.Automation.AutomationProperties.SetName(x, "Fechar");
+        x.MouseEnter += (_, _) => x.Background = B(204, 47, 59);
+        x.MouseLeave += (_, _) => x.Background = B(185, 40, 52);
         x.Click += (_,_) => { if(stage != 1) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
         Grid.SetColumn(x,2); top.Children.Add(x);
         themeToggle = new Button { Content = "☀", FontSize = 20, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Alternar tema claro/escuro" };
