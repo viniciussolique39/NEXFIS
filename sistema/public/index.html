@@ -10,6 +10,48 @@
   <link href="/favicon.ico?v=3" rel="icon" type="image/x-icon"/>
   <link href="/favicon.png?v=3" rel="icon" sizes="512x512" type="image/png"/>
   <link href="/style.css?v=1.0.19-menu2" rel="stylesheet"/>
+   <style>
+    .audit-preview-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .5rem;
+      margin: 0 0 .75rem;
+    }
+    .audit-preview-actions .audit-preview-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      min-height: 40px;
+      padding: .5rem .85rem;
+      border: 1px solid var(--line, #52616c);
+      border-radius: 8px;
+      background: var(--panel, #111b21);
+      color: var(--white, #f1f8fa);
+      font: inherit;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .audit-preview-actions .audit-preview-download {
+      background: #ff9a34;
+      border-color: #ff9a34;
+      color: #1d1308;
+    }
+    .audit-preview-actions .audit-preview-action:hover { border-color: #ff9a34; }
+    .audit-preview-actions .audit-preview-download:hover { background: #ffb15f; }
+    .audit-preview-actions .audit-preview-action:focus-visible {
+      outline: 2px solid #ff9a34;
+      outline-offset: 3px;
+    }
+    .audit-preview-actions .audit-preview-download svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+    }
+  </style>
  </head>
  <body>
   <div class="layout">
@@ -568,7 +610,13 @@
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>
  <dialog id="auditPdfPreview" aria-label="Prévia do relatório de auditoria">
-    <form method="dialog"><a id="auditPdfDownload">Baixar PDF</a> <button type="submit" id="auditPdfClose">Fechar</button></form>
+    <form method="dialog" class="audit-preview-actions">
+      <a id="auditPdfDownload" class="audit-preview-action audit-preview-download">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
+        Baixar PDF
+      </a>
+      <button type="submit" id="auditPdfClose" class="audit-preview-action">Fechar</button>
+    </form>
     <iframe id="auditPdfFrame" title="Relatório de auditoria em PDF" style="width:min(85vw,920px);height:72vh;border:0"></iframe>
   </dialog>
 </body>
