@@ -203,9 +203,13 @@ public sealed class InstallerWindow : Window
         brand.Children.Add(new Border { Width = 23, Height = 23, Background = Orange, CornerRadius = new CornerRadius(5), Child = new TextBlock { Text = "N", Foreground = Brushes.Black, FontSize = 16, FontWeight = FontWeights.Black, TextAlignment = TextAlignment.Center } });
         brand.Children.Add(new TextBlock { Text = Remove ? "  NEXFIS — Desinstalador" : "  NEXFIS — Instalador", FontSize = 14, Foreground = Orange, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         var x = new Button {
-            Content = "×", FontSize = 23, FontWeight = FontWeights.SemiBold,
-            Foreground = Brushes.White, Background = B(185, 40, 52),
-            Margin = new Thickness(4, 5, 5, 5), ToolTip = "Fechar"
+            Content = new System.Windows.Shapes.Path {
+                Width = 14, Height = 14, Data = Geometry.Parse("M 2,2 L 12,12 M 12,2 L 2,12"),
+                Stroke = Brushes.White, StrokeThickness = 2,
+                StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
+            },
+            Background = B(185, 40, 52),
+            Width = 36, Height = 32, ToolTip = "Fechar"
         };
         closeButton = x;
         StyleButton(x);
@@ -214,7 +218,15 @@ public sealed class InstallerWindow : Window
         x.MouseLeave += (_, _) => x.Background = B(185, 40, 52);
         x.Click += (_,_) => { if(stage != 1) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
         Grid.SetColumn(x,2); top.Children.Add(x);
-        themeToggle = new Button { Content = "☀", FontSize = 20, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Alternar tema claro/escuro" };
+        themeToggle = new Button {
+            Content = "☀", FontSize = 20, Foreground = Brushes.White,
+            Background = Brushes.Transparent, Width = 36, Height = 32,
+            ToolTip = "Alternar tema claro/escuro"
+        };
+        StyleButton(themeToggle);
+        System.Windows.Automation.AutomationProperties.SetName(themeToggle, "Alternar tema claro/escuro");
+        themeToggle.MouseEnter += (_, _) => themeToggle.Background = lightMode ? B(218,226,236) : B(47,49,56);
+        themeToggle.MouseLeave += (_, _) => themeToggle.Background = Brushes.Transparent;
         themeToggle.Click += (_,_) => ToggleTheme();
         Grid.SetColumn(themeToggle,1); top.Children.Add(themeToggle);
         contentScroll = new ScrollViewer {
