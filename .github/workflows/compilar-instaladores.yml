@@ -24,11 +24,12 @@ jobs:
           $project = 'instalador-wpf/Nexfis.Installer.csproj'
           $options = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
             '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
-            '-p:EnableCompressionInSingleFile=true', '-p:DebugType=None', '-o', 'dist')
-          dotnet publish $project @options
+            '-p:EnableCompressionInSingleFile=true', '-p:DebugType=None')
+          dotnet publish $project @options -o dist
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet publish $project @options -p:NexfisUninstaller=true
+          dotnet publish $project @options -p:NexfisUninstaller=true -o dist-uninstaller
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item dist-uninstaller/Nexfis-Desinstalar.exe dist/
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table
       - uses: actions/setup-node@v4
         with:
@@ -36,7 +37,7 @@ jobs:
       - name: Atualizar e reverter uma instalação Windows
         shell: pwsh
         run: |
-          npm ci --omit=dev --prefix sistema
+          npm ci --omit=dev --ignore-scripts --prefix sistema
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item sistema dist/sistema -Recurse
           New-Item -ItemType Directory dist/runtime | Out-Null
