@@ -6,6 +6,7 @@ on:
       - fix/installer-1.0.21-windows-build
     paths:
       - 'instalador-wpf/**'
+      - 'sistema/**'
       - '.github/workflows/compilar-instaladores.yml'
 jobs:
   build:
@@ -48,7 +49,7 @@ jobs:
           New-Item -ItemType Directory dist/runtime | Out-Null
           Copy-Item (Get-Command node).Source dist/runtime/node.exe
           ./instalador-wpf/tests/windows-update.ps1
-      - name: Conferir prévia, download e fechamento no Edge
+      - name: Conferir PDF, divergências e histórico no Edge
         shell: pwsh
         run: |
           npm install --prefix qa-tools playwright

@@ -638,6 +638,15 @@
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>
+  <dialog class="document-dialog" id="historyCompareDialog" aria-labelledby="historyCompareTitle">
+    <h2 id="historyCompareTitle">Comparação de validações</h2>
+    <p id="historyCompareDescription" role="status"></p>
+    <div class="v62-scroll">
+      <table><thead><tr><th>NF / série</th><th>Validação anterior</th><th>Validação mais recente</th><th>Mudança</th></tr></thead>
+      <tbody id="historyCompareRows"></tbody></table>
+    </div>
+    <form method="dialog" class="audit-preview-actions"><button type="submit" class="audit-preview-action">Fechar</button></form>
+  </dialog>
  <dialog class="audit-details-dialog" id="restoreBackupPreview" aria-labelledby="restoreBackupTitle">
     <h2 id="restoreBackupTitle">Conferir backup</h2>
     <dl>

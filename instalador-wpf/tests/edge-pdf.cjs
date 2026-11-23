@@ -44,9 +44,10 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
                 if (!response.ok) throw Error(data.error);
                 ids.push(data.id);
             }
-            window.page('historico');
             return ids;
         });
+        await page.reload();
+        await page.evaluate(() => window.page('historico'));
         const first = page.locator('[data-compare-validation="'+fixture[0]+'"]');
         await first.waitFor({state:'attached'});
         await first.evaluate(box=>box.click());
