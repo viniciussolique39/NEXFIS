@@ -31,5 +31,41 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
             await page.waitForFunction(()=>!document.getElementById('auditPdfFrame').hasAttribute('src'));
         }
         console.log('Edge: filtros, download idêntico à prévia, fechar e reabrir.');
+        const fixture = await page.evaluate(async () => {
+            await fetch('/api/installation/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Teste de conferência'})});
+            const ids = [];
+            for (const amount of ['15,00','10,00']) {
+                const form = new FormData();
+                const key = '35261100000000000000550010000003211000000000';
+                form.append('xmls', new Blob(['<NFe><infNFe Id="NFe'+key+'"><ide><mod>55</mod><nNF>321</nNF><serie>1</serie></ide><total><ICMSTot><vNF>10</vNF></ICMSTot></total></infNFe></NFe>']), 'teste.xml');
+                form.append('report',new Blob(['Documento;Valor\n321 / 1;'+amount]), 'teste.csv');
+                const response = await fetch('/api/validate',{method:'POST',body:form});
+                const data = await response.json();
+                if (!response.ok) throw Error(data.error);
+                ids.push(data.id);
+            }
+            window.page('historico');
+            return ids;
+        });
+        const first = page.locator('[data-compare-validation="'+fixture[0]+'"]');
+        await first.waitFor({state:'attached'});
+        await first.evaluate(box=>box.click());
+        await page.locator('[data-compare-validation="'+fixture[1]+'"]').evaluate(box=>box.click());
+        await page.locator('#historyCompare').evaluate(button=>button.click());
+        const compare = page.locator('#historyCompareDialog');
+        await compare.waitFor({state:'visible'});
+        assert.match(await compare.innerText(),/Pendência resolvida/);
+        await compare.getByRole('button',{name:'Fechar'}).click();
+        await page.locator('.history-open[data-id="'+fixture[0]+'"]').evaluate(button=>button.click());
+        const summary = page.locator('#differenceSummary');
+        await summary.waitFor({state:'visible'});
+        assert.match(await summary.innerText(),/Valor total divergente/);
+        await summary.getByRole('button',{name:'Conferir nota'}).click();
+        const detail = page.locator('#docDialog');
+        await detail.waitFor({state:'visible'});
+        assert.match(await detail.innerText(),/XML e relatório lado a lado/);
+        assert.match(await detail.innerText(),/15,00/);
+        console.log('Edge: diferença, valores lado a lado e pendência resolvida no histórico.');
+
     } finally { await browser.close(); }
 })().catch(error=>{ console.error(error); process.exitCode=1; });

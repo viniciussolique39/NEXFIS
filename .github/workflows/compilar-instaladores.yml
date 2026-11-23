@@ -1,4 +1,4 @@
-name: Compilar instaladores NEXFIS v1.0.23
+name: Compilar instaladores NEXFIS v1.0.24
 on:
   workflow_dispatch:
   push:
@@ -34,11 +34,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Atualizar e reverter uma instalação Windows
+      - name: Regressão fiscal
         shell: pwsh
         run: |
           npm ci --omit=dev --ignore-scripts --prefix sistema
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test sistema/test/fiscal.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Atualizar e reverter uma instalação Windows
+        shell: pwsh
+        run: |
           Copy-Item sistema dist/sistema -Recurse
           New-Item -ItemType Directory dist/runtime | Out-Null
           Copy-Item (Get-Command node).Source dist/runtime/node.exe
@@ -52,7 +57,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: nexfis-v1.0.23-executaveis-windows-x64
+          name: nexfis-v1.0.24-executaveis-windows-x64
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 30

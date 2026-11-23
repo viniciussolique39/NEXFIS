@@ -14,8 +14,9 @@
       const name = x.relatorio || 'Sem relatório';
       const totalXml = Number(r.total)||0;
       const summary = `XMLs: ${totalXml} · Validados: ${r.conciliacaoRealizada !== true ? 'sem conciliação' : (Number(r.conformesConciliados ?? r.ok)||0)} · Faltantes: ${Number(r.faltantes)||0} · Divergentes: ${Number(r.divergentes)||0} · Erros: ${Number(r.erros)||0}`;
-      return `<article class="history-entry"><div class="history-entry-info"><div class="history-entry-title" title="${escape(name)}">${escape(name)}</div><div class="history-entry-meta">${escape(dateLabel)} · ${totalXml} XMLs</div><div class="history-entry-detail">${escape(summary)}</div></div><div class="history-entry-actions"><button class="outline history-open" data-id="${escape(x.id)}" type="button">Visualizar</button><button class="outline v62-documents" data-id="${escape(x.id)}" type="button">Documentos</button></div></article>`;
+      return `<article class="history-entry"><div class="history-entry-info"><div class="history-entry-title" title="${escape(name)}">${escape(name)}</div><div class="history-entry-meta">${escape(dateLabel)} · ${totalXml} XMLs</div><div class="history-entry-detail">${escape(summary)}</div></div><div class="history-entry-actions"><label><input type="checkbox" data-compare-validation="${escape(x.id)}" data-label="${escape(dateLabel)}" aria-label="Selecionar validação de ${escape(dateLabel)} para comparar"> Comparar</label><button class="outline history-open" data-id="${escape(x.id)}" type="button">Visualizar</button><button class="outline v62-documents" data-id="${escape(x.id)}" type="button">Documentos</button></div></article>`;
     }).join('') || '<div class="history-empty">Nenhum registro encontrado.</div>';
+    updateHistoryComparison();
     el('v62HistoryTotal').textContent = `${total} ${total===1?'registro':'registros'}`;
     el('v62HistoryCount').textContent = `${total ? offset+1 : 0}–${Math.min(total,offset+data.items.length)} de ${total}`;
     el('v62HistoryPrev').disabled = offset === 0;

@@ -60,7 +60,7 @@ function reportRows(raw, valueColumn = -1) {
             continue;
         rows.push({ numero: m[1], serie: m[2], valor: vals.at(valueColumn) ?? null, frete: vals.length >= 4 ? vals.at(-4) : null, desconto: vals.length >= 2 ? vals.at(-2) : null, linha: i + 1, original: line.slice(0, 500) });
     }
-    return [...new Map(rows.map(r => [digits(r.numero) + '/' + digits(r.serie), r])).values()];
+    return rows;
 }
 async function extractPdfText(buffer) {
     const attempts = [];
@@ -117,7 +117,7 @@ function csvRows(raw, valueColumn = -1) {
             continue;
         rows.push({ numero: m[1], serie: m[2], valor: vals.at(valueColumn) ?? null, frete: null, desconto: null, linha: i + 1, original: line.slice(0, 500) });
     }
-    return [...new Map(rows.map(r => [digits(r.numero) + '/' + digits(r.serie), r])).values()];
+    return rows;
 }
 
 module.exports = { parseXml, reportRows, csvRows, extractPdfText, digits, num, parser, find, text };

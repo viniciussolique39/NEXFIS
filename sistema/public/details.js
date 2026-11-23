@@ -31,6 +31,7 @@ function updateFinancial(data) {
     $('financeDiff').textContent = hasReport ? money(xmlCents - reportCents) : 'Não comparado';
     $('financeMatched').textContent = hasReport ? money(matchedXml - matchedReport) : 'Não comparado';
     $('financeMatchedCount').textContent = `${paired.length} documento(s) vinculados por número e série`;
+    showDifferenceSummary(data, paired, xmlCents - reportCents);
     const status = $('financeStatus');
     status.className = 'finance-badge';
     if (!hasReport) {
@@ -64,7 +65,7 @@ document.getElementById('historyBody').addEventListener('click', async (e) => {
         for (const [id, v] of Object.entries({ rTotal: s.total || 0, rOk: s.ok || 0, rMissing: s.faltantes || 0, rBad: (s.divergentes || 0) + (s.erros || 0) }))
             $(id).textContent = v;
         $('message').textContent = 'Visualizando validação arquivada de ' + new Date(data.data).toLocaleString('pt-BR') + '. Nenhum arquivo foi reprocessado.';
-        updateFinancial({ summary: s, results, reportProcessed: data.reportProcessed });
+        updateFinancial({ ...data, summary: s, results });
         drawChart(s);
         renderValidationErrors(data.errors || [], data.fiscalEvents || []);
         $('errors').innerHTML = (data.errors || []).length ? '<b>Erros de leitura:</b> ' + data.errors.map(x => esc(x.arquivo + ': ' + x.erro)).join(' | ') : '';
@@ -84,9 +85,14 @@ document.getElementById('historyBody').addEventListener('click', async (e) => {
 // Conferência avançada: visualização fiscal e exportação de auditoria
 function showDuplicates(items) { const el = $('duplicates'); el.hidden = !items.length; if (items.length)
     el.innerHTML = '<b>Duplicidades identificadas (' + items.length + ')</b><p>' + items.map(x => esc(x.tipo + ' — ' + x.arquivo + ' — ' + x.chave)).join('<br>') + '</p>'; }
-$('resultBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-key]'); if (!tr)
-    return; const d = results.find(x => x.hash === tr.dataset.key); if (!d)
-    return; const rows = (d.itens || []).map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.descricao)}</td><td>${esc(x.ncm)}</td><td>${esc(x.cfop)}</td><td>${esc(x.quantidade)}</td><td>${fmt(x.total)}</td></tr>`).join(''); $('docTitle').textContent = `NF ${d.numero} / ${d.serie} · Modelo ${d.modelo}`; $('docDetail').innerHTML = `<p><b>Situação:</b> ${esc(d.situacao)} · <b>Resultado:</b> ${esc(d.status)}</p><p><b>Chave:</b> ${esc(d.chave)}<br><b>Emitente:</b> ${esc(d.emitente)} (${esc(d.cnpj)})<br><b>Destinatário:</b> ${esc(d.destinatario || 'Não informado')}<br><b>Emissão:</b> ${esc(d.emissao)}<br><b>Protocolo:</b> ${esc(d.protocolo || 'Não informado')}</p><h3>Valores e tributos</h3><p>Documento ${fmt(d.valor)} · Produtos ${fmt(d.produtos)} · Frete ${fmt(d.frete)} · Desconto ${fmt(d.desconto)} · ICMS ${fmt(d.tributos?.icms)} · PIS ${fmt(d.tributos?.pis)} · COFINS ${fmt(d.tributos?.cofins)}</p><h3>Itens</h3><div style="overflow:auto"><table><thead><tr><th>Código</th><th>Descrição</th><th>NCM</th><th>CFOP</th><th>Quantidade</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div><details><summary>XML original</summary><pre class="xml-preview">${esc(d.xmlOriginal || 'Não armazenado nesta validação')}</pre></details>`; $('docDialog').showModal(); });
+$('resultBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-key]');
+    if (tr) openFiscalDocument(results.find(x => x.hash === tr.dataset.key));
+});
+function openFiscalDocument(d) {
+    if (!d) return;
+    const rows = (d.itens || []).map(x => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.descricao)}</td><td>${esc(x.ncm)}</td><td>${esc(x.cfop)}</td><td>${esc(x.quantidade)}</td><td>${fmt(x.total)}</td></tr>`).join(''); $('docTitle').textContent = `NF ${d.numero} / ${d.serie} · Modelo ${d.modelo}`; $('docDetail').innerHTML = `<p><b>Situação:</b> ${esc(d.situacao)} · <b>Resultado:</b> ${esc(d.status)}</p><p><b>Chave:</b> ${esc(d.chave)}<br><b>Emitente:</b> ${esc(d.emitente)} (${esc(d.cnpj)})<br><b>Destinatário:</b> ${esc(d.destinatario || 'Não informado')}<br><b>Emissão:</b> ${esc(d.emissao)}<br><b>Protocolo:</b> ${esc(d.protocolo || 'Não informado')}</p>${documentComparison(d)}<h3>Valores e tributos</h3><p>Documento ${fmt(d.valor)} · Produtos ${fmt(d.produtos)} · Frete ${fmt(d.frete)} · Desconto ${fmt(d.desconto)} · ICMS ${fmt(d.tributos?.icms)} · PIS ${fmt(d.tributos?.pis)} · COFINS ${fmt(d.tributos?.cofins)}</p><h3>Itens</h3><div style="overflow:auto"><table><thead><tr><th>Código</th><th>Descrição</th><th>NCM</th><th>CFOP</th><th>Quantidade</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div><details><summary>XML original</summary><pre class="xml-preview">${esc(d.xmlOriginal || 'Não armazenado nesta validação')}</pre></details>`; $('docDialog').showModal();
+}
 $('closeDoc').onclick = () => $('docDialog').close();
 $('docDialog').addEventListener('click', e => { if (e.target === $('docDialog')) $('docDialog').close(); });
 $('exportPdf').onclick = async (event) => {

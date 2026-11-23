@@ -11,6 +11,9 @@
   <link href="/favicon.png?v=3" rel="icon" sizes="512x512" type="image/png"/>
   <link href="/style.css?v=1.0.19-menu2" rel="stylesheet"/>
    <style>
+    .reconciliation-value-changed { color: var(--accent, #ff9a34); font-weight: 700; }
+    #historyCompareDialog { width: min(960px, 92vw); max-height: 85vh; overflow: auto; }
+    #differenceSummary[hidden] { display: none; }
     #auditPdfPreview {
       border: 1px solid var(--line, #344151);
       border-radius: 14px;
@@ -356,6 +359,12 @@
         Os valores ser&atilde;o apresentados ap&oacute;s a valida&ccedil;&atilde;o. Diferen&ccedil;a geral pode incluir documentos ausentes em uma das fontes.
        </p>
       </section>
+      <section class="financial-panel" id="differenceSummary" aria-labelledby="differenceTitle" hidden>
+        <h3 id="differenceTitle">O que compõe a diferença</h3>
+        <p class="finance-note" id="differenceExplanation"></p>
+        <div class="v62-scroll"><table><thead><tr><th>NF / série</th><th>Motivo</th><th>XML − relatório</th><th>Detalhes</th></tr></thead>
+          <tbody id="differenceRows"></tbody></table></div>
+      </section>
       <div class="chartpanel">
        <div class="charttop">
         <div>
@@ -563,6 +572,11 @@
           </div>
           <div class="history-filter-actions"><button id="v62HistorySearch" type="submit">Pesquisar</button></div>
         </form>
+        <div class="history-filter-actions">
+          <p id="historyCompareSelection" role="status">Selecione duas validações na lista para comparar.</p>
+          <button id="historyCompare" class="outline" type="button" disabled>Comparar validações</button>
+          <button id="historyCompareClear" class="outline" type="button" disabled>Limpar seleção</button>
+        </div>
         <div class="history-list" role="region" aria-label="Validações encontradas">
           <div class="history-list-header"><span>Relatório / Data</span><span>Ações</span></div>
           <div id="historyBody" class="history-list-body" aria-live="polite"></div>
@@ -617,6 +631,7 @@
   <script src="/validation.js"></script>
   <script src="/charts.js"></script>
   <script src="/session.js"></script>
+  <script src="/reconciliation.js" defer></script>
   <script src="/details.js"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
