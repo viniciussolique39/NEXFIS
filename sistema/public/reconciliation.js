@@ -6,6 +6,7 @@ async function showDifferenceSummary(data) {
     panel.hidden = !data.reportProcessed;
     currentDifference = null;
     $('differenceRows').replaceChildren();
+    for (const element of ['differenceTable','differenceEmpty','differenceExport']) $(element).hidden = true;
     if (panel.hidden) return;
     const id = data.id;
     const endpoint = '/api/history/' + encodeURIComponent(id) + '/difference';
@@ -23,6 +24,9 @@ async function showDifferenceSummary(data) {
 }
 function renderDifference(data, id) {
     currentDifference = { ...data, id };
+    $('differenceExport').hidden = false;
+    $('differenceTable').hidden = !data.items.length;
+    $('differenceEmpty').hidden = Boolean(data.items.length);
     $('differenceExplanation').textContent = 'Diferença total: ' + fmt(data.total/100) +
         '. Valores positivos somam pelo XML; negativos somam pelo relatório.';
     $('differenceRows').innerHTML = data.items.map(item => {

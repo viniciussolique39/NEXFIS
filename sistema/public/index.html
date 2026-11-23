@@ -13,7 +13,16 @@
    <style>
     .reconciliation-value-changed { color: var(--accent, #ff9a34); font-weight: 700; }
     #historyCompareDialog { width: min(960px, 92vw); max-height: 85vh; overflow: auto; }
-    #differenceSummary[hidden] { display: none; }
+    #differenceSummary[hidden], #differenceSummary [hidden] { display:none; }
+    #differenceSummary { display:grid; gap:16px; }
+    #differenceSummary .difference-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    #differenceSummary :is(h3,p) { margin:0; }
+    #differenceSummary #differenceExport:not([hidden]) { display:inline-flex; gap:8px; align-items:center; padding:9px 13px; border-radius:8px; background:#ffac5e; color:#241609; text-decoration:none; font-weight:700; font-size:13px; }
+    #differenceSummary #differenceExport:hover { background:#ffc184; }
+    #differenceSummary #differenceExport:focus-visible { outline:2px solid #e88833; outline-offset:3px; }
+    #differenceSummary #differenceExport svg { width:16px; height:16px; flex:none; }
+    #differenceSummary .difference-body { border:1px solid var(--line); border-radius:10px; }
+    #differenceSummary #differenceEmpty { padding:13px; }
     #empresas .company-card { padding: clamp(16px, 2.5vw, 28px); border-radius: 16px; }
     #empresas .company-explorer { display:grid; grid-template-columns:minmax(205px, 250px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
     #empresas .company-sidebar { padding:16px; background:var(--bg); border-inline-end:1px solid var(--line); min-width:0; }
@@ -422,11 +431,17 @@
        </p>
       </section>
       <section class="financial-panel" id="differenceSummary" aria-labelledby="differenceTitle" hidden>
-        <h3 id="differenceTitle">O que compõe a diferença</h3>
-        <p class="finance-note" id="differenceExplanation"></p>
-        <a class="audit-preview-action" id="differenceExport" download>Baixar composição em Excel</a>
-        <div class="v62-scroll"><table><thead><tr><th>NF / série</th><th>Motivo</th><th>XML − relatório</th><th>Detalhes</th></tr></thead>
+        <div class="difference-heading">
+          <h3 id="differenceTitle">O que compõe a diferença</h3>
+          <a id="differenceExport" download hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
+            Baixar composição em Excel
+          </a>
+        </div>
+        <p class="finance-note" id="differenceExplanation" role="status"></p>
+        <div id="differenceTable" class="v62-scroll difference-body" hidden><table><thead><tr><th>NF / série</th><th>Motivo</th><th>XML − relatório</th><th>Detalhes</th></tr></thead>
           <tbody id="differenceRows"></tbody></table></div>
+        <p id="differenceEmpty" class="difference-body" hidden>Nenhuma diferença para detalhar nesta conferência.</p>
       </section>
       <div class="chartpanel">
        <div class="charttop">
@@ -729,7 +744,7 @@
   <script src="/validation.js"></script>
   <script src="/charts.js"></script>
   <script src="/session.js?v=126-refresh"></script>
-  <script src="/reconciliation.js" defer></script>
+  <script src="/reconciliation.js?v=126-composicao" defer></script>
   <script src="/details.js?v=126-refresh"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
