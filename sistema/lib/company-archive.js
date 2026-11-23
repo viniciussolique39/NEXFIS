@@ -64,7 +64,7 @@ module.exports = function companyArchive(app,{auth,audit,store}) {
                 const available = doc.arquivado === true;
                 const existing = xmls.get(identity);
                 if (!existing || (!existing.available && available))
-                    xmls.set(identity,{numero:doc.numero,serie:doc.serie,emissao:doc.emissao,
+                    xmls.set(identity,{chave:doc.chave,numero:doc.numero,serie:doc.serie,emissao:doc.emissao,
                         situacao:doc.situacao,arquivo:doc.arquivo,hash:doc.hash,available});
             }
             if (inPeriod) selected.history.push({id:row.id,data:row.data,relatorio:row.relatorio});

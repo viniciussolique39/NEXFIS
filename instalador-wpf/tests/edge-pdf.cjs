@@ -80,7 +80,12 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
         });
         await page.evaluate(()=>window.page('empresas'));
         await page.locator('#companyContent').getByText('891 / 1').waitFor();
-        assert.equal(await page.locator('#companyMonth').inputValue(),'2027-01');
+        assert.equal(await page.locator('#companyTree button[aria-current]').getAttribute('data-period'),'2027-01');
+        await page.locator('#companySearch').fill('000000891');
+        await page.locator('#companyContent').getByText('891 / 1').waitFor();
+        await page.locator('#companySearch').fill('inexistente');
+        await page.locator('#companyContent').getByText('Nenhum registro neste período.').waitFor();
+        await page.locator('#companySearch').clear();
         async function checkRefresh(button, endpoint) {
             await Promise.all([
                 page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.ok()),
@@ -90,12 +95,14 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
         }
         await checkRefresh('#companyRefresh','/api/empresas');
         await checkRefresh('#headerRefreshButton','/api/empresas/12345678000190/2027-01');
+        await page.locator('#companyPendingNav').click();
         const card = page.locator('#companyPending details').filter({hasText:'empresa.csv'});
         await card.locator('summary').click();
         const pending = card.locator('form');
         await pending.locator('select').selectOption('12345678000190:2027-01');
         await pending.getByRole('button',{name:'Confirmar vínculo'}).click();
         await page.getByText('Vínculo confirmado.',{exact:true}).waitFor();
+        await page.locator('#companyTree button[data-cnpj="12345678000190"][data-period="2027-01"]').click();
         await page.locator('[data-company-tab="reports"]').click();
         await page.locator('#companyContent').getByText('empresa.csv').waitFor();
         await page.locator('[data-company-tab="history"]').click();
