@@ -99,6 +99,13 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
         const card = page.locator('#companyPending details').filter({hasText:'empresa.csv'});
         await card.locator('summary').click();
         const pending = card.locator('form');
+        const geometry = await pending.locator('.company-link-fields').evaluate(fields => {
+            const [company,period] = [...fields.querySelectorAll('select')].map(el=>el.getBoundingClientRect());
+            const add = fields.querySelector('button').getBoundingClientRect();
+            return {separated:company.right <= period.left || company.bottom <= period.top,
+                actionBelow:add.top >= Math.max(company.bottom,period.bottom)};
+        });
+        assert.deepEqual(geometry,{separated:true,actionBelow:true});
         await pending.getByLabel('Empresa',{exact:true}).selectOption('12345678000190');
         await pending.getByLabel('Período',{exact:true}).selectOption('2027-01');
         await pending.getByRole('button',{name:'Adicionar período'}).click();
