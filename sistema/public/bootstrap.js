@@ -82,8 +82,13 @@ headerRefreshButton?.addEventListener('click', () => {
     if (refreshers[active]) return refreshButton(headerRefreshButton,refreshers[active]);
 });
 
-document.querySelectorAll('.nav').forEach(button => {
+document.querySelectorAll('.nav[data-page]').forEach(button => {
     button.addEventListener('click', () => page(button.dataset.page));
+});
+
+// Atalhos externos mantêm a aba do NEXFIS na visão geral.
+document.querySelectorAll('.external-fiscal-link').forEach(link => {
+    link.addEventListener('click', () => page('dashboard'));
 });
 
 // A marca NEXFIS também leva à visão geral, sem recarregar a página.
