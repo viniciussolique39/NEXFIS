@@ -123,4 +123,3 @@ $('exportPdf').onclick = async (event) => {
 };
 // Gestão 5.00.05a
 
-$('auditPdfClose').onclick = () => $('auditPdfPreview').close();
