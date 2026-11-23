@@ -50,7 +50,9 @@ public sealed class InstallerWindow : Window
     readonly TextBlock headerTitle = new();
     readonly StackPanel steps = new();
     readonly TextBlock percentLabel = new();
-    readonly StackPanel actionsHost = new();
+    readonly StackPanel actionsHost = new() { Orientation = Orientation.Horizontal };
+    Border? brandRail;
+    Border? footerBar;
     readonly ScrollViewer contentScroll;
     int stage = 0;
     bool lightMode = false;
@@ -59,8 +61,8 @@ public sealed class InstallerWindow : Window
     TextBlock? versionLabel;
     Button? themeToggle;
     static Brush B(byte r, byte g, byte b) => new SolidColorBrush(Color.FromRgb(r,g,b));
-    Brush Surface => lightMode ? B(247,249,252) : B(11,15,21);
-    Brush SurfaceAlt => lightMode ? B(234,239,246) : B(20,25,33);
+    Brush Surface => lightMode ? B(247,249,252) : B(35,36,40);
+    Brush SurfaceAlt => lightMode ? B(234,239,246) : B(26,27,32);
     Brush Ink => lightMode ? B(29,38,51) : Brushes.White;
     Brush SecondaryInk => lightMode ? B(84,97,113) : Muted;
     static ControlTemplate RoundedButtonTemplate()
@@ -89,7 +91,9 @@ public sealed class InstallerWindow : Window
         if(windowFrame != null) { windowFrame.Background = Surface; windowFrame.BorderBrush = lightMode ? B(184,194,207) : B(73,83,97); }
         if(titleBar != null) titleBar.Background = SurfaceAlt;
         if(themeToggle != null) { themeToggle.Content = lightMode ? "☾" : "☀"; themeToggle.Foreground = Ink; }
-        if(versionLabel != null) { versionLabel.Foreground = SecondaryInk; ((StackPanel)versionLabel.Parent).Background = Surface; }
+        if (versionLabel != null) versionLabel.Foreground = SecondaryInk;
+        if (footerBar != null) footerBar.Background = SurfaceAlt;
+        if (brandRail != null) brandRail.Background = lightMode ? B(225,232,241) : B(29,30,35);
         void Walk(DependencyObject parent)
         {
             for(int i=0;i<System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);i++)
@@ -155,29 +159,18 @@ public sealed class InstallerWindow : Window
     public InstallerWindow()
     {
         Title = Remove ? "NEXFIS — Desinstalador" : "NEXFIS — Instalador";
-        Width = 700; Height = Math.Min(690, SystemParameters.WorkArea.Height); MinWidth = 400; MinHeight = 340;
+        Width = 660; Height = Math.Min(565, SystemParameters.WorkArea.Height); MinWidth = 460; MinHeight = 340;
         MaxWidth = 980; MaxHeight = 850; ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowStyle = WindowStyle.None;
         Background = new SolidColorBrush(Color.FromRgb(9,12,17));
         Foreground = Brushes.White; FontFamily = new FontFamily("Segoe UI");
+        UseLayoutRounding = true;
         var frame = new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(73,83,97)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = new SolidColorBrush(Color.FromRgb(11,15,21)) };
         Content = frame; windowFrame = frame;
         var root = new Grid { ClipToBounds = true }; frame.Child = root;
-        var waves = new System.Windows.Shapes.Ellipse {
-            Width = 580, Height = 210, HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0,0,-235,-117),
-            Fill = new LinearGradientBrush(Color.FromRgb(255,103,0),Color.FromRgb(122,44,0),45)
-        };
-        root.Children.Add(waves);
-        var wave2 = new System.Windows.Shapes.Ellipse {
-            Width = 600, Height = 160, HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0,0,-220,-108),
-            Stroke = new SolidColorBrush(Color.FromRgb(255,145,24)), StrokeThickness = 12,
-            Fill = Brushes.Transparent
-        };
-        root.Children.Add(wave2);
-        var main = new Grid { Margin = new Thickness(0) }; root.Children.Add(main);
+        var main = new Grid();
+        root.Children.Add(main);
         main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(43) });
         main.RowDefinitions.Add(new RowDefinition());
         main.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -191,7 +184,7 @@ public sealed class InstallerWindow : Window
         var brand = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12,0,0,0) };
         top.Children.Add(brand);
         brand.Children.Add(new Border { Width = 23, Height = 23, Background = Orange, CornerRadius = new CornerRadius(5), Child = new TextBlock { Text = "N", Foreground = Brushes.Black, FontSize = 16, FontWeight = FontWeights.Black, TextAlignment = TextAlignment.Center } });
-        brand.Children.Add(new TextBlock { Text = Remove ? "  NEXFIS — Desinstalador" : "  NEXFIS — Instalador", FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+        brand.Children.Add(new TextBlock { Text = Remove ? "  NEXFIS — Desinstalador" : "  NEXFIS — Instalador", FontSize = 14, Foreground = Orange, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         var x = new Button { Content = "×", FontSize = 23, Foreground = Brushes.White, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand };
         x.Click += (_,_) => { if(stage != 1) Close(); else MessageBox.Show("Aguarde a operação terminar para fechar.", "NEXFIS"); };
         Grid.SetColumn(x,2); top.Children.Add(x);
@@ -204,13 +197,40 @@ public sealed class InstallerWindow : Window
             Background = Brushes.Transparent,
             Content = stageHost
         };
-        Grid.SetRow(contentScroll,1); main.Children.Add(contentScroll);
-        var footer = new TextBlock { Text = "v1.0.21", Margin = new Thickness(16,0,0,9), FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Bottom };
-        var bottom = new StackPanel { Background = Surface };
-        actionsHost.Margin = new Thickness(24,8,24,0);
-        bottom.Children.Add(actionsHost);
+        var content = new Grid();
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(104) });
+        content.ColumnDefinitions.Add(new ColumnDefinition());
+        Grid.SetRow(content, 1);
+        main.Children.Add(content);
+
+        var wordmark = new TextBlock {
+            Text = "NEXFIS", FontSize = 31, FontWeight = FontWeights.Black,
+            Foreground = Brushes.White, Margin = new Thickness(0,16,0,0),
+            LayoutTransform = new RotateTransform(-90)
+        };
+        var identity = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        identity.Children.Add(IconTile("N", Orange, Brushes.Black, 46));
+        identity.Children.Add(wordmark);
+        brandRail = new Border { Child = identity, BorderThickness = new Thickness(0,0,1,0), BorderBrush = B(67,65,67) };
+        content.Children.Add(brandRail);
+        Grid.SetColumn(contentScroll, 1);
+        content.Children.Add(contentScroll);
+
+        var bottom = new Grid { MinHeight = 54 };
+        bottom.ColumnDefinitions.Add(new ColumnDefinition());
+        bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var footer = new TextBlock {
+            Text = "v1.0.21", FontSize = 12, Foreground = Muted,
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(17,0,0,0)
+        };
         bottom.Children.Add(footer);
-        Grid.SetRow(bottom,2); main.Children.Add(bottom); versionLabel = footer;
+        actionsHost.Margin = new Thickness(10,9,15,9);
+        Grid.SetColumn(actionsHost, 1);
+        bottom.Children.Add(actionsHost);
+        footerBar = new Border { Child = bottom, BorderBrush = B(67,65,67), BorderThickness = new Thickness(0,1,0,0) };
+        Grid.SetRow(footerBar, 2);
+        main.Children.Add(footerBar);
+        versionLabel = footer;
         Closing += (_, e) => { if (stage == 1) e.Cancel = true; };
         RenderWelcome();
         ApplyTheme();
@@ -219,9 +239,8 @@ public sealed class InstallerWindow : Window
     {
         Text = value, FontSize = fontSize, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal,
         Foreground = color ?? Brushes.White, TextWrapping = TextWrapping.Wrap,
-        HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center
+        HorizontalAlignment = HorizontalAlignment.Stretch, TextAlignment = TextAlignment.Left
     };
-    static string IconLabel(string icon, string text) => icon + "   " + text;
     Border IconTile(string glyph, Brush fill, Brush foreground, int size=58) => new() {
         Width=size, Height=size, CornerRadius=new CornerRadius(12), Background=fill,
         Child=new TextBlock { Text=glyph, FontSize=size*0.70, FontWeight=FontWeights.Black,
@@ -239,60 +258,69 @@ public sealed class InstallerWindow : Window
     }
     Button ActionButton(string label, Brush bg, Brush fg)
     {
-        var button = new Button { Content = label, Height = 51, FontSize = 17, FontWeight = FontWeights.SemiBold,
+        var button = new Button { Content = label, Height = 36, FontSize = 14, FontWeight = FontWeights.SemiBold,
             Foreground = fg, Background = bg, BorderThickness = new Thickness(0),
             Cursor = System.Windows.Input.Cursors.Hand };
         StyleButton(button);
+        button.MinWidth = 94;
         return button;
     }
-    StackPanel Body() => new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(48,20,48,24) };
+    StackPanel Body() => new() { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(24,22,24,24) };
     void RenderWelcome()
     {
         stage = 0; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
         var body = Body(); stageHost.Children.Add(body);
-        var logo = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-        logo.Children.Add(IconTile("N",Orange,Brushes.Black));
-        logo.Children.Add(new TextBlock { Text = " NEXFIS", FontSize = 35, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
-        body.Children.Add(logo);
-        var title = Text(Remove ? "Remoção do serviço NEXFIS" : "Instalador do sistema NEXFIS", 22, true);
-        title.Margin = new Thickness(0,22,0,13); body.Children.Add(title);
+        var title = Text(Remove ? "Pronto para desinstalar" : "Pronto para instalar", 23, true, Orange);
+        body.Children.Add(title);
+        body.Children.Add(new Border {
+            Height = 2, Background = B(79,74,71), Margin = new Thickness(0,14,0,16)
+        });
         var description = Text(Remove
-            ? "Remove o serviço do Windows sem apagar os arquivos do sistema, o banco de dados ou o histórico de validações."
-            : "Instala o NEXFIS como serviço do Windows, configura a inicialização automática e mantém o servidor local (porta 4100).", 16, false, Muted);
-        description.LineHeight = 25; body.Children.Add(description);
-        start.Content = Remove ? IconLabel("▤", "Desinstalar NEXFIS") : IconLabel("⬡", "Instalar NEXFIS");
-        start.Height = 53; start.FontSize = 17; start.FontWeight = FontWeights.Bold;
-        start.Background = Remove ? new SolidColorBrush(Color.FromRgb(190,35,43)) : Orange;
-        start.Foreground = Brushes.White; start.BorderThickness = new Thickness(0);
-        start.Margin = new Thickness(0,0,0,6);
-        start.Click -= Execute; start.Click += Execute;
+            ? "Selecione Desinstalar para remover o serviço do Windows."
+            : "Selecione Instalar para configurar o serviço do Windows.", 14, false, Muted);
+        description.Margin = new Thickness(0,0,0,20);
+        body.Children.Add(description);
+        body.Children.Add(InfoLine("✓", "Banco SQLite e histórico preservados", Green));
+        body.Children.Add(InfoLine("•", Remove ? @"Arquivos mantidos em C:\NEXFIS" : "Portal local: http://localhost:4100"));
+
+        var close = ActionButton("Cancelar", B(43,52,65), Brushes.White);
+        close.Margin = new Thickness(0,0,8,0);
+        close.Click += (_,_) => Close();
+        actionsHost.Children.Add(close);
+        start.Content = Remove ? "Desinstalar" : "Instalar";
+        start.Height = 36;
+        start.MinWidth = 118;
+        start.FontSize = 14;
+        start.FontWeight = FontWeights.Bold;
+        start.Background = Orange;
+        start.Foreground = Brushes.Black;
+        start.Click += Execute;
         StyleButton(start);
         actionsHost.Children.Add(start);
-        var close = ActionButton("Cancelar",new SolidColorBrush(Color.FromRgb(39,46,54)),Brushes.White);
-        close.Margin = new Thickness(0,0,0,6); close.Click += (_,_) => Close(); actionsHost.Children.Add(close);
         ApplyTheme();
     }
     void RenderProgress()
     {
         stage = 1; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
-        var body = Body(); body.VerticalAlignment = VerticalAlignment.Top; body.Margin = new Thickness(48,28,48,28);
+        var body = Body();
         stageHost.Children.Add(body);
         headerTitle.Text = Remove ? "Removendo o NEXFIS" : "Instalando o NEXFIS";
-        headerTitle.FontSize = 23; headerTitle.FontWeight = FontWeights.Bold; headerTitle.Foreground = Brushes.White;
+        headerTitle.FontSize = 23; headerTitle.FontWeight = FontWeights.Bold; headerTitle.Foreground = Orange;
         body.Children.Add(headerTitle);
         var sub = Text("Aguarde, o processo pode levar alguns instantes.",15,false,Muted);
         sub.HorizontalAlignment = HorizontalAlignment.Left; sub.TextAlignment = TextAlignment.Left;
         sub.Margin = new Thickness(0,8,0,22); body.Children.Add(sub);
-        steps.Children.Clear(); body.Children.Add(steps);
-        var progressLine = new Grid { Margin = new Thickness(0,29,0,0) };
+        steps.Children.Clear();
+        var progressLine = new Grid { Margin = new Thickness(0,0,0,19) };
         progressLine.ColumnDefinitions.Add(new ColumnDefinition()); progressLine.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(55) });
         body.Children.Add(progressLine);
-        progress.Height = 13; progress.Margin = new Thickness(0,0,0,0);
+        progress.Height = 8; progress.Margin = new Thickness(0,0,0,0);
         progress.Background = new SolidColorBrush(Color.FromRgb(69,74,82)); progress.Foreground = Orange;
         progressLine.Children.Add(progress);
         percentLabel.FontSize = 15; percentLabel.Foreground = Brushes.White;
         percentLabel.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(percentLabel,1); progressLine.Children.Add(percentLabel);
+        body.Children.Add(steps);
         body.Children.Add(MakeLogExpander());
         UpdateProgress(0);
         ApplyTheme();
@@ -320,8 +348,8 @@ public sealed class InstallerWindow : Window
     void RenderComplete(string message, bool success)
     {
         stage = 2; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
-        var body = Body(); body.Margin = new Thickness(43,12,43,20); stageHost.Children.Add(body);
-        var ring = new Border { Width = 72, Height = 72, BorderBrush = success ? Green : Orange, BorderThickness = new Thickness(5), CornerRadius = new CornerRadius(36), HorizontalAlignment = HorizontalAlignment.Center };
+        var body = Body(); stageHost.Children.Add(body);
+        var ring = new Border { Width = 72, Height = 72, BorderBrush = success ? Green : Orange, BorderThickness = new Thickness(5), CornerRadius = new CornerRadius(36), HorizontalAlignment = HorizontalAlignment.Left };
         ring.Child = new TextBlock { Text = success ? "✓" : "!", FontSize = 43, FontWeight = FontWeights.Bold, Foreground = success ? Green : Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         body.Children.Add(ring);
         var title = Text(success ? (Remove ? "Serviço removido!" : "Instalação concluída!") : "Operação não concluída",23,true);
@@ -347,8 +375,8 @@ public sealed class InstallerWindow : Window
         }
         if (success) { info.Child = lines; body.Children.Add(info); }
         body.Children.Add(MakeLogExpander());
-        var finish = ActionButton("Concluir",Orange,Brushes.White);
-        finish.Margin = new Thickness(0,0,0,6); finish.Click += (_,_) => Close(); actionsHost.Children.Add(finish);
+        var finish = ActionButton("Concluir", Orange, Brushes.Black);
+        finish.Click += (_,_) => Close(); actionsHost.Children.Add(finish);
         ApplyTheme();
     }
     void Log(string message)
@@ -445,7 +473,7 @@ public sealed class InstallerWindow : Window
                 VerticalAlignment = VerticalAlignment.Center }
         };
         layout.Children.Add(warning);
-        var title = Text("Remover serviço NEXFIS?", 21, true);
+        var title = Text("Remover serviço NEXFIS?", 21, true, Orange);
         title.Margin = new Thickness(0,15,0,9);
         layout.Children.Add(title);
         var description = Text("O serviço do Windows será removido. O sistema, o banco SQLite e o histórico serão preservados.", 14, false, Muted);
@@ -459,7 +487,7 @@ public sealed class InstallerWindow : Window
         cancelButton.Height = 44; cancelButton.FontSize = 14; cancelButton.Margin = new Thickness(0,0,7,0);
         cancelButton.Click += (_,_) => dialog.Close();
         actions.Children.Add(cancelButton);
-        var confirmButton = ActionButton("Confirmar remoção", new SolidColorBrush(Color.FromRgb(190,35,43)), Brushes.White);
+        var confirmButton = ActionButton("Confirmar remoção", Orange, Brushes.Black);
         confirmButton.Height = 44; confirmButton.FontSize = 14; confirmButton.Margin = new Thickness(7,0,0,0);
         confirmButton.Click += (_,_) => { accepted = true; dialog.Close(); };
         Grid.SetColumn(confirmButton,1); actions.Children.Add(confirmButton);
