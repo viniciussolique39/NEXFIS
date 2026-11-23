@@ -99,7 +99,9 @@ const { chromium } = require(path.join(process.cwd(), 'qa-tools/node_modules/pla
         const card = page.locator('#companyPending details').filter({hasText:'empresa.csv'});
         await card.locator('summary').click();
         const pending = card.locator('form');
-        await pending.locator('select').selectOption('12345678000190:2027-01');
+        await pending.getByLabel('Empresa',{exact:true}).selectOption('12345678000190');
+        await pending.getByLabel('Período',{exact:true}).selectOption('2027-01');
+        await pending.getByRole('button',{name:'Adicionar período'}).click();
         await pending.getByRole('button',{name:'Confirmar vínculo'}).click();
         await page.getByText('Vínculo confirmado.',{exact:true}).waitFor();
         await page.locator('#companyTree button[data-cnpj="12345678000190"][data-period="2027-01"]').click();

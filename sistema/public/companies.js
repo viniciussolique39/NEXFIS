@@ -134,12 +134,12 @@
     function pending() {
         const root = el('companyPending');
         const drafts = new Map([...root.querySelectorAll('details[data-id]')].map(card =>
-            [card.dataset.id,{open:card.open,selected:[...card.querySelector('select').selectedOptions].map(o=>o.value)}]));
+            [card.dataset.id,{open:card.open,selected:[...card.querySelectorAll('[data-link]')].map(o=>o.dataset.link)}]));
         root.replaceChildren();
         el('companyPendingCount').textContent = state.pending.length.toLocaleString('pt-BR');
         if (!state.pending.length) { root.textContent = 'Nenhum relatório a classificar.'; return; }
-        const periods = state.periods.map(x=>[x.cnpj+':'+x.period,
-            (state.companies.find(c=>c.cnpj===x.cnpj)?.name || x.cnpj)+' · '+x.cnpj+' · '+x.period]);
+        const known = new Map(state.periods.map(({cnpj,period})=>[cnpj+':'+period,
+            (state.companies.find(company=>company.cnpj===cnpj)?.name || cnpj)+' · '+monthName(period)+' de '+period.slice(0,4)]));
         for (const report of state.pending) {
             const card = document.createElement('details');
             card.className = 'company-report-card';
@@ -153,32 +153,71 @@
             date.textContent = when(report.data);
             summary.append(title,date);
             const form = document.createElement('form');
-            const label = document.createElement('label');
-            label.textContent = 'Empresa e período';
-            const select = document.createElement('select');
-            select.multiple = true;
-            select.required = true;
-            options(select,periods);
-            for (const option of select.options) option.selected = Boolean(draft?.selected.includes(option.value));
-            label.append(select);
+            const fields = document.createElement('div');
+            fields.className = 'company-link-fields';
+            const company = document.createElement('select');
+            const period = document.createElement('select');
+            options(company,[['','Selecione'],...state.companies.map(item=>[item.cnpj,item.name])]);
+            for (const option of company.options) option.title = option.value;
+            const chosen = new Set((draft?.selected || []).filter(value=>known.has(value)));
+            const list = document.createElement('ul');
+            list.className = 'company-link-list';
+            const add = document.createElement('button');
+            add.type='button';
+            add.className='outline';
+            add.textContent='Adicionar período';
             const button = document.createElement('button');
-            button.className = 'outline';
+            button.className = 'outline company-confirm-link';
             button.textContent = 'Confirmar vínculo';
-            button.disabled = !select.selectedOptions.length;
-            select.onchange = () => { button.disabled = !select.selectedOptions.length; };
+            function updateChoices() {
+                options(period,[['','Selecione'],...state.periods.filter(item=>item.cnpj===company.value)
+                    .map(item=>[item.period,monthName(item.period)+' de '+item.period.slice(0,4)])]);
+                period.disabled=!company.value;
+                add.disabled=!period.value || chosen.has(company.value+':'+period.value);
+            }
+            function updateList() {
+                list.replaceChildren();
+                for (const value of chosen) {
+                    const li=document.createElement('li');
+                    li.dataset.link=value;
+                    li.textContent=known.get(value)+' ';
+                    const remove=document.createElement('button');
+                    remove.type='button';
+                    remove.className='outline';
+                    remove.textContent='Remover';
+                    remove.onclick=()=>{chosen.delete(value);updateList();};
+                    li.append(remove);
+                    list.append(li);
+                }
+                list.hidden=!chosen.size;
+                button.disabled=!chosen.size;
+                add.disabled=!period.value || chosen.has(company.value+':'+period.value);
+            }
+            for (const [text,select] of [['Empresa',company],['Período',period]]) {
+                const label=document.createElement('label');
+                label.textContent=text;
+                label.append(select);
+                fields.append(label);
+            }
+            company.onchange=updateChoices;
+            period.onchange=()=>{add.disabled=!period.value || chosen.has(company.value+':'+period.value);};
+            add.onclick=()=>{if (known.has(company.value+':'+period.value)) chosen.add(company.value+':'+period.value);updateList();};
+            fields.append(add);
             const actions = document.createElement('div');
             actions.className = 'company-report-actions';
             actions.append(button);
             if (report.available) actions.insertAdjacentHTML('beforeend',download('relatorio',report.id));
-            form.append(label,actions);
+            form.append(fields,list,actions);
             card.append(summary,form);
+            updateChoices();
+            updateList();
             form.onsubmit = async event => {
                 event.preventDefault();
                 button.disabled = true;
                 try {
                     await request('/api/empresas/relatorio/'+encodeURIComponent(report.id),{
                         method:'POST',headers:{'Content-Type':'application/json'},
-                        body:JSON.stringify({periodos:[...select.selectedOptions].map(option=>option.value)})
+                        body:JSON.stringify({periodos:[...chosen]})
                     });
                     await load();
                     status.textContent = 'Vínculo confirmado.';
