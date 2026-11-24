@@ -146,6 +146,7 @@ public sealed class InstallerWindow : Window
     void ToggleTheme() { lightMode = !lightMode; ApplyTheme(); }
     readonly StringBuilder sessionLog = new();
     TextBlock? currentLogViewer;
+    ScrollViewer? liveLogScroll;
     Expander MakeLogExpander()
     {
         currentLogViewer = new TextBlock {
@@ -161,7 +162,7 @@ public sealed class InstallerWindow : Window
         expander.Collapsed += (_,_) => { expander.Header = "Ver detalhes"; };
         return expander;
     }
-    readonly string[] installSteps = { "Verificando pré-requisitos", "Copiando arquivos do sistema", "Verificando dependências locais", "Registrando o serviço do Windows", "Iniciando o serviço" };
+    readonly string[] installSteps = { "Validação do ambiente", "Banco de dados", "Cópia de segurança", "Preparação dos dados", "Instalação do sistema" };
     readonly string[] removeSteps = { "Localizando o serviço do NEXFIS", "Parando o serviço do NEXFIS", "Removendo o registro do serviço", "Verificando a remoção" };
     static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(190,198,207));
     static readonly Brush Green = new SolidColorBrush(Color.FromRgb(28,188,83));
@@ -365,12 +366,10 @@ public sealed class InstallerWindow : Window
         stage = 1; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
         var body = Body();
         stageHost.Children.Add(body);
-        headerTitle.Text = Remove ? "Removendo o NEXFIS" : "Instalando o NEXFIS";
+        headerTitle.Text = Remove ? "Removendo o NEXFIS" : "Etapa 1 de 5 — Validação do ambiente";
         headerTitle.FontSize = 23; headerTitle.FontWeight = FontWeights.Bold; headerTitle.Foreground = Orange;
+        headerTitle.Margin = new Thickness(0,0,0,14);
         body.Children.Add(headerTitle);
-        var sub = Text("Aguarde, o processo pode levar alguns instantes.",15,false,Muted);
-        sub.HorizontalAlignment = HorizontalAlignment.Left; sub.TextAlignment = TextAlignment.Left;
-        sub.Margin = new Thickness(0,8,0,22); body.Children.Add(sub);
         steps.Children.Clear();
         var progressLine = new Grid { Margin = new Thickness(0,0,0,19) };
         progressLine.ColumnDefinitions.Add(new ColumnDefinition()); progressLine.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(55) });
@@ -381,8 +380,30 @@ public sealed class InstallerWindow : Window
         percentLabel.FontSize = 15; percentLabel.Foreground = Brushes.White;
         percentLabel.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(percentLabel,1); progressLine.Children.Add(percentLabel);
-        body.Children.Add(steps);
-        body.Children.Add(MakeLogExpander());
+        if (Remove)
+        {
+            body.Children.Add(steps);
+            body.Children.Add(MakeLogExpander());
+        }
+        else
+        {
+            status.TextWrapping = TextWrapping.Wrap;
+            status.Margin = new Thickness(0,0,0,12);
+            body.Children.Add(status);
+            currentLogViewer = new TextBlock {
+                TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"),
+                FontSize = 12, Padding = new Thickness(10)
+            };
+            liveLogScroll = new ScrollViewer {
+                Content = currentLogViewer, MaxHeight = 270,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            };
+            body.Children.Add(liveLogScroll);
+            actionsHost.Children.Add(new TextBlock {
+                Text = "Operação em andamento", Foreground = SecondaryInk,
+                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0,8,0,8)
+            });
+        }
         UpdateProgress(0);
         ApplyTheme();
     }
@@ -390,8 +411,9 @@ public sealed class InstallerWindow : Window
     {
         if(stage != 1) return;
         progress.Value = pct; percentLabel.Text = pct + "%";
+        if (!Remove) return;
         steps.Children.Clear();
-        var labels = Remove ? removeSteps : installSteps;
+        var labels = removeSteps;
         int active = pct < 20 ? 0 : pct < 40 ? 1 : pct < 60 ? 2 : pct < 78 ? 3 : labels.Length - 1;
         for(int i=0;i<labels.Length;i++)
         {
@@ -408,6 +430,7 @@ public sealed class InstallerWindow : Window
     }
     void RenderComplete(string message, bool success)
     {
+        liveLogScroll = null;
         stage = 2; stageHost.Children.Clear(); actionsHost.Children.Clear(); contentScroll.ScrollToTop();
         var body = Body(); stageHost.Children.Add(body);
         var ring = new Border { Width = 72, Height = 72, BorderBrush = success ? Green : Orange, BorderThickness = new Thickness(5), CornerRadius = new CornerRadius(36), HorizontalAlignment = HorizontalAlignment.Left };
@@ -449,9 +472,28 @@ public sealed class InstallerWindow : Window
         Dispatcher.Invoke(() => {
             sessionLog.AppendLine(entry);
             if(currentLogViewer != null) { currentLogViewer.Text = sessionLog.ToString(); }
+            liveLogScroll?.ScrollToEnd();
         });
     }
     void Set(string message, int pct, string extra = "") { Dispatcher.Invoke(() => { status.Text = message; detail.Text = extra; UpdateProgress(pct); if(pct == 100) RenderComplete(extra.Length > 0 ? extra : message, true); }); Log(message + " " + extra); }
+    void Phase(int number, string message)
+    {
+        Dispatcher.Invoke(() => {
+            headerTitle.Text = $"Etapa {number} de {installSteps.Length} — {installSteps[number - 1]}";
+            status.Foreground = SecondaryInk;
+        });
+        Log($"Etapa {number} de {installSteps.Length} — {installSteps[number - 1]}");
+        Set(message, number * 20 - 10);
+    }
+
+    async Task BackupDatabase(string database, string node, string backup, string workingDirectory)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+        var result = await Run(node, $"-e \"const d=new (require('node:sqlite').DatabaseSync)(process.argv[1]);d.prepare('VACUUM INTO ?').run(process.argv[2]);d.close()\" \"{database}\" \"{backup}\"", workingDirectory);
+        if (result.Code != 0 || !File.Exists(backup))
+            throw new IOException("Não foi possível fazer o backup SQLite. " + result.Output);
+        Log("Backup SQLite concluído: " + backup);
+    }
     static async Task<(int Code,string Output)> Run(string cmd, string args, string dir, string? dataDirectory = null)
     {
         var psi = new ProcessStartInfo(cmd,args) { WorkingDirectory = dir, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -676,29 +718,26 @@ public sealed class InstallerWindow : Window
         bool stopped = false;
         try
         {
-            Set("Preparando os arquivos da atualização...",25);
+            Set("Preparando os arquivos da atualização...",15);
             await Task.Run(() => {
                 foreach (var name in files) File.Copy(Path.Combine(sourceSystem,name),Path.Combine(staged,name));
                 foreach (var name in directories) Copy(Path.Combine(sourceSystem,name),Path.Combine(staged,name));
             });
-            Set("Parando o serviço para fazer o backup...",45);
+            Phase(2,"Localizando o banco e parando o serviço do Windows.");
             await StopService(service);
             stopped = true;
             var database = Path.Combine(Directory.Exists(data) ? data : destinationData,"NEXFIS.db");
+            Phase(3,"Criando uma cópia de segurança antes da atualização.");
             if (File.Exists(database))
-            {
-                var node = Path.Combine(Source,"runtime","node.exe");
-                var backup = Path.Combine(root,"NEXFIS.db");
-                var result = await Run(node, $"-e \"const d=new (require('node:sqlite').DatabaseSync)(process.argv[1]);d.prepare('VACUUM INTO ?').run(process.argv[2]);d.close()\" \"{database}\" \"{backup}\"", installed);
-                if (result.Code != 0 || !File.Exists(backup)) throw new IOException("Não foi possível fazer o backup SQLite. " + result.Output);
-            }
+                await BackupDatabase(database, Path.Combine(Source,"runtime","node.exe"), Path.Combine(root,"NEXFIS.db"), installed);
+            else Log("Nenhum banco SQLite existente para copiar.");
+            Phase(4,"Preparando o diretório de dados e aplicando os arquivos da atualização.");
             if (IsLegacyData(data))
             {
                 migrated = MoveLegacyData(data, destinationData);
                 SaveDataConfig(wrapper, config, destinationData);
                 configChanged = true;
             }
-            Set("Atualizando a instalação...",65);
             foreach (var name in files.Concat(directories))
             {
                 var destination = Path.Combine(installed,name);
@@ -710,9 +749,10 @@ public sealed class InstallerWindow : Window
                 moved.Push((destination,saved,exists));
                 move(Path.Combine(staged,name),destination);
             }
+            Phase(5,"Iniciando o serviço e verificando o portal em localhost:4100.");
             var startResult = await Run("sc.exe", $"start \"{service}\"", Environment.SystemDirectory);
             if (startResult.Code != 0) throw new InvalidOperationException(startResult.Output);
-            Set("Conferindo o portal atualizado...",85);
+            Set("Conferindo o portal atualizado...",95);
             await WaitForPortal("1.0.26");
             if (migrated) RemoveEmptyLegacyRoot();
             Set("NEXFIS atualizado com sucesso.",100,"Backup anterior: " + root);
@@ -766,7 +806,7 @@ public sealed class InstallerWindow : Window
                 else Set("Serviço removido com sucesso! Dados preservados.",100);
                 return;
             }
-            Set("Verificando instalação...",10);
+            Phase(1,"Verificando a instalação e os arquivos do pacote.");
             var existingServer = Path.Combine(Dest,"sistema","server.js");
             var sourceServer = Path.Combine(Source,"sistema","server.js");
             var existingService = await Service();
@@ -784,7 +824,7 @@ public sealed class InstallerWindow : Window
                 var existingInstaller = Path.Combine(Dest,"sistema","windows-service","install.js");
                 if(!File.Exists(existingPackage) || !File.Exists(existingInstaller))
                     throw new InvalidOperationException("A pasta C:\\NEXFIS contém arquivos incompletos. Nenhum dado foi alterado.");
-                Set("Arquivos existentes identificados. Preservando a instalação...",25);
+                Log("Arquivos existentes identificados.");
                 Log("Instalação reaproveitada em C:\\NEXFIS; cópia de arquivos ignorada.");
             }
             else
@@ -793,19 +833,19 @@ public sealed class InstallerWindow : Window
                     throw new FileNotFoundException("Não encontrei sistema\\server.js no pacote nem em C:\\NEXFIS. Extraia o pacote completo.");
                 if(Directory.Exists(Dest) && Directory.EnumerateFileSystemEntries(Dest).Any())
                     throw new InvalidOperationException("A pasta C:\\NEXFIS contém arquivos não reconhecidos. Por segurança, nenhum arquivo foi sobrescrito.");
-                Set("Copiando arquivos...",25);
-                await Task.Run(CopyNewInstallation);
+                Set("Pacote localizado. Verificando dependências.",15);
             }
-            Set("Verificando dependências locais...",55);
             var system = Path.Combine(Dest, "sistema");
-            var localNode = Path.Combine(Dest, "runtime", "node.exe");
+            var reusing = File.Exists(existingServer);
+            var dependencySystem = reusing ? system : Path.Combine(Source, "sistema");
+            var localNode = Path.Combine(reusing ? Dest : Source, "runtime", "node.exe");
             // Earlier installations can continue using their existing Node.js.
             var node = File.Exists(localNode) ? localNode : "node.exe";
-            if (!File.Exists(Path.Combine(system, "node_modules", "node-windows", "package.json")))
+            if (!File.Exists(Path.Combine(dependencySystem, "node_modules", "node-windows", "package.json")))
                 throw new InvalidOperationException("As dependências da instalação existente não foram encontradas.");
-            var check = await Run(node, "-e \"require('node:sqlite')\"", system);
+            var check = await Run(node, "-e \"require('node:sqlite')\"", dependencySystem);
             if (check.Code != 0) throw new InvalidOperationException("O NEXFIS precisa de Node.js 22.13 ou superior.");
-            Set("Registrando serviço...",70);
+            Phase(2,"Localizando o diretório de dados e verificando se há um banco existente.");
             var wrapper = Path.Combine(system, "daemon", "nexfis.exe");
             var wrapperConfig = Path.ChangeExtension(wrapper, ".xml");
             // A previous removal unregisters the service but retains its
@@ -817,6 +857,16 @@ public sealed class InstallerWindow : Window
                 defaultData = Path.TrimEndingDirectorySeparator(Path.GetFullPath(customData, system));
             var data = ConfiguredData(registeredConfig, system, defaultData);
             var target = IsLegacyData(data) ? DataPath("NEXFIS") : data;
+            var database = Path.Combine(Directory.Exists(data) ? data : target, "NEXFIS.db");
+            Phase(3,"Verificando se a instalação precisa de uma cópia de segurança.");
+            if (File.Exists(database))
+            {
+                var backupDirectory = Path.Combine(reusing ? Dest : Path.GetDirectoryName(DataPath("NEXFIS"))!,"backups","instalacao-" + Guid.NewGuid().ToString("N"));
+                await BackupDatabase(database, node, Path.Combine(backupDirectory,"NEXFIS.db"), dependencySystem);
+            }
+            else Log("Nenhum banco SQLite existente para copiar.");
+            Phase(4,"Preparando os dados e os arquivos do NEXFIS.");
+            if (!reusing) await Task.Run(CopyNewInstallation);
             var migrated = MoveLegacyData(data, target);
             try
             {
@@ -827,6 +877,8 @@ public sealed class InstallerWindow : Window
                 if (migrated) Directory.Move(target, data);
                 throw;
             }
+            Phase(5,"Registrando o serviço e verificando o portal em localhost:4100.");
+            if (!reusing) node = Path.Combine(Dest,"runtime","node.exe");
             var install = registeredConfig != null
                 ? await Run(wrapper, "install", Path.GetDirectoryName(wrapper)!)
                 : await Run(node, @"windows-service\install.js", system, target);
@@ -839,7 +891,7 @@ public sealed class InstallerWindow : Window
             var config = await Run("sc.exe", $"config \"{service}\" start= auto", Dest);
             Log(config.Output);
             if (config.Code != 0) throw new InvalidOperationException("Falha ao configurar a inicialização automática.");
-            Set("Verificando servidor...",85);
+            Set("Verificando servidor...",95);
             Log((await Run("sc.exe",$"start \"{service}\"",Dest)).Output);
             using var http=new HttpClient { Timeout=TimeSpan.FromSeconds(3) };
             bool healthy=false;
