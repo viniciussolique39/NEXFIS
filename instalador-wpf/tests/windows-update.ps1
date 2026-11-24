@@ -73,6 +73,19 @@ try {
     [IO.File]::WriteAllText($server,$original.Replace("const BUILD = '1.0.26'","const BUILD = '1.0.25'"))
     Invoke-Installer 'Instalar' 'Instalação concluída'
     Get-Health '1.0.25'
+    $service = Get-Service -Name 'nexfis.exe','nexfisexe.exe','NEXFIS' -ErrorAction SilentlyContinue | Select-Object -First 1
+    Stop-Service -Name $service.Name
+    $legacy = Join-Path $env:ProgramData 'XML Validator/data'
+    $current = Join-Path $env:ProgramData 'NEXFIS/data'
+    New-Item -ItemType Directory (Split-Path $legacy) -Force | Out-Null
+    Move-Item -LiteralPath $fixtureData -Destination $legacy
+    $configFile = Get-ChildItem 'C:/NEXFIS/sistema/daemon' -Filter '*.xml' | Where-Object Name -in @('nexfis.xml','nexfisexe.xml') | Select-Object -First 1
+    [xml]$config = Get-Content $configFile.FullName
+    ($config.service.env | Where-Object name -eq 'XML_VALIDATOR_DATA_DIR').SetAttribute('value',$legacy)
+    $config.Save($configFile.FullName)
+    $env:XML_VALIDATOR_DATA_DIR = $legacy
+    Start-Service -Name $service.Name
+    Get-Health '1.0.25'
     $fixture = @'
 const store = require("C:/NEXFIS/sistema/lib/sqlite-store").openStore(process.env.XML_VALIDATOR_DATA_DIR);
 store.putValidation({id:"301f2f28-a156-4d7a-b916-2c172af5f292",data:new Date().toISOString(),usuario:"Teste de atualização",resumo:{total:1,ok:1},results:[{status:"VALIDADO",numero:"123",serie:"1",valor:10}]});
@@ -86,6 +99,7 @@ store.db.close();
     Invoke-Installer 'Atualizar' 'A versão anterior voltou a funcionar'
     Get-Health '1.0.25'
     Assert-History
+    if (!(Test-Path (Join-Path $legacy 'NEXFIS.db'))) { throw 'A reversão deveria restaurar a pasta antiga.' }
     $backup = Get-ChildItem 'C:/NEXFIS/backups' -Filter 'NEXFIS.db' -Recurse | Select-Object -First 1
     if (!$backup) { throw 'Backup de atualização ausente.' }
     & node -e 'const db=new (require("node:sqlite").DatabaseSync)(process.argv[1],{readOnly:true}); if(db.prepare("PRAGMA integrity_check").get().integrity_check!=="ok" || db.prepare("SELECT COUNT(*) AS n FROM validacoes").get().n!==1)process.exit(1);' $backup.FullName
@@ -95,6 +109,7 @@ store.db.close();
     Invoke-Installer 'Atualizar' 'Instalação concluída'
     Get-Health '1.0.26'
     Assert-History
+    if (!(Test-Path (Join-Path $current 'NEXFIS.db')) -or (Test-Path $legacy)) { throw 'O banco não foi migrado para ProgramData/NEXFIS.' }
     $service = Get-Service -Name 'nexfis.exe','nexfisexe.exe','NEXFIS' -ErrorAction SilentlyContinue | Select-Object -First 1
     if (!$service) { throw 'Serviço NEXFIS não encontrado após a atualização.' }
     Stop-Service -Name $service.Name

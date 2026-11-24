@@ -7,7 +7,7 @@ const svc = new Service({
   description: 'NEXFIS - Plataforma de Validacao Fiscal | Portal e processamento local de documentos fiscais (porta 4100)',
   script: path.resolve(__dirname, '..', 'server.js'),
   workingDirectory: path.resolve(__dirname, '..'),
-  env: [{ name: 'PORT', value: '4100' }, { name: 'XML_VALIDATOR_DATA_DIR', value: process.env.XML_VALIDATOR_DATA_DIR || path.join(process.env.PROGRAMDATA || path.resolve(__dirname, '..'), 'XML Validator', 'data') }],
+  env: [{ name: 'PORT', value: '4100' }, { name: 'XML_VALIDATOR_DATA_DIR', value: process.env.XML_VALIDATOR_DATA_DIR || path.join(process.env.PROGRAMDATA || path.resolve(__dirname, '..'), 'NEXFIS', 'data') }],
   wait: 2, grow: 0.5, maxRestarts: 10
 });
 let finished = false;

@@ -26,7 +26,7 @@ function criticalLog(type, error) { console.error(`[${new Date().toISOString()}]
 process.on('unhandledRejection', e => criticalLog('UNHANDLED_REJECTION', e));
 process.on('uncaughtException', e => { criticalLog('UNCAUGHT_EXCEPTION', e); process.exitCode = 1; serverInstance?.close(() => process.exit(1)); setTimeout(() => process.exit(1), 3000).unref(); });
 let serverInstance;
-const DATA = process.env.XML_VALIDATOR_DATA_DIR || (process.platform === 'win32' && process.env.PROGRAMDATA ? path.join(process.env.PROGRAMDATA, 'XML Validator', 'data') : path.join(__dirname, 'data'));
+const DATA = process.env.XML_VALIDATOR_DATA_DIR || (process.platform === 'win32' && process.env.PROGRAMDATA ? path.join(process.env.PROGRAMDATA, 'NEXFIS', 'data') : path.join(__dirname, 'data'));
 fs.mkdirSync(DATA, { recursive: true });
 const store = require('./lib/sqlite-store').openStore(DATA);
 const historyFile = path.join(DATA, 'historico.json');

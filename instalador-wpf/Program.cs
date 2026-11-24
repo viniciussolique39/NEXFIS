@@ -452,9 +452,10 @@ public sealed class InstallerWindow : Window
         });
     }
     void Set(string message, int pct, string extra = "") { Dispatcher.Invoke(() => { status.Text = message; detail.Text = extra; UpdateProgress(pct); if(pct == 100) RenderComplete(extra.Length > 0 ? extra : message, true); }); Log(message + " " + extra); }
-    static async Task<(int Code,string Output)> Run(string cmd, string args, string dir)
+    static async Task<(int Code,string Output)> Run(string cmd, string args, string dir, string? dataDirectory = null)
     {
         var psi = new ProcessStartInfo(cmd,args) { WorkingDirectory = dir, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        if (dataDirectory != null) psi.Environment["XML_VALIDATOR_DATA_DIR"] = dataDirectory;
         using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Falha ao iniciar " + cmd);
         var stdout = proc.StandardOutput.ReadToEndAsync(); var stderr = proc.StandardError.ReadToEndAsync();
         await proc.WaitForExitAsync(); return (proc.ExitCode, (await stdout) + "\n" + (await stderr));
@@ -595,6 +596,60 @@ public sealed class InstallerWindow : Window
         throw new InvalidOperationException("O portal não respondeu com a versão esperada na porta 4100.");
     }
 
+    static string DataPath(string product) =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), product, "data");
+
+    static string ConfiguredData(XDocument? config, string installed, string fallback)
+    {
+        var value = config?.Descendants("env")
+            .FirstOrDefault(e => (string?)e.Attribute("name") == "XML_VALIDATOR_DATA_DIR")?.Attribute("value")?.Value;
+        return string.IsNullOrWhiteSpace(value) ? fallback : Path.TrimEndingDirectorySeparator(Path.GetFullPath(value, installed));
+    }
+
+    static bool IsLegacyData(string data) =>
+        string.Equals(data, DataPath("XML Validator"), StringComparison.OrdinalIgnoreCase);
+
+    static bool MoveLegacyData(string data, string destination)
+    {
+        if (!IsLegacyData(data) || !Directory.Exists(data)) return false;
+        if (Directory.Exists(destination))
+        {
+            if (Directory.EnumerateFileSystemEntries(destination).Any())
+                throw new IOException("Há dados nas pastas XML Validator e NEXFIS. O instalador preservou as duas pastas e não pode escolher qual banco usar.");
+            Directory.Delete(destination);
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        Directory.Move(data, destination);
+        return true;
+    }
+
+    static void SaveDataConfig(string wrapper, XDocument config, string data)
+    {
+        var env = config.Descendants("env")
+            .FirstOrDefault(e => (string?)e.Attribute("name") == "XML_VALIDATOR_DATA_DIR");
+        if (env == null)
+        {
+            env = new XElement("env", new XAttribute("name", "XML_VALIDATOR_DATA_DIR"));
+            config.Root!.Add(env);
+        }
+        env.SetAttributeValue("value", data);
+        var temporary = wrapper + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            config.Save(temporary);
+            File.Move(temporary, wrapper, true);
+        }
+        finally { File.Delete(temporary); }
+    }
+
+    void RemoveEmptyLegacyRoot()
+    {
+        var root = Path.GetDirectoryName(DataPath("XML Validator"))!;
+        try { Directory.Delete(root); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { Log("A pasta antiga não pôde ser removida."); }
+    }
+
     async Task UpdateExisting(string service)
     {
         var sourceSystem = Path.Combine(Source, "sistema");
@@ -605,11 +660,11 @@ public sealed class InstallerWindow : Window
         if (!File.Exists(wrapper))
             throw new InvalidOperationException("A configuração do serviço NEXFIS não foi encontrada.");
         var config = XDocument.Load(wrapper);
-        var data = config.Descendants("env")
-            .FirstOrDefault(e => (string?)e.Attribute("name") == "XML_VALIDATOR_DATA_DIR")?.Attribute("value")?.Value;
-        if (string.IsNullOrWhiteSpace(data))
-            data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "XML Validator", "data");
-        if (!Path.IsPathFullyQualified(data)) data = Path.GetFullPath(data, installed);
+        var data = ConfiguredData(config, installed, DataPath("XML Validator"));
+        var destinationData = IsLegacyData(data) ? DataPath("NEXFIS") : data;
+        var originalConfig = File.ReadAllBytes(wrapper);
+        bool migrated = false;
+        bool configChanged = false;
         var root = Path.Combine(Dest, "backups", "atualizacao-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
         var staged = Path.Combine(root, "novo");
         var previous = Path.Combine(root, "anterior");
@@ -629,13 +684,19 @@ public sealed class InstallerWindow : Window
             Set("Parando o serviço para fazer o backup...",45);
             await StopService(service);
             stopped = true;
-            var database = Path.Combine(data,"NEXFIS.db");
+            var database = Path.Combine(Directory.Exists(data) ? data : destinationData,"NEXFIS.db");
             if (File.Exists(database))
             {
                 var node = Path.Combine(Source,"runtime","node.exe");
                 var backup = Path.Combine(root,"NEXFIS.db");
                 var result = await Run(node, $"-e \"const d=new (require('node:sqlite').DatabaseSync)(process.argv[1]);d.prepare('VACUUM INTO ?').run(process.argv[2]);d.close()\" \"{database}\" \"{backup}\"", installed);
                 if (result.Code != 0 || !File.Exists(backup)) throw new IOException("Não foi possível fazer o backup SQLite. " + result.Output);
+            }
+            if (IsLegacyData(data))
+            {
+                migrated = MoveLegacyData(data, destinationData);
+                SaveDataConfig(wrapper, config, destinationData);
+                configChanged = true;
             }
             Set("Atualizando a instalação...",65);
             foreach (var name in files.Concat(directories))
@@ -653,6 +714,7 @@ public sealed class InstallerWindow : Window
             if (startResult.Code != 0) throw new InvalidOperationException(startResult.Output);
             Set("Conferindo o portal atualizado...",85);
             await WaitForPortal("1.0.26");
+            if (migrated) RemoveEmptyLegacyRoot();
             Set("NEXFIS atualizado com sucesso.",100,"Backup anterior: " + root);
         }
         catch
@@ -670,6 +732,8 @@ public sealed class InstallerWindow : Window
                         else File.Move(entry.Previous,entry.Destination);
                     }
                 }
+                if (migrated) Directory.Move(destinationData, data);
+                if (configChanged) File.WriteAllBytes(wrapper, originalConfig);
                 var restart = await Run("sc.exe", $"start \"{service}\"", Environment.SystemDirectory);
                 if (restart.Code != 0) throw new InvalidOperationException("Falha ao reiniciar a versão anterior. Backup: " + root + " " + restart.Output);
                 await WaitForPortal();
@@ -746,9 +810,27 @@ public sealed class InstallerWindow : Window
             var wrapperConfig = Path.ChangeExtension(wrapper, ".xml");
             // A previous removal unregisters the service but retains its
             // WinSW configuration, including the data path and Node executable.
-            var install = File.Exists(wrapper) && File.Exists(wrapperConfig)
+            var registeredConfig = File.Exists(wrapper) && File.Exists(wrapperConfig) ? XDocument.Load(wrapperConfig) : null;
+            var defaultData = Directory.Exists(DataPath("XML Validator")) ? DataPath("XML Validator") : DataPath("NEXFIS");
+            var customData = Environment.GetEnvironmentVariable("XML_VALIDATOR_DATA_DIR");
+            if (!string.IsNullOrWhiteSpace(customData) && registeredConfig == null)
+                defaultData = Path.TrimEndingDirectorySeparator(Path.GetFullPath(customData, system));
+            var data = ConfiguredData(registeredConfig, system, defaultData);
+            var target = IsLegacyData(data) ? DataPath("NEXFIS") : data;
+            var migrated = MoveLegacyData(data, target);
+            try
+            {
+                if (registeredConfig != null && IsLegacyData(data)) SaveDataConfig(wrapperConfig, registeredConfig, target);
+            }
+            catch
+            {
+                if (migrated) Directory.Move(target, data);
+                throw;
+            }
+            var install = registeredConfig != null
                 ? await Run(wrapper, "install", Path.GetDirectoryName(wrapper)!)
-                : await Run(node, @"windows-service\install.js", system);
+                : await Run(node, @"windows-service\install.js", system, target);
+            if (migrated && install.Code == 0) RemoveEmptyLegacyRoot();
             Log(install.Output);
             if (install.Code != 0) throw new InvalidOperationException("Falha ao registrar o serviço do Windows.");
             string? service=null;
