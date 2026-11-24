@@ -2786,3 +2786,22 @@ html[data-theme="light"] .nexfis-responsible{background:#fff;color:#26332d}
   font: inherit;
   resize: none;
 }
+
+/* Contraste dos textos e estados no tema claro. */
+html[data-theme="light"] #dashboard :is(.nexfis-welcome p, .cumulative-note),
+html[data-theme="light"] #validacao #message,
+html[data-theme="light"] #validacao :is(.results .stat span, .financial-card span, .financial-card small) {
+  color: #41576b;
+}
+html[data-theme="light"] #validacao .finance-badge {
+  background: #e7eef5;
+  color: #29455f;
+}
+html[data-theme="light"] #validacao .finance-badge.finance-ok {
+  background: #def3e9;
+  color: #176042;
+}
+html[data-theme="light"] #validacao .finance-badge.finance-warn {
+  background: #fff0cf;
+  color: #654000;
+}
