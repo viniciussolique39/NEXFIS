@@ -117,7 +117,9 @@ store.db.close();
     & sc.exe delete $service.Name
     if ($LASTEXITCODE) { throw 'Falha ao remover o serviço de teste.' }
     if (!(Test-Path 'C:/NEXFIS/sistema/server.js')) { throw 'Arquivos deveriam permanecer após a remoção do serviço.' }
-    Invoke-Installer 'Instalar' ''
+    Invoke-Installer 'Instalar' 'Instalação concluída'
+    Get-Health '1.0.26'
+    Assert-History
     Write-Host 'Windows: instalação limpa, atualização, reversão, serviço parado e remoção com arquivos preservados verificados.'
 } finally {
     [IO.File]::WriteAllText($server,$original)
