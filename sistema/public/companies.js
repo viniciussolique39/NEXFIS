@@ -3,6 +3,7 @@
     const state = { companies:[],periods:[],pending:[],tab:'xmls',request:0 };
     const tree = el('companyTree'), search = el('companySearch');
     const pendingNav = el('companyPendingNav');
+    const details = el('companyDetails'), detailsToggle = el('companyDetailsToggle');
     let selection, showingPending = false;
     const status = el('companyStatus'), content = el('companyContent');
     const monthName = period => new Date(period+'-01T12:00:00Z').toLocaleDateString('pt-BR',{month:'long',timeZone:'UTC'});
@@ -36,6 +37,13 @@
     }
     const headings = {xmls:['NF / série','Emissão','Situação','Arquivo'],
         reports:['Relatório','Validação','Arquivo'],history:['Validado em','Relatório','Situação no mês','Ações']};
+    function setDetails(open) {
+        details.hidden = !open;
+        detailsToggle.setAttribute('aria-expanded', String(open));
+        detailsToggle.textContent = open ? 'Ocultar detalhes' : 'Mais detalhes';
+        if (open) render();
+        else content.replaceChildren();
+    }
     function render() {
         for (const button of document.querySelectorAll('[data-company-tab]'))
             button.setAttribute('aria-pressed',String(button.dataset.companyTab===state.tab));
@@ -47,6 +55,7 @@
             .some(value=>String(value || '').toLocaleLowerCase('pt-BR').includes(term)));
         el('companyCounts').textContent = rows.length.toLocaleString('pt-BR')+' de '+data[state.tab].length.toLocaleString('pt-BR')+
             ' · '+data.xmls.length+' XMLs · '+data.reports.length+' relatórios · '+data.history.length+' validações';
+        if (details.hidden) return;
         if (state.tab === 'xmls') content.innerHTML = table(headings.xmls,
             rows.map(x=>[esc(x.numero+' / '+x.serie),esc(emission(x.emissao)),esc(x.situacao),x.available?download('xml',x.hash):originalUnavailable]));
         if (state.tab === 'reports') content.innerHTML = table(headings.reports,
@@ -98,11 +107,11 @@
         tree.replaceChildren();
         for (const company of state.companies) {
             const periods=state.periods.filter(x=>x.cnpj===company.cnpj).map(x=>x.period).sort().reverse();
-            const group=folder(company.name,company.cnpj,opened.has(company.cnpj)||company.cnpj===selection?.cnpj);
+            const group=folder(company.name,company.cnpj,opened.has(company.cnpj));
             const years=[...new Set(periods.map(period=>period.slice(0,4)))];
             for (const year of years) {
                 const key=company.cnpj+':'+year;
-                const yearGroup=folder(year,key,opened.has(key)||(company.cnpj===selection?.cnpj && selection.period.startsWith(year+'-')));
+                const yearGroup=folder(year,key,opened.has(key));
                 for (const period of periods.filter(value=>value.startsWith(year+'-'))) {
                     const button=document.createElement('button');
                     button.type='button';
@@ -130,13 +139,16 @@
     async function openPeriod() {
         const token=++state.request;
         state.view=null;
+        detailsToggle.disabled=true;
+        content.replaceChildren();
         el('companyOverview').hidden=true;
         el('companyCounts').textContent='';
         el('companyPeriodControls').hidden=!selection;
         if (!selection) {
             el('companyBreadcrumb').textContent='Empresas';
             el('companyCnpj').textContent='';
-            el('companyPeriod').textContent='Nenhum período identificado';
+            el('companyPeriod').textContent='Escolha uma empresa e um mês nas pastas';
+            setDetails(false);
             content.replaceChildren();
             return;
         }
@@ -146,14 +158,16 @@
         el('companyBreadcrumb').textContent=['Empresas',company?.name || cnpj,period.slice(0,4),month].join(' / ');
         el('companyPeriod').textContent=month.charAt(0).toUpperCase()+month.slice(1)+' de '+period.slice(0,4);
         el('companyCnpj').textContent='CNPJ do emitente: '+cnpj;
-        content.textContent='Carregando período...';
+        status.textContent='Carregando período...';
         try {
             const data=await request('/api/empresas/'+encodeURIComponent(cnpj)+'/'+encodeURIComponent(period));
             if (token!==state.request) return;
             state.view=data;
+            detailsToggle.disabled=false;
+            status.textContent='';
             renderOverview(data);
             render();
-        } catch(error) { if (token===state.request) content.textContent=error.message; }
+        } catch(error) { if (token===state.request) status.textContent=error.message; }
     }
     function pending(reports = state.pending) {
         const root = el('companyPending');
@@ -256,11 +270,11 @@
         try {
             Object.assign(state,await request('/api/empresas'));
             if (!state.periods.some(x=>x.cnpj===selection?.cnpj && x.period===selection.period))
-                selection=[...state.periods].sort((a,b)=>b.period.localeCompare(a.period))[0];
+                selection=undefined;
             renderTree();
             pending();
-            await openPeriod();
             status.textContent = '';
+            await openPeriod();
         } catch(error) { status.textContent = error.message; }
     }
     function load() {
@@ -271,6 +285,8 @@
         const button=event.target.closest('button[data-period]');
         if (!button) return;
         selection={cnpj:button.dataset.cnpj,period:button.dataset.period};
+        state.tab='xmls';
+        setDetails(false);
         search.value='';
         switchView(false);
         openPeriod();
@@ -278,8 +294,9 @@
     pendingNav.onclick=()=>{ pending(); switchView(true); };
     el('companyOverview').onclick = event => {
         if (event.target.closest('[data-open-pending]')) { pending(state.view.pending); switchView(true); }
-        if (event.target.closest('[data-open-lots]')) { state.tab='history'; search.value=''; render(); }
+        if (event.target.closest('[data-open-lots]')) { state.tab='history'; search.value=''; setDetails(true); }
     };
+    detailsToggle.onclick=()=>setDetails(details.hidden);
     search.oninput=render;
     for (const button of document.querySelectorAll('[data-company-tab]')) button.onclick=()=>{
         state.tab=button.dataset.companyTab;
@@ -305,6 +322,15 @@
             page('validacao');
         } catch (error) { status.textContent = error.message; }
         finally { button.disabled = false; button.textContent = original; }
+    };
+    window.nexfisOpenCompanies = () => {
+        selection=undefined;
+        state.tab='xmls';
+        search.value='';
+        tree.querySelectorAll('details[open]').forEach(folder=>{ folder.open=false; });
+        switchView(false);
+        openPeriod();
+        return load();
     };
     window.nexfisLoadCompanies = load;
     el('companyRefresh').onclick = event => refreshButton(event.currentTarget,load);

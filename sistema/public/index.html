@@ -78,6 +78,7 @@
     #empresas .company-tabs button[aria-pressed="true"] {
       color: #241609; background: #ffac5e; border-color: #ffac5e; font-weight: 750;
     }
+    #empresas #companyDetails { margin-top: 12px; }
     #empresas #companyContent {
       border: 1px solid var(--line, #405269); border-radius: 10px; max-height: 62vh; max-height: 62dvh;
     }
@@ -663,7 +664,7 @@
           <div class="company-workspace">
             <section id="companyPeriodView" aria-label="Conteúdo da pasta">
               <p id="companyBreadcrumb"></p>
-              <h2 id="companyPeriod">Selecione um mês</h2>
+              <h2 id="companyPeriod">Escolha uma empresa e um mês nas pastas</h2>
               <p id="companyCnpj"></p>
               <div id="companyPeriodControls" hidden>
                 <section class="competencia-panel" id="companyOverview" hidden aria-label="Resumo da competência"></section>
@@ -673,9 +674,12 @@
                   <button type="button" class="outline" data-company-tab="reports">Relatórios</button>
                   <button type="button" class="outline" data-company-tab="history">Histórico de validações</button>
                 </div>
-                <input type="search" id="companySearch" aria-label="Buscar no período">
+                <button type="button" class="outline" id="companyDetailsToggle" aria-expanded="false" aria-controls="companyDetails" disabled>Mais detalhes</button>
               </div>
-              <div id="companyContent" class="v62-scroll" aria-live="polite"></div>
+              <div id="companyDetails" hidden>
+                <input type="search" id="companySearch" aria-label="Buscar no período">
+                <div id="companyContent" class="v62-scroll" aria-live="polite"></div>
+              </div>
             </section>
             <section id="companyPendingView" hidden>
               <h2>Relatórios a classificar</h2>
@@ -759,7 +763,7 @@
   </script>
   <script src="/core/render.js">
   </script>
-  <script src="/bootstrap.js?v=126-localhost"></script>
+  <script src="/bootstrap.js?v=126-empresas-recolhidas"></script>
   <script src="/validation.js?v=126-verificacoes-fiscais"></script>
   <script src="/charts.js"></script>
   <script src="/session.js?v=126-refresh"></script>
@@ -767,7 +771,7 @@
   <script src="/details.js?v=126-verificacoes-fiscais"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
-  <script src="/companies.js?v=126-competencia" defer></script>
+  <script src="/companies.js?v=126-empresas-recolhidas" defer></script>
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>

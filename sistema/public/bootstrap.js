@@ -28,7 +28,7 @@ function page(id) {
     const pageLoaders = {
         dashboard: loadOverview,
         historico: () => window.nexfisLoadHistory(),
-        empresas: () => window.nexfisLoadCompanies?.(),
+        empresas: () => window.nexfisOpenCompanies?.(),
         auditoria: loadAudit,
         configuracoes: () => window.nexfisLoadSettings?.()
     };
