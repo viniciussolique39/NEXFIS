@@ -49,7 +49,9 @@
     #empresas #companyTree > details { padding-left:0; }
     #empresas #companyTree summary { cursor:pointer; padding:6px 3px; overflow-wrap:anywhere; }
     #empresas #companyTree > details > summary { font-weight:700; }
-    #empresas #companyTree button, #empresas #companyPendingNav { width:100%; text-align:left; padding:7px 9px; overflow-wrap:anywhere; }
+    #empresas #companyTree button, #empresas #companyPendingNav { text-align:left; padding:7px 9px; overflow-wrap:anywhere; }
+    #empresas #companyTree button[data-period] { display:block; width:fit-content; min-width:0; max-width:100%; white-space:normal; }
+    #empresas #companyPendingNav { width:100%; }
     #empresas :is(#companyTree,#companyPendingNav) [aria-current], #empresas #companyPendingNav[aria-current] { background:#ffac5e; color:#241609; }
     #empresas .company-workspace { padding:clamp(14px,2.5vw,26px); min-width:0; background:var(--panel); }
     #empresas .company-workspace [hidden] { display:none; }
