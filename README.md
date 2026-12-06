@@ -78,6 +78,8 @@ O app abre o portal no celular pelo Wi-Fi de casa, sem expor o NEXFIS à interne
 - pode pedir a digital para abrir;
 - se atualiza sozinho quando uma versão nova é publicada no NEXFIS.
 
+![App do celular: visão geral, menu de opções e login com teclado numérico](documentacao/imagens/app-celular.png)
+
 O APK fica na página de [Releases](../../releases). Como montar e publicar: [`app-celular/LEIA-ME.md`](app-celular/LEIA-ME.md).
 
 ## Desenvolvimento
