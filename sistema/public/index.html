@@ -9,7 +9,164 @@
   </title>
   <link href="/favicon.ico?v=3" rel="icon" type="image/x-icon"/>
   <link href="/favicon.png?v=3" rel="icon" sizes="512x512" type="image/png"/>
-  <link href="/style.css?v=1.0.19-menu2" rel="stylesheet"/>
+  <link href="/style.css?v=127-lgpd" rel="stylesheet"/>
+   <style>
+    [hidden] { display: none !important; }
+    .account-form { display: grid; gap: 10px; max-width: 420px; margin-top: 18px; }
+    .account-form h3 { margin: 0; font-size: 1rem; }
+    .account-form label { display: grid; gap: 4px; font-weight: 600; }
+    .account-form input, .account-form select { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; }
+    #usersRows td { vertical-align: middle; }
+    #usersRows button { margin: 2px 4px 2px 0; }
+    #usersRows select { padding: 6px 8px; border-radius: 6px; background: var(--bg); color: inherit; border: 1px solid var(--line); }
+    .reconciliation-value-changed { color: var(--accent, #ff9a34); font-weight: 700; }
+    #historyCompareDialog { width: min(960px, 92vw); max-height: 85vh; overflow: auto; }
+    #differenceSummary[hidden], #differenceSummary [hidden] { display:none; }
+    #differenceSummary { display:grid; gap:16px; }
+    #differenceSummary .difference-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    #differenceSummary :is(h3,p) { margin:0; }
+    #differenceSummary #differenceExport:not([hidden]) { display:inline-flex; gap:8px; align-items:center; padding:9px 13px; border-radius:8px; background:#ffac5e; color:#241609; text-decoration:none; font-weight:700; font-size:13px; }
+    #differenceSummary #differenceExport:hover { background:#ffc184; }
+    #differenceSummary #differenceExport:focus-visible { outline:2px solid #e88833; outline-offset:3px; }
+    #differenceSummary #differenceExport svg { width:16px; height:16px; flex:none; }
+    #differenceSummary .difference-body { border:1px solid var(--line); border-radius:10px; }
+    #differenceSummary #differenceEmpty { padding:13px; }
+    #empresas .company-card { padding: clamp(16px, 2.5vw, 28px); border-radius: 16px; }
+    @media (min-width: 761px) {
+      .main > #auditoria { padding-inline: 87px !important; }
+    }
+    #validationFileErrors.fiscal-events-only { padding:0; border:0; background:none; }
+    .fiscal-events-disclosure { margin-top:8px; }
+    .fiscal-events-disclosure > summary { cursor:pointer; color:var(--muted); font-size:.875rem; padding:4px 0; }
+    .competencia-panel { margin:12px 0 18px; padding:16px; border-radius:12px; border:1px solid var(--line); background:var(--panel); }
+    .competencia-panel[hidden] { display:none; }
+    .competencia-panel h2 { margin:0 0 8px; font-size:1rem; }
+    .competencia-panel p { color:var(--muted); margin:8px 0; }
+    .competencia-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:8px; margin:12px 0; }
+    .competencia-grid > div { display:grid; gap:4px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+    .competencia-grid span { color:var(--muted); font-size:.84rem; }
+    .competencia-grid strong { font-size:1.1rem; }
+    .competencia-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    #empresas .competencia-reprocess { background:#ffac5e; border-color:#ffac5e; color:#241609; }
+    #empresas > .settings-wrap { max-width: none; }
+    #empresas .company-explorer { display:grid; grid-template-columns:clamp(210px, 22%, 320px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    #empresas .company-sidebar { padding:16px; background:var(--bg); border-inline-end:1px solid var(--line); min-width:0; }
+    #empresas .company-sidebar h2 { margin:0 0 12px; font-size:14px; }
+    #empresas #companyTree { max-height:55vh; overflow:auto; margin-bottom:14px; }
+    #empresas #companyTree details { padding:3px 0 3px 12px; }
+    #empresas #companyTree > details { padding-left:0; }
+    #empresas #companyTree summary { cursor:pointer; padding:6px 3px; overflow-wrap:anywhere; }
+    #empresas #companyTree > details > summary { font-weight:700; }
+    #empresas #companyTree button, #empresas #companyPendingNav { text-align:left; padding:7px 9px; overflow-wrap:anywhere; }
+    #empresas #companyTree button[data-period] { display:block; width:fit-content; min-width:0; max-width:100%; white-space:normal; }
+    #empresas #companyPendingNav { width:100%; }
+    #empresas :is(#companyTree,#companyPendingNav) [aria-current], #empresas #companyPendingNav[aria-current] { background:#ffac5e; color:#241609; }
+    #empresas .company-workspace { padding:clamp(14px,2.5vw,26px); min-width:0; background:var(--panel); }
+    #empresas .company-workspace [hidden] { display:none; }
+    #empresas #companyBreadcrumb, #empresas #companyCnpj { overflow-wrap:anywhere; color:var(--muted); margin:0 0 9px; }
+    #empresas #companySearch { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:inherit; margin-bottom:12px; }
+    @media (max-width:760px) {
+      #empresas .company-explorer { grid-template-columns:minmax(0,1fr); }
+      #empresas .company-sidebar { border-inline-end:0; border-bottom:1px solid var(--line); }
+      #empresas #companyTree { max-height:32vh; }
+    }
+    #empresas select {
+      width: 100%; min-width: 0; min-height: 42px; padding: 8px 11px;
+      border: 1px solid var(--line, #405269); border-radius: 8px;
+      background: var(--bg, #111820); color: var(--text, var(--white)); font: inherit;
+    }
+    #empresas select:focus-visible, #empresas button:focus-visible, #empresas a:focus-visible {
+      outline: 2px solid #e88833; outline-offset: 2px;
+    }
+    #empresas .company-summary {
+      display: grid; gap: 6px; margin: 22px 0 16px; padding-top: 18px;
+      border-top: 1px solid var(--line, #405269);
+    }
+    #empresas #companyPeriod { margin: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+    #empresas #companyCounts { margin: 0; font-size: 13px; }
+    #empresas .company-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    #empresas .company-tabs button[aria-pressed="true"] {
+      color: #241609; background: #ffac5e; border-color: #ffac5e; font-weight: 750;
+    }
+    #empresas #companyDetails { margin-top: 12px; }
+    #empresas #companyContent {
+      border: 1px solid var(--line, #405269); border-radius: 10px; max-height: 62vh; max-height: 62dvh;
+    }
+    #empresas #companyContent table { width: 100%; min-width: 450px; }
+    #empresas #companyContent th, #empresas #companyContent td { padding: 10px 12px; }
+    #empresas #companyContent th {
+      position: sticky; top: 0; z-index: 1; background: var(--panel, #151a22);
+    }
+    #empresas #companyContent p { margin: 0; padding: 16px; }
+    #empresas .company-file-unavailable { color: var(--muted, #8795a9); }
+    #empresas .company-report-card { border: 1px solid var(--line,#405269); border-radius: 10px; margin-top: 10px; }
+    #empresas .company-report-card summary { cursor: pointer; padding: 12px 14px; overflow-wrap: anywhere; }
+    #empresas .company-report-card summary small { display: block; margin: 4px 0 0 16px; color: var(--muted,#8795a9); }
+    #empresas .company-report-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    #empresas #companyPending form { display:grid; gap:10px; padding:12px 14px; border-top:1px solid var(--line); }
+    #empresas .company-link-fields { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); align-items:start; gap:12px 16px; }
+    #empresas #companyPending .company-link-fields > label { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; min-width:0; margin:0; }
+    #empresas #companyPending .company-link-fields select { display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; margin:0; min-height:36px; padding:5px 8px; font-size:13px; }
+    #empresas #companyPending .company-link-fields > button { grid-column:1 / -1; justify-self:start; margin:0; max-width:100%; }
+    #empresas #companyPending button { min-height:32px; padding:5px 9px; font-size:12px; width:auto; }
+    #empresas .company-link-list { margin:0; padding-inline-start:18px; }
+    #empresas .company-link-list li { margin:4px 0; overflow-wrap:anywhere; }
+    @media (max-width:760px) { #empresas .company-link-fields { grid-template-columns:minmax(0,1fr); } }
+    #auditPdfPreview {
+      border: 1px solid var(--line, #344151);
+      border-radius: 14px;
+      background: var(--panel, #111b21);
+      box-shadow: 0 18px 60px rgb(0 0 0 / 45%);
+      padding: .85rem;
+      max-width: calc(100vw - 1.25rem);
+    }
+    #auditPdfFrame {
+      display: block;
+      max-width: 100%;
+      border: 0;
+      border-radius: 8px;
+    }
+    .audit-preview-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .5rem;
+      margin: 0 0 .75rem;
+    }
+    .audit-preview-actions .audit-preview-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      min-height: 40px;
+      padding: .5rem .85rem;
+      border: 1px solid var(--line, #52616c);
+      border-radius: 8px;
+      background: var(--panel, #111b21);
+      color: var(--white, #f1f8fa);
+      font: inherit;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .audit-preview-actions .audit-preview-download {
+      background: #ff9a34;
+      border-color: #ff9a34;
+      color: #1d1308;
+    }
+    .audit-preview-actions .audit-preview-action:hover { border-color: #ff9a34; }
+    .audit-preview-actions .audit-preview-download:hover { background: #ffb15f; }
+    .audit-preview-actions .audit-preview-action:focus-visible {
+      outline: 2px solid #ff9a34;
+      outline-offset: 3px;
+    }
+    .audit-preview-actions .audit-preview-download svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+    }
+  </style>
  </head>
  <body>
   <div class="layout">
@@ -38,6 +195,7 @@
     <button class="nav" data-page="validacao">
      ▤ &nbsp; Validar documentos
     </button>
+    <button class="nav" data-page="empresas">▣ &nbsp; Empresas</button>
     <button class="nav" data-page="historico">
      ◷ &nbsp; Hist&oacute;rico
     </button>
@@ -65,6 +223,9 @@
           <button type="button" id="headerThemeButton" class="nexfis-icon-button" aria-label="Alternar tema" title="Alternar tema claro/escuro" aria-pressed="false">
             <svg class="nexfis-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
             <svg class="nexfis-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14.2A8.7 8.7 0 0 1 9.8 3.2 8.8 8.8 0 1 0 20.8 14.2Z"/></svg>
+          </button>
+          <button type="button" id="headerLogoutButton" class="nexfis-icon-button" aria-label="Sair do NEXFIS" title="Sair">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
           </button>
         </div>
 </div>
@@ -132,7 +293,7 @@
          Selecionar arquivos XML / ZIP
         </b>
         <small>
-         XML e ZIP &bull; at&eacute; 35 MB por arquivo
+         XML e ZIP &bull; at&eacute; 150 MB por arquivo
         </small>
        </label>
        <div class="fileinfo" id="xmlInfo">
@@ -178,6 +339,7 @@
      </div>
      <div id="validationFileErrors" class="validation-file-errors" hidden></div>
      <div hidden="" id="resultsArea">
+      <section class="competencia-panel" id="batchComparison" hidden aria-label="Comparação de validações"></section>
       <div class="sectionhead nexfis-results-heading">
        <h3>
         Resultados da an&aacute;lise
@@ -195,7 +357,7 @@
           </div>
         </div>
         <button class="outline" id="exportPdf">
-         <svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> <span>Auditoria PDF</span>
+         <svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg> <span>Prévia da auditoria</span>
         </button>
        </div>
       </div>
@@ -299,6 +461,19 @@
        <p class="finance-note" id="financeNote">
         Os valores ser&atilde;o apresentados ap&oacute;s a valida&ccedil;&atilde;o. Diferen&ccedil;a geral pode incluir documentos ausentes em uma das fontes.
        </p>
+      </section>
+      <section class="financial-panel" id="differenceSummary" aria-labelledby="differenceTitle" hidden>
+        <div class="difference-heading">
+          <h3 id="differenceTitle">O que compõe a diferença</h3>
+          <a id="differenceExport" download hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
+            Baixar composição em Excel
+          </a>
+        </div>
+        <p class="finance-note" id="differenceExplanation" role="status"></p>
+        <div id="differenceTable" class="v62-scroll difference-body" hidden><table><thead><tr><th>NF / série</th><th>Motivo</th><th>XML − relatório</th><th>Detalhes</th></tr></thead>
+          <tbody id="differenceRows"></tbody></table></div>
+        <p id="differenceEmpty" class="difference-body" hidden>Nenhuma diferença para detalhar nesta conferência.</p>
       </section>
       <div class="chartpanel">
        <div class="charttop">
@@ -427,7 +602,41 @@
     <section class="page nexfis-settings" id="configuracoes">
       <div class="settings-wrap">
         <header class="settings-header"><div><h1>⚙ Configurações</h1><p>Preferências, rede e informações desta instalação do NEXFIS.</p></div><button class="outline" type="button" id="cfgRefresh">↻ Atualizar</button></header>
-        <div class="settings-card"><h2>◉ Meu cadastro</h2><p class="settings-muted">Nome salvo no banco de dados local desta instalação. Não é um login nem comprova identidade.</p><p><strong id="nexfisProfileDisplay">Não cadastrado</strong></p><button type="button" class="outline" id="nexfisEditProfile">Alterar meu nome</button></div>
+        <div class="settings-card"><h2>◉ Minha conta</h2>
+          <div class="settings-grid">
+            <div class="settings-field"><span>Nome</span><strong id="nexfisProfileDisplay">—</strong></div>
+            <div class="settings-field"><span>Usuário</span><strong id="accountUsername">—</strong></div>
+            <div class="settings-field"><span>Perfil</span><strong id="accountRole">—</strong></div>
+          </div>
+          <form id="passwordForm" class="account-form" autocomplete="on">
+            <h3>Trocar senha</h3>
+            <input type="text" name="username" autocomplete="username" hidden>
+            <label>Senha atual <input type="password" name="atual" autocomplete="current-password" required></label>
+            <label>Nova senha <input type="password" name="nova" autocomplete="new-password" minlength="10" required></label>
+            <small class="settings-muted">Mínimo de 10 caracteres: letras e números, ou só números.</small>
+            <button type="submit" class="outline">Salvar nova senha</button>
+            <p role="status" aria-live="polite" id="passwordStatus"></p>
+          </form>
+        </div>
+        <div class="settings-card" id="usersCard" hidden><h2>◎ Usuários e permissões</h2>
+          <p class="settings-muted">Administrador: tudo, inclusive contas, backup e log. Operador: valida e confere. Auditor: apenas consulta e exporta.</p>
+          <div class="v62-scroll"><table><thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="usersRows"></tbody></table></div>
+          <form id="userCreateForm" class="account-form" autocomplete="off">
+            <h3>Nova conta</h3>
+            <label>Nome completo <input name="nome" maxlength="100" required></label>
+            <label>Usuário <input name="usuario" maxlength="40" pattern="[a-z0-9._\-]{3,40}" title="3 a 40 letras minúsculas, números, ponto, hífen ou sublinhado" required></label>
+            <label>Perfil <select name="perfil"><option value="operador">Operador</option><option value="auditor">Auditor</option><option value="admin">Administrador</option></select></label>
+            <label>Senha inicial <input type="password" name="senha" autocomplete="new-password" minlength="10" required></label>
+            <button type="submit" class="outline">Criar conta</button>
+            <p role="status" aria-live="polite" id="usersStatus"></p>
+          </form>
+        </div>
+        <div class="settings-card" id="lgpdCard" hidden><h2>◇ Privacidade e prazo de guarda (LGPD)</h2>
+          <p class="settings-muted">O NEXFIS guarda as validações e os XMLs por 11 anos, o prazo de guarda dos documentos fiscais eletrônicos. Depois disso, o administrador pode expurgar os dados antigos. O CPF de compradores aparece mascarado. <a href="/privacidade.html" target="_blank" rel="noopener">Ler o aviso de privacidade</a></p>
+          <p id="lgpdSummary">Verificando dados além do prazo...</p>
+          <button type="button" class="outline" id="lgpdPurge" disabled>Expurgar dados vencidos</button>
+          <p role="status" aria-live="polite" id="lgpdStatus"></p>
+        </div>
         <div class="settings-card"><h2>▣ Servidor e rede</h2><p class="settings-muted">Dados consultados diretamente no computador onde o NEXFIS está em execução.</p>
           <div class="settings-grid">
             <div class="settings-field"><span>Nome do computador</span><strong id="cfgHostname">Carregando…</strong></div>
@@ -458,9 +667,12 @@
           <div class="management-backup-header"><div><h3>Backup dos dados</h3><p>Exporte o histórico de validações e os registros de auditoria.</p></div><span class="management-backup-tag">Arquivo ZIP</span></div>
           <p class="settings-note">O arquivo pode conter informações fiscais confidenciais. Armazene-o em local seguro.</p>
           <button class="outline management-backup-btn" id="downloadBackup" type="button">Baixar backup</button>
+          <label for="restoreBackupFile">Restaurar backup ZIP</label>
+          <input type="file" id="restoreBackupFile" accept=".zip,application/zip">
+          <button type="button" class="outline" id="restoreBackup">Conferir backup</button>
           <p id="backupMessage" role="status" aria-live="polite"></p>
         </div>
-        <div class="settings-card" id="nexfis-about"><h2>ⓘ Sobre o NEXFIS</h2><p class="settings-muted">Software de validação e auditoria fiscal.</p><p><strong>© 2026 Vinícius de Souza Solique. Todos os direitos reservados.</strong></p><p class="settings-muted">O código-fonte, a identidade visual, a documentação e os componentes originais do NEXFIS são protegidos pela legislação aplicável, incluindo as Leis nº 9.609/1998 e nº 9.610/1998. A utilização do software não transfere a titularidade de direitos autorais. A reprodução, redistribuição, modificação ou comercialização sem autorização está sujeita à legislação e às licenças aplicáveis, respeitados os direitos sobre componentes de terceiros.</p><p class="settings-muted">Desenvolvido por Vinícius de Souza Solique.</p></div>
+        <div class="settings-card" id="nexfis-about"><h2>ⓘ Sobre o NEXFIS</h2><p class="settings-muted">Software de validação e auditoria fiscal.</p><p><strong>© 2026 Vinícius de Souza Solique.</strong></p><p class="settings-muted">O NEXFIS é software livre: você pode redistribuí-lo e modificá-lo nos termos da GNU Affero General Public License, versão 3 (AGPL-3.0), publicada pela Free Software Foundation. Ele é distribuído na esperança de ser útil, mas sem nenhuma garantia, nem mesmo a garantia implícita de comercialização ou de adequação a uma finalidade específica. Quem modificar o NEXFIS e oferecê-lo a outras pessoas, inclusive pela rede, deve disponibilizar o código-fonte da versão modificada. Componentes de terceiros mantêm as próprias licenças.</p><p class="settings-muted">Desenvolvido por Vinícius de Souza Solique. <a href="/codigo-fonte" target="_blank" rel="noopener">Código-fonte</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licença</a></p></div>
         <p id="cfgStatus" role="status" aria-live="polite" class="settings-muted"></p>
       </div>
     </section>
@@ -487,6 +699,45 @@
         <dl id="auditDetailsContent"></dl>
       </dialog>
     </section>
+    <section class="page nexfis-settings" id="empresas">
+      <div class="settings-wrap">
+        <header class="settings-header"><h1>Empresas</h1><button type="button" class="outline" id="companyRefresh">Atualizar</button></header>
+        <div class="company-explorer">
+          <nav class="company-sidebar" aria-label="Pastas de empresas">
+            <h2>Pastas</h2>
+            <div id="companyTree"></div>
+            <button type="button" class="outline" id="companyPendingNav">Relatórios a classificar <span id="companyPendingCount"></span></button>
+          </nav>
+          <div class="company-workspace">
+            <section id="companyPeriodView" aria-label="Conteúdo da pasta">
+              <p id="companyBreadcrumb"></p>
+              <h2 id="companyPeriod">Escolha uma empresa e um mês nas pastas</h2>
+              <p id="companyCnpj"></p>
+              <div id="companyPeriodControls" hidden>
+                <section class="competencia-panel" id="companyOverview" hidden aria-label="Resumo da competência"></section>
+                <p id="companyCounts" class="settings-muted"></p>
+                <div class="company-tabs" role="group" aria-label="Conteúdo do mês">
+                  <button type="button" class="outline" data-company-tab="xmls">XMLs</button>
+                  <button type="button" class="outline" data-company-tab="reports">Relatórios</button>
+                  <button type="button" class="outline" data-company-tab="history">Histórico de validações</button>
+                </div>
+                <button type="button" class="outline" id="companyDetailsToggle" aria-expanded="false" aria-controls="companyDetails" disabled>Mais detalhes</button>
+              </div>
+              <div id="companyDetails" hidden>
+                <input type="search" id="companySearch" aria-label="Buscar no período">
+                <div id="companyContent" class="v62-scroll" aria-live="polite"></div>
+              </div>
+            </section>
+            <section id="companyPendingView" hidden>
+              <h2>Relatórios a classificar</h2>
+              <p>Escolha a empresa, adicione os períodos cobertos pelo relatório e confirme o vínculo.</p>
+              <div id="companyPending"></div>
+            </section>
+          </div>
+        </div>
+        <p id="companyStatus" role="status"></p>
+      </div>
+    </section>
     <section class="page nexfis-history" id="historico">
       <div class="history-shell">
         <header class="history-heading">
@@ -504,6 +755,11 @@
           </div>
           <div class="history-filter-actions"><button id="v62HistorySearch" type="submit">Pesquisar</button></div>
         </form>
+        <div class="history-filter-actions">
+          <p id="historyCompareSelection" role="status">Selecione duas validações na lista para comparar.</p>
+          <button id="historyCompare" class="outline" type="button" disabled>Comparar validações</button>
+          <button id="historyCompareClear" class="outline" type="button" disabled>Limpar seleção</button>
+        </div>
         <div class="history-list" role="region" aria-label="Validações encontradas">
           <div class="history-list-header"><span>Relatório / Data</span><span>Ações</span></div>
           <div id="historyBody" class="history-list-body" aria-live="polite"></div>
@@ -515,7 +771,7 @@
       </div>
     </section>
 
-    <footer class="nexfis-copyright-footer" aria-label="Direitos autorais do NEXFIS">© 2026 NEXFIS — Vinícius de Souza Solique. Todos os direitos reservados.</footer>
+    <footer class="nexfis-copyright-footer" aria-label="Direitos autorais do NEXFIS">© 2026 NEXFIS — Vinícius de Souza Solique. Software livre sob a licença AGPL-3.0. · <a href="/codigo-fonte" target="_blank" rel="noopener">Código-fonte</a> · <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></footer>
    </main>
   </div>
   <dialog class="document-dialog" id="docDialog">
@@ -529,40 +785,70 @@
    <div id="docDetail">
    </div>
   </dialog>
-  <div id="nexfisProfileOverlay" class="nexfis-profile-overlay" hidden>
-    <form id="nexfisProfileForm" class="nexfis-profile-dialog" autocomplete="on">
+  <div id="nexfisAuthOverlay" class="nexfis-profile-overlay">
+    <form id="nexfisAuthForm" class="nexfis-profile-dialog" autocomplete="on">
       <div class="nexfis-profile-symbol">N</div>
-      <h2 id="nexfisProfileTitle">Bem-vindo ao NEXFIS</h2>
-      <p>Para personalizar seu ambiente, informe seu nome completo. O cadastro é realizado uma única vez nesta instalação do NEXFIS.</p>
-      <label for="nexfisProfileInput">Nome completo <span aria-hidden="true">*</span></label>
-      <input id="nexfisProfileInput" name="name" autocomplete="name" maxlength="100" required placeholder="Digite seu nome completo" />
-      <p class="nexfis-profile-error" id="nexfisProfileError" role="alert" hidden>Informe seu nome completo (nome e sobrenome).</p>
-      <button type="submit" class="primary">Salvar e continuar</button>
-      <button type="button" class="outline" id="nexfisProfileCancel" hidden>Cancelar</button>
-      <small>O nome fica salvo no banco SQLite local do NEXFIS. Não substitui autenticação.</small>
+      <h2 id="nexfisAuthTitle">NEXFIS</h2>
+      <p id="nexfisAuthIntro">Conectando ao serviço local...</p>
+      <label for="nexfisAuthName" data-setup-only hidden>Nome completo</label>
+      <input id="nexfisAuthName" name="nome" autocomplete="name" maxlength="100" data-setup-only hidden />
+      <label for="nexfisAuthUser">Usuário</label>
+      <input id="nexfisAuthUser" name="usuario" autocomplete="username" maxlength="40" required />
+      <label for="nexfisAuthPassword">Senha</label>
+      <input id="nexfisAuthPassword" name="senha" type="password" autocomplete="current-password" required />
+      <small data-setup-only hidden>Mínimo de 10 caracteres: letras e números, ou só números. Guarde esta senha: ela não pode ser recuperada sem outro administrador.</small>
+      <p class="nexfis-profile-error" id="nexfisAuthError" role="alert" hidden></p>
+      <button type="submit" class="primary" id="nexfisAuthSubmit" disabled>Entrar</button>
+      <a class="nexfis-privacy-link" href="/privacidade.html" target="_blank" rel="noopener">Aviso de privacidade</a>
     </form>
   </div>
-  <div id="nexfisProfileStatus" class="nexfis-profile-overlay" hidden>
-    <div class="nexfis-profile-dialog" role="status"><h2>Cadastro local</h2><p id="nexfisProfileStatusMessage">Consultando cadastro no SQLite...</p><button id="nexfisProfileRetry" type="button" class="outline">Tentar novamente</button></div>
-  </div>
-  <script src="/profile.js?v=4" defer></script>
+  <script src="/auth.js?v=2"></script>
   <script src="/theme.js?v=20261121-icon-toggle"></script>
-  <script src="/settings.js" defer></script>
-  <script src="/core/api.js">
-  </script>
-  <script src="/core/state.js">
-  </script>
-  <script src="/core/render.js">
-  </script>
-  <script src="/bootstrap.js"></script>
-  <script src="/validation.js"></script>
+  <script src="/settings.js?v=126-refresh" defer></script>
+  <script src="/bootstrap.js?v=126-empresas-recolhidas"></script>
+  <script src="/validation.js?v=127-lotes-grandes"></script>
   <script src="/charts.js"></script>
-  <script src="/session.js"></script>
-  <script src="/details.js"></script>
+  <script src="/session.js?v=126-refresh"></script>
+  <script src="/reconciliation.js?v=126-composicao" defer></script>
+  <script src="/details.js?v=126-verificacoes-fiscais"></script>
   <script src="/management.js"></script>
   <script src="/advanced.js"></script>
+  <script src="/companies.js?v=126-empresas-recolhidas" defer></script>
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>
- </body>
+  <dialog class="document-dialog" id="historyCompareDialog" aria-labelledby="historyCompareTitle">
+    <h2 id="historyCompareTitle">Comparação de validações</h2>
+    <p id="historyCompareDescription" role="status"></p>
+    <div class="v62-scroll">
+      <table><thead><tr><th>NF / série</th><th>Validação anterior</th><th>Validação mais recente</th><th>Mudança</th></tr></thead>
+      <tbody id="historyCompareRows"></tbody></table>
+    </div>
+    <form method="dialog" class="audit-preview-actions"><button type="submit" class="audit-preview-action">Fechar</button></form>
+  </dialog>
+ <dialog class="audit-details-dialog" id="restoreBackupPreview" aria-labelledby="restoreBackupTitle">
+    <h2 id="restoreBackupTitle">Conferir backup</h2>
+    <dl>
+      <dt>Data do backup</dt><dd id="restoreBackupDate"></dd>
+      <dt>Validações</dt><dd id="restoreBackupCount"></dd>
+      <dt>Pasta da cópia de segurança</dt><dd id="restoreBackupDirectory"></dd>
+    </dl>
+    <p>Ao confirmar, os dados atuais serão substituídos pelos do backup selecionado.</p>
+    <form method="dialog" class="audit-preview-actions">
+      <button type="submit" class="audit-preview-action">Cancelar</button>
+      <button type="button" class="audit-preview-action audit-preview-download" id="confirmRestoreBackup">Confirmar restauração</button>
+    </form>
+    <p role="status" id="restoreBackupProgress"></p>
+  </dialog>
+  <dialog id="auditPdfPreview" aria-label="Prévia do relatório de auditoria">
+    <form method="dialog" class="audit-preview-actions">
+      <a id="auditPdfDownload" class="audit-preview-action audit-preview-download">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
+        Baixar PDF
+      </a>
+      <button type="submit" id="auditPdfClose" class="audit-preview-action">Fechar</button>
+    </form>
+    <iframe id="auditPdfFrame" title="Relatório de auditoria em PDF" style="width:min(85vw,920px);height:72vh;border:0"></iframe>
+  </dialog>
+</body>
 </html>

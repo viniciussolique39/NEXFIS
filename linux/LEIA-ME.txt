@@ -1,0 +1,67 @@
+NEXFIS no Linux (WSL2) - guia de migração
+
+COMO FICA
+  - O backend do NEXFIS roda num Linux (Ubuntu 24.04) exclusivo, dentro do seu PC.
+  - Você continua usando pelo navegador do Windows: http://localhost:4100
+  - O Linux não enxerga os discos do Windows e não executa programas do Windows.
+  - O serviço roda com um usuário sem privilégios, trancado pelo systemd
+    (nota de exposição 1.2 de 10 no systemd-analyze; quanto menor, melhor).
+  - O Ubuntu instala sozinho as atualizações de segurança.
+
+ANTES DE COMEÇAR
+  - Recomendado: rodar antes C:\NEXFIS\seguranca\aplicar-seguranca.ps1, que protege
+    a pasta C:\NEXFIS e a cópia dos dados que continua no Windows.
+  - É preciso internet (download do Ubuntu, cerca de 340 MB, e do Node.js).
+
+PASSO A PASSO (uma etapa por vez; confira o "OK" antes da próxima)
+  Abra o PowerShell (normal ou como administrador, conforme indicado) e rode:
+
+  1. Conferir o PC (normal):
+     powershell -ExecutionPolicy Bypass -File C:\NEXFIS\linux\instalar-linux.ps1 -Etapa verificar
+
+  2. Instalar o WSL2 (ADMINISTRADOR) e depois REINICIAR o PC:
+     powershell -ExecutionPolicy Bypass -File C:\NEXFIS\linux\instalar-linux.ps1 -Etapa ativar-wsl
+     (pule se a etapa 1 disser que o WSL já está instalado)
+
+  3. Criar o Linux do NEXFIS (normal, alguns minutos):
+     powershell -ExecutionPolicy Bypass -File C:\NEXFIS\linux\instalar-linux.ps1 -Etapa criar
+
+  4. Copiar os seus dados para o Linux, em teste (ADMINISTRADOR):
+     powershell -ExecutionPolicy Bypass -File C:\NEXFIS\linux\instalar-linux.ps1 -Etapa importar-teste
+     -> Teste em http://localhost:4101 . O NEXFIS do Windows continua em 4100.
+        O que for feito em 4101 é só teste e será substituído no passo 5.
+
+  5. Troca definitiva (ADMINISTRADOR):
+     powershell -ExecutionPolicy Bypass -File C:\NEXFIS\linux\instalar-linux.ps1 -Etapa trocar
+     -> Para o serviço do Windows, leva os dados mais recentes e o Linux assume 4100.
+        Se algo falhar, volta sozinho para o Windows.
+
+DEPOIS DA TROCA
+  - Mudou o código em C:\NEXFIS\sistema (VS Code)? Leve para o Linux com:
+       ...instalar-linux.ps1 -Etapa atualizar
+    Os testes automáticos rodam antes; se falharem, a versão em uso não muda.
+  - Situação do serviço:   ...instalar-linux.ps1 -Etapa status
+  - Voltar ao Windows:     ...instalar-linux.ps1 -Etapa voltar   (ADMINISTRADOR)
+
+BACKUP CRIPTOGRAFADO (OneDrive todo dia + pendrive/HD quando conectado)
+  - Configurar (uma vez; anote a senha que aparece, FORA do computador):
+       ...instalar-linux.ps1 -Etapa backup-configurar
+       ...instalar-linux.ps1 -Etapa backup-configurar -Pendrive E:   (com o pendrive/HD conectado)
+  - Roda sozinho todo dia às 20h (ou quando o PC ligar, se estava desligado).
+    Também grava no pendrive/HD sempre que ele estiver conectado nesse horário.
+  - Fazer um backup agora:  ...instalar-linux.ps1 -Etapa backup-agora
+  - Restaurar:              ...instalar-linux.ps1 -Etapa backup-restaurar -Arquivo 'C:\...\NEXFIS-backup-....7z'
+  - Abrir manualmente: o arquivo .7z abre no 7-Zip com a senha; dentro está o NEXFIS.db.
+  - São mantidos os 14 backups mais recentes em cada destino.
+  - Se um backup falhar, aparece um aviso na tela. Histórico: %LOCALAPPDATA%\NEXFIS\backup.log
+
+ONDE FICA CADA COISA
+  - Linux do NEXFIS: %LOCALAPPDATA%\NEXFIS\wsl (disco virtual)
+  - Dentro do Linux: código em /opt/nexfis/sistema (somente leitura),
+    dados em /var/lib/nexfis (só o serviço acessa), backups em /var/lib/nexfis/backups
+  - O Linux fica ligado enquanto você está conectado no Windows
+    (tarefa agendada "NEXFIS Linux").
+
+SE ALGO DER ERRADO
+  Copie a mensagem completa do PowerShell e envie para análise. Nenhuma etapa apaga
+  os dados do Windows (C:\ProgramData\NEXFIS\data).

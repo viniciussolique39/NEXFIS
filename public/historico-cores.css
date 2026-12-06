@@ -1,7 +1,0 @@
-/* NEXFIS — histórico: cores dos controles iguais nos temas claro e escuro. */
-html[data-theme="dark"] .nexfis-history .history-total{background:#fff1e7!important;color:#a54400!important;border:1px solid #f4d1b8!important}
-html[data-theme="dark"] .nexfis-history #v62HistorySearch{background:#f16a12!important;border:1px solid #df5b07!important;color:#171717!important;box-shadow:none!important}
-html[data-theme="dark"] .nexfis-history #v62HistorySearch:hover{background:#ff812b!important}
-html[data-theme="dark"] .nexfis-history .history-entry-actions button{background:#25282b!important;border:1px solid #45434a!important;color:#fff!important;box-shadow:none!important}
-html[data-theme="dark"] .nexfis-history .history-entry-actions button:hover{background:#393d41!important;border-color:#55585b!important}
-html[data-theme="dark"] .nexfis-history :is(#v62HistorySearch,.history-entry-actions button):focus-visible{outline:2px solid #ff812b!important;outline-offset:2px}

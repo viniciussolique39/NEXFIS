@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 10 (LTS). O .NET 8 deixou de receber correções em novembro de 2026. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.1.0</Version>
+    <AssemblyName>Nexfis-Instalar</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>nexfis.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(NexfisUninstaller)' == 'true'">
+    <AssemblyName>Nexfis-Desinstalar</AssemblyName>
+    <DefineConstants>$(DefineConstants);NEXFIS_UNINSTALLER</DefineConstants>
+  </PropertyGroup>
+  <!-- Instalador único: o pacote (sistema + Node.js) gerado por gerar-instalador.ps1 vai dentro do .exe. -->
+  <ItemGroup Condition="'$(NexfisUninstaller)' != 'true' And Exists('pacote\pacote.zip')">
+    <EmbeddedResource Include="pacote\pacote.zip" LogicalName="pacote.zip" />
+  </ItemGroup>
+</Project>

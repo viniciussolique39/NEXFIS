@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXFIS · Aviso de privacidade</title>
+  <style>
+    body { margin: 0; background: #0e1218; color: #e6eaf0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 22px 60px; }
+    h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -.02em; }
+    h2 { font-size: 19px; margin: 34px 0 8px; color: #ff9a2e; }
+    p, li { color: #c4ceda; }
+    ul { padding-left: 22px; }
+    li { margin: 4px 0; }
+    .meta { color: #8896a8; font-size: 14px; margin: 0 0 26px; }
+    .box { background: #151a22; border: 1px solid #343d4b; border-radius: 14px; padding: 16px 20px; }
+    strong { color: #f7f8fa; }
+    footer { margin-top: 44px; color: #8896a8; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Aviso de privacidade</h1>
+  <p class="meta">NEXFIS · versão de 5 de dezembro de 2026</p>
+
+  <div class="box">
+    <p><strong>Em resumo:</strong> o NEXFIS roda neste computador e não envia notas fiscais para servidores do NEXFIS. Ele guarda os dados das notas validadas por 11 anos, o prazo de guarda dos documentos fiscais eletrônicos, e depois disso eles podem ser apagados. O CPF de compradores aparece mascarado.</p>
+  </div>
+
+  <h2>Quem é o responsável pelos dados</h2>
+  <p>O responsável (controlador, na LGPD) é a empresa, o escritório ou a instituição que usa esta instalação do NEXFIS. Os pedidos sobre dados pessoais devem ser feitos diretamente a ele. O NEXFIS é apenas a ferramenta.</p>
+
+  <h2>Quais dados o NEXFIS trata</h2>
+  <ul>
+    <li><strong>Notas fiscais validadas:</strong> emitente, nome do destinatário, CNPJ, CPF mascarado (por exemplo ***.456.789-**), itens, valores, tributos, chave e protocolo.</li>
+    <li><strong>Arquivos originais:</strong> o XML completo de cada nota e o relatório enviado. O XML é o documento fiscal e fica inteiro. Por isso ele pode conter endereço, e-mail e telefone do destinatário.</li>
+    <li><strong>Contas de acesso:</strong> nome completo, usuário e perfil. A senha nunca é guardada, apenas um resumo criptográfico (hash) dela.</li>
+    <li><strong>Trilha de auditoria:</strong> quem fez cada ação, quando e de qual endereço de rede.</li>
+  </ul>
+
+  <h2>Para que e com qual base legal</h2>
+  <ul>
+    <li><strong>Conferir notas fiscais e relatórios de vendas, e guardar o resultado:</strong> cumprimento de obrigação legal ou regulatória, prevista no art. 7º, II, da LGPD.</li>
+    <li><strong>Segurança e prestação de contas</strong> (login e trilha de auditoria): legítimo interesse do responsável em proteger os dados e comprovar quem fez o quê, previsto no art. 7º, IX.</li>
+  </ul>
+  <p>Os dados não são vendidos, nem usados para publicidade ou para criar perfis de pessoas.</p>
+
+  <h2>Por quanto tempo</h2>
+  <ul>
+    <li><strong>Validações e XMLs: 11 anos</strong> a partir da data da validação. A partir daí, o administrador pode expurgá-los. Antes disso, o próprio banco de dados recusa a exclusão, porque a lei exige a guarda (LGPD, art. 16, I).</li>
+    <li><strong>Cópias de segurança:</strong> as automáticas internas guardam 7 dias, e as cópias criptografadas externas guardam as 14 mais recentes. Os dados expurgados deixam de existir nelas conforme as cópias são substituídas.</li>
+    <li><strong>Trilha de auditoria:</strong> mantida enquanto a instalação existir. Ela é protegida contra alteração e serve para comprovar a integridade dos registros.</li>
+  </ul>
+
+  <h2>Como os dados são protegidos</h2>
+  <ul>
+    <li>Acesso somente com usuário e senha, com perfis de permissão: administrador, operador e auditor.</li>
+    <li>O serviço atende apenas este computador por padrão e roda isolado, numa conta sem privilégios.</li>
+    <li>Cada arquivo enviado é aberto num processo isolado e com limites de memória e de tempo.</li>
+    <li>Os backups fora do computador são criptografados com AES-256, e até os nomes dos arquivos ficam ocultos.</li>
+    <li>Dados apagados são sobrescritos no banco de dados, em vez de apenas marcados como livres.</li>
+  </ul>
+
+  <h2>Seus direitos</h2>
+  <p>Pela LGPD (art. 18), quem tem dados numa nota fiscal pode pedir ao responsável por esta instalação:</p>
+  <ul>
+    <li>a confirmação de que há dados seus e o acesso a eles;</li>
+    <li>a correção de dados incompletos ou errados;</li>
+    <li>informações sobre com quem os dados foram compartilhados;</li>
+    <li>a exclusão dos dados.</li>
+  </ul>
+  <p>Notas fiscais não podem ser apagadas antes do fim do prazo de guarda, porque a lei obriga a guardá-las. Nesse caso, o responsável deve explicar o motivo e apagar os dados assim que o prazo terminar. Também é possível reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+  <footer>Este aviso descreve o funcionamento do NEXFIS. Quem usa o sistema deve adaptá-lo à sua realidade, por exemplo incluindo o contato do encarregado de dados, e confirmar os prazos com a sua contabilidade ou assessoria jurídica.</footer>
+</main>
+</body>
+</html>

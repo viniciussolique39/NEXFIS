@@ -1,24 +1,83 @@
 # NEXFIS
 
-Portal local de validação e auditoria de documentos fiscais.
+**Validação e auditoria de notas fiscais eletrônicas, local e gratuita.**
 
-## Ambiente
-- Backend: Node.js 22.13.0 ou superior / Express
-- Frontend: HTML, CSS e JavaScript
-- Porta padrão: **4100** (http://localhost:4100)
-- Serviço Windows: **NEXFIS**
-- Aparência: temas claro, escuro e de acordo com o sistema
+O NEXFIS confere lotes de XML de NF-e e NFC-e contra o relatório de vendas da empresa (CSV, Excel ou PDF) e aponta, nota por nota, o que bate, o que diverge, o que falta e o que precisa ser conferido. Ele roda no próprio computador: as notas não são enviadas para nenhum servidor.
 
-## Execução local
+Foi pensado para escritórios de contabilidade, para microempreendedores e para núcleos de apoio contábil e fiscal (NAF) de universidades.
+
+## O que ele faz
+
+- **Conciliação:** pareia cada XML com a linha do relatório pelo número e série e compara os valores em centavos.
+- **Resultados:** OK, divergente, faltante (a nota não aparece no relatório), linha do relatório sem XML, cancelada e "conferir".
+- **Notas que vão para "conferir":**
+  - chave de acesso com dígito verificador errado;
+  - chave incompatível com o próprio XML;
+  - CNPJ do emitente inválido;
+  - nota de homologação;
+  - número duplicado;
+  - pareamento ambíguo.
+- **Eventos fiscais:** reconhece cancelamentos, cartas de correção e inutilizações, e aponta lacunas na numeração.
+- **Lotes grandes:** aceita ZIP, RAR e 7z de até 150 MB, cerca de 30 mil NFC-e por lote.
+- **Organização por empresa:** guarda os XMLs e relatórios originais, organizados por CNPJ e mês de emissão.
+- **Histórico e relatórios:** guarda as validações, gera relatório em PDF e Excel e registra todas as ações numa trilha de auditoria à prova de alteração.
+
+## Segurança e privacidade
+
+- **Acesso:**
+  - login com perfis de administrador, operador e auditor;
+  - senhas guardadas só como hash scrypt;
+  - bloqueio após tentativas erradas.
+- **Arquivos enviados:** cada compactado ou PDF é aberto numa thread isolada, com limite de memória e de tempo. Há proteção contra "zip bomb" e contra ataques de XML.
+- **Serviço:**
+  - por padrão, atende só o próprio computador (`127.0.0.1`);
+  - no Windows, roda numa conta virtual sem privilégios;
+  - no Linux, roda isolado pelo systemd.
+- **LGPD:**
+  - o CPF do comprador é mascarado;
+  - as validações são guardadas pelo prazo de guarda de 11 anos e podem ser expurgadas depois;
+  - o aviso de privacidade fica em `/privacidade.html`.
+
+Encontrou uma falha de segurança? Veja [SECURITY.md](SECURITY.md).
+
+## Instalação
+
+### Windows (recomendado)
+
+Baixe o `NEXFIS-Instalador-<versão>.exe` na página de [Releases](../../releases) e confira o SHA-256 no arquivo `SHA256-<versão>.txt`. Depois execute o instalador como administrador.
+
+Ele instala o serviço do Windows, aplica as proteções e abre o sistema em <http://localhost:4100>. No primeiro acesso, você cria o administrador.
+
+Não é preciso ter Node.js nem internet na máquina onde o NEXFIS será instalado.
+
+### Linux no Windows (WSL2), para quem quer mais isolamento
+
+Siga as instruções de [`linux/LEIA-ME.txt`](linux/LEIA-ME.txt). Esse modo exige virtualização habilitada e inclui backup diário criptografado (AES-256) para o OneDrive e para um pendrive.
+
+## Desenvolvimento
+
+O sistema requer Node.js 22.13 ou superior.
 
 ```bash
 cd sistema
-npm install
-npm start
+npm ci
+npm test
+npm start         # http://localhost:4100
 ```
 
-No Windows, o projeto inclui os scripts `Instalar.bat` e `desistalar.bat` para gerenciar o serviço.
+| Pasta | Conteúdo |
+| --- | --- |
+| `sistema/` | servidor (Express), interface web (`public/`) e testes (`test/`) |
+| `instalador-wpf/` | instalador do Windows (.NET 10, WPF) e `gerar-instalador.ps1` |
+| `linux/` | serviço systemd, scripts de instalação, atualização e backup no WSL2 |
+| `seguranca/` | scripts que aplicam e revertem as proteções numa instalação Windows existente |
 
-## Privacidade e segurança
+O código segue o Prettier configurado em `sistema/.prettierrc.json`.
 
-Este repositório não deve conter arquivos fiscais reais, histórico, backups, credenciais ou logs. Esses artefatos são excluídos pelo `.gitignore`. Revise todos os arquivos antes de publicar e nunca inclua segredos no Git.
+## Licença
+
+© 2026 Vinícius de Souza Solique.
+
+O NEXFIS é software livre, distribuído sob a **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)). Você pode usar, estudar, modificar e redistribuir o sistema. Se distribuir uma versão modificada, ou se oferecê-la a outras pessoas pela rede, precisa disponibilizar o código-fonte dessa versão sob a mesma licença.
+
+O NEXFIS é fornecido sem garantia. Os resultados da conferência ajudam a análise, mas não substituem a avaliação de um profissional contábil.

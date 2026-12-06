@@ -1,0 +1,14 @@
+NEXFIS 1.0.26 - Empresas
+
+Extraia o ZIP inteiro fora de C:\NEXFIS e execute Nexfis-Instalar.exe.
+Escolha Atualizar se o serviço já existir. Use Instalar em computador novo.
+
+No NEXFIS, abra Empresas e escolha o CNPJ do emitente, o ano e o mês
+de emissão. Alterne entre XMLs, Relatórios e Histórico de validações.
+Os arquivos de novas validações ficam no SQLite, sem cópias separadas
+no Explorador. O histórico antigo entra na consulta quando tem CNPJ
+do emitente e data de emissão. Originais ausentes continuam indicados.
+
+Relatórios a classificar: selecione um ou mais períodos existentes
+e confirme o vínculo. No Windows, use Ctrl para marcar vários períodos.
+O vínculo aparece nos períodos escolhidos e é registrado na auditoria.

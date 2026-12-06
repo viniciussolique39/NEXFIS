@@ -1,0 +1,26 @@
+NEXFIS - Proteções de segurança (05/12/2026)
+
+O que já está no código (vale assim que o serviço reiniciar):
+  - Login com usuário e senha. No primeiro acesso, o NEXFIS pede para criar o
+    administrador. Perfis: Administrador, Operador (valida) e Auditor (só consulta).
+  - Arquivos enviados (ZIP, RAR, 7z e PDF) são abertos em processo isolado,
+    com limite de tempo e de memória.
+  - Cabeçalhos de segurança extras no portal.
+
+O que precisa do script (rodar UMA vez, como administrador):
+  1. Abra o menu Iniciar, digite "PowerShell", clique com o botão direito em
+     "Windows PowerShell" e escolha "Executar como administrador".
+  2. Primeiro simule (não altera nada):
+       powershell -ExecutionPolicy Bypass -File C:\NEXFIS\seguranca\aplicar-seguranca.ps1 -Simular
+  3. Se a simulação não mostrar erro, aplique:
+       powershell -ExecutionPolicy Bypass -File C:\NEXFIS\seguranca\aplicar-seguranca.ps1
+
+  O script: copia o banco para C:\NEXFIS\backups, instala as bibliotecas
+  atualizadas (precisa de internet), restringe as permissões das pastas,
+  troca a conta do serviço para uma conta de permissão mínima e confere se o
+  NEXFIS responde. Se não responder, volta sozinho para a configuração anterior.
+
+Para desfazer:
+       powershell -ExecutionPolicy Bypass -File C:\NEXFIS\seguranca\reverter-seguranca.ps1
+
+Recomendado: ativar o BitLocker / Criptografia do dispositivo no disco C.
