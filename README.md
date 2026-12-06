@@ -6,6 +6,10 @@ O NEXFIS confere lotes de XML de NF-e e NFC-e contra o relatório de vendas da e
 
 Foi pensado para escritórios de contabilidade, para microempreendedores e para núcleos de apoio contábil e fiscal (NAF) de universidades.
 
+![Nova validação: os XMLs e o relatório de vendas entram, o resultado sai em segundos](documentacao/imagens/validacao.gif)
+
+*Lote fictício: as empresas e as notas das imagens não existem.*
+
 ## O que ele faz
 
 - **Conciliação:** pareia cada XML com a linha do relatório pelo número e série e compara os valores em centavos.
@@ -23,6 +27,14 @@ Foi pensado para escritórios de contabilidade, para microempreendedores e para 
 - **Visão geral:** resumo por período (30 dias, 3 ou 12 meses), comparação com o período anterior e, em cada número, a lista das notas por trás dele, com busca e exportação em CSV.
 - **Avisos:** sininho no portal e notificação no celular quando uma validação termina; administradores também recebem alertas de segurança.
 - **Histórico e relatórios:** guarda as validações, gera relatório em PDF e Excel e registra todas as ações numa trilha de auditoria à prova de alteração.
+
+### Telas
+
+| Visão geral | Notas por trás de cada número |
+| --- | --- |
+| ![Visão geral com o resumo das conferências](documentacao/imagens/visao-geral.png) | ![Lista das notas para revisar, com busca e CSV](documentacao/imagens/lista-notas.png) |
+
+![Resultado de uma validação, com a conferência financeira](documentacao/imagens/resultado.png)
 
 ## Segurança e privacidade
 
