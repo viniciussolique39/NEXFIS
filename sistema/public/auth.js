@@ -5,6 +5,15 @@
     const $ = id => document.getElementById(id);
     const ROLE_NAMES = { admin: 'Administrador', operador: 'Operador', auditor: 'Auditor' };
     let current = null;
+    // Senha só com números (o padrão da equipe): teclado numérico no celular. Quem usa letras
+    // troca pelo botão abaixo do campo, e o navegador lembra a escolha.
+    function teclado(modo) {
+        const campo = $('nexfisAuthPassword');
+        const botao = $('nexfisAuthKeyboard');
+        if (!campo || !botao) return;
+        campo.inputMode = modo === 'text' ? 'text' : 'numeric';
+        botao.textContent = modo === 'text' ? 'Minha senha é só de números' : 'Minha senha tem letras';
+    }
     let mode = 'loading';
 
     // Sessão expirada em qualquer tela: volta para o login.
@@ -43,6 +52,11 @@
         $('nexfisAuthSubmit').textContent = setup ? 'Criar administrador e entrar' : 'Entrar';
         $('nexfisAuthSubmit').disabled = false;
         $('nexfisAuthPassword').value = '';
+        let salvo = null;
+        try {
+            salvo = localStorage.getItem('nexfis.teclado');
+        } catch {}
+        teclado(setup ? 'text' : salvo || 'numeric');
         $('nexfisAuthError').hidden = true;
         (setup ? $('nexfisAuthName') : $('nexfisAuthUser')).focus();
     }
@@ -73,9 +87,18 @@
         $('nexfisProfileDisplay').textContent = user.nome;
         $('accountUsername').textContent = user.usuario;
         $('accountRole').textContent = ROLE_NAMES[user.perfil] || user.perfil;
+        const initials = String(user.nome || user.usuario || '?')
+            .trim()
+            .split(/\s+/)
+            .filter((word, index, words) => index === 0 || index === words.length - 1)
+            .map(word => word[0])
+            .join('')
+            .toUpperCase();
+        if ($('cfgAvatar')) $('cfgAvatar').textContent = initials || '?';
         document.querySelector('#passwordForm [name=username]').value = user.usuario;
         applyPermissions(user.perfil);
         if (typeof page === 'function') page('dashboard');
+        window.dispatchEvent(new CustomEvent('nexfis:login', { detail: { perfil: user.perfil } }));
     }
 
     // Esconde o que o perfil não pode usar. O servidor recusa de qualquer forma (403).
@@ -84,6 +107,11 @@
         const canValidate = role === 'admin' || role === 'operador';
         $('usersCard').hidden = !isAdmin;
         $('lgpdCard').hidden = !isAdmin;
+        $('backupCard').hidden = !isAdmin;
+        $('cfgLogsRow').hidden = !isAdmin;
+        // Menu lateral das configurações: só as seções que este perfil vê.
+        for (const link of document.querySelectorAll('.cf-nav a'))
+            link.hidden = !!document.querySelector(link.getAttribute('href'))?.hidden;
         for (const id of [
             'headerLogsButton',
             'downloadBackup',
@@ -106,6 +134,16 @@
         }
     }
 
+    $('nexfisAuthKeyboard')?.addEventListener('click', () => {
+        const modo = $('nexfisAuthPassword').inputMode === 'numeric' ? 'text' : 'numeric';
+        try {
+            localStorage.setItem('nexfis.teclado', modo);
+        } catch {}
+        teclado(modo);
+        // Reabre o teclado já no modo novo.
+        $('nexfisAuthPassword').blur();
+        $('nexfisAuthPassword').focus();
+    });
     $('nexfisAuthForm').addEventListener('submit', async event => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);

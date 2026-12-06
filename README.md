@@ -2,7 +2,7 @@
 
 **Validação e auditoria de notas fiscais eletrônicas, local e gratuita.**
 
-O NEXFIS confere lotes de XML de NF-e e NFC-e contra o relatório de vendas da empresa (CSV, Excel ou PDF) e aponta, nota por nota, o que bate, o que diverge, o que falta e o que precisa ser conferido. Ele roda no próprio computador: as notas não são enviadas para nenhum servidor.
+O NEXFIS confere lotes de XML de NF-e e NFC-e contra o relatório de vendas da empresa (CSV ou PDF) e aponta, nota por nota, o que bate, o que diverge, o que falta e o que precisa ser conferido. Ele roda no próprio computador: as notas não são enviadas para nenhum servidor.
 
 Foi pensado para escritórios de contabilidade, para microempreendedores e para núcleos de apoio contábil e fiscal (NAF) de universidades.
 
@@ -20,6 +20,8 @@ Foi pensado para escritórios de contabilidade, para microempreendedores e para 
 - **Eventos fiscais:** reconhece cancelamentos, cartas de correção e inutilizações, e aponta lacunas na numeração.
 - **Lotes grandes:** aceita ZIP, RAR e 7z de até 150 MB, cerca de 30 mil NFC-e por lote.
 - **Organização por empresa:** guarda os XMLs e relatórios originais, organizados por CNPJ e mês de emissão.
+- **Visão geral:** resumo por período (30 dias, 3 ou 12 meses), comparação com o período anterior e, em cada número, a lista das notas por trás dele, com busca e exportação em CSV.
+- **Avisos:** sininho no portal e notificação no celular quando uma validação termina; administradores também recebem alertas de segurança.
 - **Histórico e relatórios:** guarda as validações, gera relatório em PDF e Excel e registra todas as ações numa trilha de auditoria à prova de alteração.
 
 ## Segurança e privacidade
@@ -53,6 +55,18 @@ Não é preciso ter Node.js nem internet na máquina onde o NEXFIS será instala
 ### Linux no Windows (WSL2), para quem quer mais isolamento
 
 Siga as instruções de [`linux/LEIA-ME.txt`](linux/LEIA-ME.txt). Esse modo exige virtualização habilitada e inclui backup diário criptografado (AES-256) para o OneDrive e para um pendrive.
+
+### App do celular (Android), na rede de casa
+
+O app abre o portal no celular pelo Wi-Fi de casa, sem expor o NEXFIS à internet. Ele também:
+
+- lê o QR Code do cupom e mostra a situação da nota, inclusive vários cupons em sequência;
+- recebe XMLs e relatórios compartilhados de outros apps, como o WhatsApp;
+- avisa quando uma validação termina;
+- pode pedir a digital para abrir;
+- se atualiza sozinho quando uma versão nova é publicada no NEXFIS.
+
+O APK fica na página de [Releases](../../releases). Como montar e publicar: [`app-celular/LEIA-ME.md`](app-celular/LEIA-ME.md).
 
 ## Desenvolvimento
 

@@ -6,7 +6,12 @@ function cumulativeStats(store) {
         processadosSemConciliacao: 0,
         faltantes: 0,
         inconsistencias: 0,
+        divergentes: 0,
+        conferir: 0,
+        canceladas: 0,
+        linhasSemXml: 0,
         validacoes: 0,
+        ultimaValidacao: null,
     };
     const history = store.history();
     const counted = new Set();
@@ -21,7 +26,13 @@ function cumulativeStats(store) {
         else totals.processadosSemConciliacao += positive(s.xmlsValidadosSemConciliacao ?? s.ok);
         totals.faltantes += positive(s.faltantes);
         totals.inconsistencias += positive(s.divergentes) + positive(s.conferir) + positive(s.erros);
+        totals.divergentes += positive(s.divergentes);
+        totals.conferir += positive(s.conferir) + positive(s.erros);
+        totals.canceladas += positive(s.canceladas);
+        totals.linhasSemXml += positive(s.linhasSemXml);
         totals.validacoes++;
+        // O histórico vem do mais recente para o mais antigo.
+        if (!totals.ultimaValidacao) totals.ultimaValidacao = record.data || null;
     }
     return totals;
 }

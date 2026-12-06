@@ -180,9 +180,14 @@ function documentComparison(doc) {
 const selectedValidations = new Map();
 function updateHistoryComparison() {
     const selected = selectedValidations.size;
-    $('historyCompareSelection').textContent = selected
-        ? selected + ' de 2 selecionadas: ' + [...selectedValidations.values()].join(' / ')
-        : 'Selecione duas validações na lista para comparar.';
+    const labels = [...selectedValidations.values()];
+    $('historyCompareSelection').textContent =
+        selected === 2
+            ? `Pronto para comparar: ${labels[0]} e ${labels[1]}.`
+            : selected === 1
+              ? `Selecionada: ${labels[0]}. Marque mais uma para comparar.`
+              : 'Marque duas validações para compará-las.';
+    $('historyCompareBar').dataset.active = String(selected > 0);
     $('historyCompare').disabled = selected !== 2;
     $('historyCompareClear').disabled = !selected;
     for (const box of document.querySelectorAll('[data-compare-validation]')) {

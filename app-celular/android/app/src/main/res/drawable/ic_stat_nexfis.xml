@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone pequeno das notificações (barra de status): o "N" do NEXFIS, uma cor só. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M46,24h36a22,22 0,0 1,22 22v36a22,22 0,0 1,-22 22H46a22,22 0,0 1,-22 -22V46a22,22 0,0 1,22 -22z M42,84V44h9.5l22.5,27.5V44H84v40h-9.2L52.3,56.2V84H42z" />
+</vector>

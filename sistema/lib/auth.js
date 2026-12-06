@@ -127,7 +127,9 @@ module.exports = function createAuth({ store, audit }) {
             sessions.delete(token);
             return null;
         }
-        session.seen = now;
+        // Consultas automáticas (sininho de avisos) não contam como uso: a sessão ainda
+        // expira depois de 30 minutos sem a pessoa mexer no portal.
+        if (req.headers['x-nexfis-background'] !== '1') session.seen = now;
         return { token, user };
     }
 
@@ -181,6 +183,11 @@ module.exports = function createAuth({ store, audit }) {
 
         // Primeiro acesso: cria a conta de administrador. Só funciona enquanto não houver nenhuma.
         app.post('/api/auth/setup', (req, res) => {
+            // A criação do primeiro administrador só vale no próprio computador, nunca pela rede de casa.
+            if (!/^(localhost|127\.0\.0\.1):\d+$/.test(String(req.headers.host || '').toLowerCase()))
+                return res
+                    .status(403)
+                    .json({ error: 'Crie o primeiro administrador no computador do NEXFIS.' });
             const nome = normalizeName(req.body?.nome);
             const username = normalizeUsername(req.body?.usuario);
             const problem =
@@ -246,7 +253,9 @@ module.exports = function createAuth({ store, audit }) {
             if (problem) return res.status(400).json({ error: problem });
             store.updateUser(user.username, { passwordHash: hashPassword(req.body.nova) });
             endSessionsOf(user.username, req.sessionToken);
-            audit('AUTH_PASSWORD_CHANGED', req, {});
+            // Senha nova: os celulares conectados precisam ativar as notificações de novo.
+            const celulares = store.deviceRevokeAllOf(user.username);
+            audit('AUTH_PASSWORD_CHANGED', req, { celularesDesconectados: celulares });
             res.json({ ok: true });
         });
 
@@ -298,7 +307,10 @@ module.exports = function createAuth({ store, audit }) {
             if (removesAdmin && activeAdmins <= 1)
                 return res.status(409).json({ error: 'Mantenha pelo menos um administrador ativo.' });
             store.updateUser(target.username, changes);
-            if (changes.ativo === false || changes.passwordHash) endSessionsOf(target.username);
+            if (changes.ativo === false || changes.passwordHash) {
+                endSessionsOf(target.username);
+                store.deviceRevokeAllOf(target.username);
+            }
             audit('USER_UPDATED', req, {
                 usuario: target.username,
                 perfil: changes.role,

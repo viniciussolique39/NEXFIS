@@ -296,7 +296,7 @@ async function runValidation(reprocess) {
     } finally {
         $('run').disabled = false;
         $('reprocess').disabled = false;
-        $('run').textContent = 'Executar validação ↗';
+        $('run').textContent = 'Executar validação';
     }
 }
 $('export').onclick = () => {

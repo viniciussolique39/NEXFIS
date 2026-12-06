@@ -46,11 +46,19 @@ async function validate(files, report) {
     assert.equal(response.status, 200, JSON.stringify(result));
     return result;
 }
+let appDir;
 before(async () => {
     temp = await mkdtemp(path.join(os.tmpdir(), 'nexfis-fiscal-'));
+    appDir = await mkdtemp(path.join(os.tmpdir(), 'nexfis-app-'));
     server = spawn(process.execPath, ['server.js'], {
         cwd: path.join(__dirname, '..'),
-        env: { ...process.env, PORT: '0', TZ: 'America/Cuiaba', XML_VALIDATOR_DATA_DIR: temp },
+        env: {
+            ...process.env,
+            PORT: '0',
+            TZ: 'America/Cuiaba',
+            XML_VALIDATOR_DATA_DIR: temp,
+            NEXFIS_APP_DIR: appDir,
+        },
         stdio: ['ignore', 'pipe', 'inherit'],
     });
     const [ready] = await once(server.stdout, 'data');
@@ -304,7 +312,9 @@ test('reprocessa originais arquivados, preserva histórico e compara sem inflar 
     assert.equal(fresh.comparison.resumo.divergentes, 1);
     assert.equal(fresh.summary.divergentes, 1);
     assert.equal((await fetch(origin + '/api/history/' + first.id)).status, 200);
-    assert.deepEqual(await stats(), beforeStats);
+    // Reprocessar não soma o lote de novo; só a data da última validação muda.
+    const withoutDate = ({ ultimaValidacao, ...totals }) => totals;
+    assert.deepEqual(withoutDate(await stats()), withoutDate(beforeStats));
     const month = await (await fetch(origin + '/api/empresas/12345678000199/2026-09')).json();
     const versions = month.history.filter(item => item.lote === first.id);
     assert.equal(versions.length, 2);
@@ -848,4 +858,252 @@ test('licença e código-fonte ficam acessíveis sem login (AGPL-3.0, seção 13
     const source = await rawFetch(origin + '/codigo-fonte', { redirect: 'manual' });
     assert.equal(source.status, 302);
     assert.match(source.headers.get('location'), /^https:\/\/github\.com\//);
+});
+
+test('rede de casa: só com a opção ligada, só IP privado e sem restaurar backup pela rede', async () => {
+    const http = require('http');
+    const call = (port, host, pathName, method = 'GET', headers = {}) =>
+        new Promise((resolve, reject) => {
+            const req = http.request(
+                { host: '127.0.0.1', port, path: pathName, method, headers: { Host: host, ...headers } },
+                res => {
+                    res.resume();
+                    res.on('end', () => resolve(res.statusCode));
+                }
+            );
+            req.on('error', reject);
+            req.end();
+        });
+    const fetchHost = (port, host, pathName, method, headers = {}, body) =>
+        new Promise((resolve, reject) => {
+            const req = http.request(
+                { host: '127.0.0.1', port, path: pathName, method, headers: { Host: host, ...headers } },
+                res => {
+                    res.resume();
+                    res.on('end', () => resolve({ status: res.statusCode, headers: res.headers }));
+                }
+            );
+            req.on('error', reject);
+            req.end(body);
+        });
+    // Servidor padrão: a rede de casa fica desligada.
+    const mainPort = new URL(origin).port;
+    assert.equal(await call(mainPort, '192.168.0.10:4110', '/api/health'), 403);
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'nexfis-lan-'));
+    const lan = spawn(process.execPath, ['server.js'], {
+        cwd: path.join(__dirname, '..'),
+        env: { ...process.env, PORT: '0', NEXFIS_REDE_LOCAL: '1', XML_VALIDATOR_DATA_DIR: dir },
+        stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    try {
+        const [ready] = await once(lan.stdout, 'data');
+        const port = /localhost:(\d+)/.exec(String(ready))[1];
+        assert.equal(await call(port, '192.168.0.10:4110', '/api/health'), 200);
+        assert.equal(await call(port, '10.0.0.5:4110', '/api/health'), 200);
+        assert.equal(await call(port, '172.20.1.2:4110', '/api/health'), 200);
+        assert.equal(await call(port, '8.8.8.8:4110', '/api/health'), 403);
+        assert.equal(await call(port, 'nexfis.exemplo.com:4110', '/api/health'), 403);
+        assert.equal(await call(port, '192.168.0.300:4110', '/api/health'), 403);
+        // O primeiro administrador não pode ser criado pela rede.
+        const setupBody = JSON.stringify({ nome: 'Ana Souza', usuario: 'ana', senha: 'senha-segura-123' });
+        const json = { 'Content-Type': 'application/json' };
+        const viaLan = await fetchHost(port, '192.168.0.10:4110', '/api/auth/setup', 'POST', json, setupBody);
+        assert.equal(viaLan.status, 403);
+        const local = await fetchHost(port, `127.0.0.1:${port}`, '/api/auth/setup', 'POST', json, setupBody);
+        assert.equal(local.status, 200);
+        const cookie = /nexfis_sessao=[^;]+/.exec(local.headers['set-cookie'].join(';'))[0];
+        // Restaurar backup continua exigindo o endereço do próprio computador, mesmo com login de admin.
+        const restore = await fetchHost(port, '192.168.0.10:4110', '/api/admin/restore/preview', 'POST', {
+            Cookie: cookie,
+            'Content-Type': 'application/zip',
+        });
+        assert.equal(restore.status, 403);
+        // Pela rede, o login funciona normalmente.
+        const login = await fetchHost(
+            port,
+            '192.168.0.10:4110',
+            '/api/auth/login',
+            'POST',
+            json,
+            JSON.stringify({ usuario: 'ana', senha: 'senha-segura-123' })
+        );
+        assert.equal(login.status, 200);
+    } finally {
+        lan.kill();
+        await rm(dir, { recursive: true, force: true });
+    }
+});
+
+test('consulta de nota pela chave ou pelo conteúdo do QR Code do cupom', async () => {
+    await validate([['qr.xml', xml(961, 42)]], '961 / 1;40,00');
+    const qr = `https://www.sefaz.mt.gov.br/nfce/consulta?p=${keyFor(961)}|2|1|1|ABCDEF`;
+    const found = await (await fetch(origin + '/api/notas/' + encodeURIComponent(qr))).json();
+    assert.equal(found.chave, keyFor(961));
+    assert.equal(found.nota.numero, '961');
+    assert.equal(found.validacoes[0].status, 'DIVERGENTE');
+    assert.equal(found.validacoes[0].valorRelatorio, 40);
+    const missing = await (await fetch(origin + '/api/notas/' + keyFor(987654))).json();
+    assert.equal(missing.nota, null);
+    assert.deepEqual(missing.validacoes, []);
+    assert.equal((await fetch(origin + '/api/notas/123')).status, 400);
+    assert.equal((await rawFetch(origin + '/api/notas/' + keyFor(961))).status, 401);
+});
+
+test('celular conectado recebe avisos com token próprio, que pode ser cortado', async () => {
+    const operador = await createUser('celular.op', 'operador');
+    // Conectar exige a sessão do portal; o token aparece uma única vez.
+    assert.equal((await json('/api/dispositivos', 'POST', { nome: 'Galaxy' })).status, 401);
+    const linked = await json('/api/dispositivos', 'POST', { nome: 'Galaxy <b>A54</b>' }, operador);
+    assert.equal(linked.status, 201);
+    const { id, token, cursor } = await linked.json();
+    assert.match(token, /^nxd_[A-Za-z0-9_-]{43}$/);
+    const news = desde =>
+        rawFetch(origin + '/api/app/novidades?desde=' + desde, {
+            headers: { authorization: 'Bearer ' + token },
+        });
+
+    // O token não abre o portal nem as validações.
+    assert.equal(
+        (await rawFetch(origin + '/api/history', { headers: { authorization: 'Bearer ' + token } })).status,
+        401
+    );
+    assert.equal((await rawFetch(origin + '/api/app/novidades?desde=0')).status, 401);
+
+    const empty = await (await news(cursor)).json();
+    assert.deepEqual(empty.itens, []);
+    const result = await validate([['cel.xml', xml(9701, 10)]], '9701 / 1;12,00');
+    const first = await (await news(empty.cursor)).json();
+    assert.equal(first.itens.length, 1);
+    assert.equal(first.itens[0].titulo, 'Validação com pendências');
+    assert.equal(first.itens[0].validacao, result.id);
+    assert.match(first.itens[0].texto, /1 nota · 1 divergente/);
+    assert.deepEqual((await (await news(first.cursor)).json()).itens, []);
+    // Cursor à frente do log (ex.: backup restaurado) recomeça do fim sem quebrar.
+    assert.equal((await news(99999999)).status, 200);
+
+    // Administrador vê o celular de todos e é avisado de celular novo; o operador não.
+    const adminLinked = await (
+        await json('/api/dispositivos', 'POST', { nome: 'Admin' }, adminCookie)
+    ).json();
+    await json('/api/dispositivos', 'POST', { nome: 'Segundo' }, operador);
+    const adminNews = await (
+        await rawFetch(origin + '/api/app/novidades?desde=' + adminLinked.cursor, {
+            headers: { authorization: 'Bearer ' + adminLinked.token },
+        })
+    ).json();
+    assert.ok(adminNews.itens.some(item => item.titulo === 'Novo celular conectado'));
+    assert.ok(!adminNews.itens.some(item => /Admin —/.test(item.texto)));
+    const opNews = await (await news(first.cursor)).json();
+    assert.ok(!opNews.itens.some(item => item.titulo === 'Novo celular conectado'));
+    const all = await (await json('/api/dispositivos', 'GET', null, adminCookie)).json();
+    assert.equal(all.todos, true);
+    assert.ok(all.dispositivos.some(d => d.id === id && d.nome === 'Galaxy bA54/b'));
+    const mine = await (await json('/api/dispositivos', 'GET', null, operador)).json();
+    assert.equal(mine.todos, false);
+    assert.ok(mine.dispositivos.every(d => d.usuario === 'celular.op'));
+    // Operador não desconecta celular de outra pessoa.
+    assert.equal((await json('/api/dispositivos/' + adminLinked.id, 'DELETE', null, operador)).status, 404);
+
+    // Desconectar nas Configurações corta o token na hora.
+    assert.equal((await json('/api/dispositivos/' + id, 'DELETE', null, adminCookie)).status, 200);
+    const revoked = await news(0);
+    assert.equal(revoked.status, 401);
+    assert.equal((await revoked.json()).code, 'DEVICE_REVOKED');
+
+    // Desativar a conta também corta os celulares dela.
+    const other = await (await json('/api/dispositivos', 'POST', { nome: 'Terceiro' }, operador)).json();
+    assert.equal((await json('/api/users/celular.op', 'PATCH', { ativo: false }, adminCookie)).status, 200);
+    assert.equal(
+        (
+            await rawFetch(origin + '/api/app/novidades?desde=0', {
+                headers: { authorization: 'Bearer ' + other.token },
+            })
+        ).status,
+        401
+    );
+    // O próprio app pode desligar as notificações.
+    const off = await rawFetch(origin + '/api/app/dispositivo', {
+        method: 'DELETE',
+        headers: { authorization: 'Bearer ' + adminLinked.token },
+    });
+    assert.equal(off.status, 200);
+    const actions = (await (await fetch(origin + '/api/audit?limit=500')).json()).map(x => x.action);
+    assert.ok(actions.includes('DEVICE_LINKED') && actions.includes('DEVICE_REVOKED'));
+});
+
+test('sininho do portal mostra os avisos sem renovar a sessão', async () => {
+    const recent = await (await json('/api/notificacoes', 'GET', null, adminCookie)).json();
+    assert.ok(Array.isArray(recent.itens) && Number.isInteger(recent.cursor));
+    assert.equal((await json('/api/notificacoes')).status, 401);
+    await validate([['sino.xml', xml(9801, 10)]], '9801 / 1;10,00');
+    const news = await (
+        await rawFetch(origin + '/api/notificacoes?desde=' + recent.cursor, {
+            headers: { cookie: adminCookie, 'x-nexfis-background': '1' },
+        })
+    ).json();
+    assert.equal(news.itens[0].titulo, 'Validação concluída');
+    assert.match(news.itens[0].texto, /1 nota · tudo certo/);
+    assert.ok(news.cursor > recent.cursor);
+});
+
+test('app do celular: versão publicada e download do APK sem login', async () => {
+    const fs = require('node:fs/promises');
+    assert.equal((await rawFetch(origin + '/api/app/versao')).status, 404);
+    assert.equal((await rawFetch(origin + '/app/NEXFIS-celular.apk')).status, 404);
+    const apk = Buffer.from('PK fake apk');
+    const sha256 = require('node:crypto').createHash('sha256').update(apk).digest('hex');
+    await fs.writeFile(path.join(appDir, 'NEXFIS-celular.apk'), apk);
+    await fs.writeFile(
+        path.join(appDir, 'versao.json'),
+        JSON.stringify({ versao: '1.3.0', build: 500123, sha256 })
+    );
+    const info = await (await rawFetch(origin + '/api/app/versao')).json();
+    assert.deepEqual(info, {
+        versao: '1.3.0',
+        build: 500123,
+        sha256,
+        tamanho: apk.length,
+        url: '/app/NEXFIS-celular.apk',
+    });
+    const download = await rawFetch(origin + '/app/NEXFIS-celular.apk');
+    assert.equal(download.status, 200);
+    assert.equal(download.headers.get('content-type'), 'application/vnd.android.package-archive');
+    assert.deepEqual(Buffer.from(await download.arrayBuffer()), apk);
+});
+
+test('painel: período, comparação e lista de notas por categoria', async () => {
+    await validate(
+        [
+            ['p1.xml', xml(97001, 10)],
+            ['p2.xml', xml(97002, 20)],
+            ['p3.xml', xml(97003, 30)],
+        ],
+        '97001 / 1;10,00\n97002 / 1;25,00\n97009 / 1;5,00'
+    );
+    const periodo = await (await fetch(origin + '/api/stats/periodo?dias=30')).json();
+    assert.equal(periodo.dias, 30);
+    assert.ok(periodo.atual.total >= 3);
+    assert.equal(periodo.anterior.total, 0);
+    const tudo = await (await fetch(origin + '/api/stats/periodo')).json();
+    assert.equal(tudo.dias, null);
+    assert.equal(tudo.anterior, null);
+    assert.deepEqual(tudo.atual, await (await fetch(origin + '/api/stats/cumulative')).json());
+
+    const lista = async (categoria, extra = '') =>
+        (await fetch(origin + `/api/stats/notas?categoria=${categoria}&dias=30${extra}`)).json();
+    const revisar = await lista('revisar', '&q=97002');
+    assert.equal(revisar.total, 1);
+    assert.equal(revisar.itens[0].status, 'DIVERGENTE');
+    assert.equal(revisar.itens[0].valor, 20);
+    assert.equal(revisar.itens[0].valorRelatorio, 25);
+    assert.ok(revisar.itens[0].validacao);
+    const faltantes = await lista('faltantes', '&q=97003');
+    assert.equal(faltantes.itens[0].numero, '97003');
+    const linhas = await lista('linhasSemXml', '&q=97009');
+    assert.equal(linhas.itens[0].status, 'SEM_XML');
+    assert.equal(linhas.itens[0].valor, 5);
+    const poucos = await lista('ok', '&limite=1');
+    assert.equal(poucos.mostrando, 1);
+    assert.equal((await fetch(origin + '/api/stats/notas?categoria=xyz')).status, 400);
+    assert.equal((await rawFetch(origin + '/api/stats/notas?categoria=ok')).status, 401);
 });

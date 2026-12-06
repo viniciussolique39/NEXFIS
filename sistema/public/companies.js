@@ -25,6 +25,16 @@
         return data;
     }
     const when = date => new Date(date).toLocaleString('pt-BR');
+    const number = value => Number(value || 0).toLocaleString('pt-BR');
+    const formatCnpj = value =>
+        /^\d{14}$/.test(value || '')
+            ? value.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
+            : value || '';
+    const STATUS_TONES = { AUTORIZADA: 'good', CANCELADA: 'neutral', DENEGADA: 'critical' };
+    const badge = (text, tone) => '<span class="co-pill" data-tone="' + tone + '">' + esc(text) + '</span>';
+    // Meses com milhares de notas: a tabela mostra 500 linhas por vez.
+    const ROW_PAGE = 500;
+    let visibleRows = ROW_PAGE;
     const originalUnavailable = '<span class="company-file-unavailable">Original indisponível</span>';
     function emission(value) {
         const parts = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/.exec(value || '');
@@ -34,11 +44,15 @@
     }
     function download(type, key) {
         return (
-            '<a href="/api/empresa-arquivo/' + type + '/' + encodeURIComponent(key) + '" download>Baixar</a>'
+            '<a class="co-download" href="/api/empresa-arquivo/' +
+            type +
+            '/' +
+            encodeURIComponent(key) +
+            '" download>Baixar</a>'
         );
     }
     function table(headings, rows) {
-        if (!rows.length) return '<p>Nenhum registro neste período.</p>';
+        if (!rows.length) return '<p class="co-empty">Nada encontrado neste mês.</p>';
         return (
             '<table><thead><tr>' +
             headings.map(h => '<th scope="col">' + h + '</th>').join('') +
@@ -61,12 +75,16 @@
         if (open) render();
         else content.replaceChildren();
     }
-    function render() {
+    function render(keepPage) {
+        if (keepPage !== true) visibleRows = ROW_PAGE;
         for (const button of document.querySelectorAll('[data-company-tab]'))
             button.setAttribute('aria-pressed', String(button.dataset.companyTab === state.tab));
         const data = state.view;
+        for (const counter of document.querySelectorAll('[data-count]'))
+            counter.textContent = data ? number(data[counter.dataset.count].length) : '';
         search.placeholder =
             state.tab === 'xmls' ? 'Buscar por número ou chave de acesso' : 'Buscar pelo nome do relatório';
+        search.setAttribute('aria-label', search.placeholder);
         if (!data) return;
         const term = search.value.trim().toLocaleLowerCase('pt-BR');
         const rows = data[state.tab].filter(row =>
@@ -79,17 +97,18 @@
                     .includes(term)
             )
         );
-        el('companyCounts').textContent =
-            rows.length.toLocaleString('pt-BR') +
-            ' de ' +
-            data[state.tab].length.toLocaleString('pt-BR') +
-            ' · ' +
-            data.xmls.length +
-            ' XMLs · ' +
-            data.reports.length +
-            ' relatórios · ' +
-            data.history.length +
-            ' validações';
+        const total = data[state.tab].length;
+        const shown = Math.min(rows.length, visibleRows);
+        const noun = { xmls: 'XMLs', reports: 'relatórios', history: 'validações' }[state.tab];
+        el('companyCounts').innerHTML = !total
+            ? ''
+            : (rows.length < total
+                  ? `${number(rows.length)} de ${number(total)} ${noun} encontrados`
+                  : `${number(total)} ${noun}`) +
+              (shown < rows.length
+                  ? ` · mostrando ${number(shown)} <button type="button" class="outline" data-show-more>Mostrar mais ${number(Math.min(ROW_PAGE, rows.length - shown))}</button>`
+                  : '');
+        rows.splice(visibleRows);
         if (details.hidden) return;
         if (state.tab === 'xmls')
             content.innerHTML = table(
@@ -97,7 +116,7 @@
                 rows.map(x => [
                     esc(x.numero + ' / ' + x.serie),
                     esc(emission(x.emissao)),
-                    esc(x.situacao),
+                    badge(x.situacao || '—', STATUS_TONES[x.situacao] || 'neutral'),
                     x.available ? download('xml', x.hash) : originalUnavailable,
                 ])
             );
@@ -117,13 +136,13 @@
                     esc(when(x.data)),
                     esc(x.relatorio || 'Sem relatório'),
                     x.issues
-                        ? x.issues + ' a revisar'
+                        ? badge(number(x.issues) + ' para revisar', 'warning')
                         : x.conciliado
-                          ? 'Sem pendências nos XMLs'
-                          : 'Sem conciliação',
+                          ? badge('Sem pendências', 'good')
+                          : badge('Sem relatório', 'info'),
                     '<div class="competencia-actions"><button type="button" class="outline" data-id="' +
                         esc(x.id) +
-                        '">Abrir validação</button>' +
+                        '">Abrir resultados</button>' +
                         '<button type="button" class="outline competencia-reprocess" data-reprocess="' +
                         esc(x.id) +
                         '">Reprocessar' +
@@ -143,30 +162,57 @@
         });
         const review = current.filter(row => row.issues > 0).length;
         const relevant = data.pending || [];
-        panel.innerHTML =
-            '<h2>Resumo da competência</h2><div class="competencia-grid">' +
-            '<div><span>Lotes analisados</span><strong>' +
-            current.length +
-            '</strong></div>' +
-            '<div><span>Lotes com pendências nos XMLs</span><strong>' +
-            review +
-            '</strong></div>' +
-            '<div><span>Relatórios sem vínculo</span><strong>' +
-            relevant.length +
-            '</strong></div></div>' +
-            '<div class="competencia-actions"><button type="button" class="outline" data-open-lots>Ver validações</button>' +
-            (relevant.length
-                ? '<button type="button" class="outline" data-open-pending>Vincular relatórios</button>'
-                : '') +
+        const tile = (label, value, tone, note, action) =>
+            '<div class="co-tile" data-tone="' +
+            (value ? tone : 'good') +
+            '"><span class="co-tile-label"><span class="co-dot" aria-hidden="true"></span>' +
+            label +
+            '</span><strong>' +
+            number(value) +
+            '</strong><small>' +
+            note +
+            '</small>' +
+            (action || '') +
             '</div>';
+        panel.innerHTML =
+            tile(
+                'Lotes validados',
+                current.length,
+                'info',
+                current.length === 1 ? 'conferência neste mês' : 'conferências neste mês'
+            ) +
+            tile(
+                'Lotes com pendências',
+                review,
+                'warning',
+                review ? 'têm notas para revisar' : 'nenhum lote com pendência',
+                review ? '<button type="button" class="outline" data-open-lots>Ver validações</button>' : ''
+            ) +
+            tile(
+                'Relatórios sem vínculo',
+                relevant.length,
+                'warning',
+                relevant.length ? 'precisam ser classificados' : 'todos classificados',
+                relevant.length
+                    ? '<button type="button" class="outline" data-open-pending>Classificar</button>'
+                    : ''
+            );
         panel.hidden = false;
     }
-    function folder(label, key, open) {
+    function folder(label, key, open, detail) {
         const group = document.createElement('details');
         group.dataset.folder = key;
         group.open = open;
         const summary = document.createElement('summary');
-        summary.textContent = '📁 ' + label;
+        const name = document.createElement('span');
+        name.className = 'co-folder-name';
+        name.textContent = label;
+        summary.append(name);
+        if (detail) {
+            const small = document.createElement('small');
+            small.textContent = detail;
+            summary.append(small);
+        }
         group.append(summary);
         return group;
     }
@@ -192,15 +238,22 @@
                 .map(x => x.period)
                 .sort()
                 .reverse();
-            const group = folder(company.name, company.cnpj, opened.has(company.cnpj));
+            const group = folder(
+                company.name,
+                company.cnpj,
+                opened.has(company.cnpj),
+                formatCnpj(company.cnpj)
+            );
+            group.className = 'co-company';
             const years = [...new Set(periods.map(period => period.slice(0, 4)))];
             for (const year of years) {
                 const key = company.cnpj + ':' + year;
-                const yearGroup = folder(year, key, opened.has(key));
+                const yearGroup = folder(year, key, opened.has(key) || years.length === 1);
+                yearGroup.className = 'co-year';
                 for (const period of periods.filter(value => value.startsWith(year + '-'))) {
                     const button = document.createElement('button');
                     button.type = 'button';
-                    button.className = 'outline';
+                    button.className = 'co-month';
                     button.dataset.cnpj = company.cnpj;
                     button.dataset.period = period;
                     button.textContent = monthName(period);
@@ -210,7 +263,9 @@
             }
             tree.append(group);
         }
-        if (!state.companies.length) tree.textContent = 'Nenhuma empresa identificada.';
+        if (!state.companies.length)
+            tree.innerHTML =
+                '<p class="co-tree-empty">Nenhuma empresa ainda. Elas aparecem aqui depois da primeira validação.</p>';
         highlight();
     }
     function switchView(pendingView) {
@@ -230,9 +285,11 @@
         el('companyCounts').textContent = '';
         el('companyPeriodControls').hidden = !selection;
         if (!selection) {
-            el('companyBreadcrumb').textContent = 'Empresas';
+            el('companyBreadcrumb').textContent = '';
             el('companyCnpj').textContent = '';
-            el('companyPeriod').textContent = 'Escolha uma empresa e um mês nas pastas';
+            el('companyPeriod').textContent = 'Escolha uma empresa e um mês';
+            el('companyCnpj').textContent =
+                'As notas ficam organizadas pelo CNPJ do emitente e pelo mês de emissão. Abra uma empresa na lista e escolha o mês.';
             setDetails(false);
             content.replaceChildren();
             return;
@@ -240,15 +297,10 @@
         const { cnpj, period } = selection;
         const company = state.companies.find(x => x.cnpj === cnpj);
         const month = monthName(period);
-        el('companyBreadcrumb').textContent = [
-            'Empresas',
-            company?.name || cnpj,
-            period.slice(0, 4),
-            month,
-        ].join(' / ');
+        el('companyBreadcrumb').textContent = company?.name || formatCnpj(cnpj);
         el('companyPeriod').textContent =
             month.charAt(0).toUpperCase() + month.slice(1) + ' de ' + period.slice(0, 4);
-        el('companyCnpj').textContent = 'CNPJ do emitente: ' + cnpj;
+        el('companyCnpj').textContent = 'CNPJ ' + formatCnpj(cnpj);
         status.textContent = 'Carregando período...';
         try {
             const data = await request(
@@ -259,7 +311,7 @@
             detailsToggle.disabled = false;
             status.textContent = '';
             renderOverview(data);
-            render();
+            setDetails(true);
         } catch (error) {
             if (token === state.request) status.textContent = error.message;
         }
@@ -276,9 +328,10 @@
             ])
         );
         root.replaceChildren();
-        el('companyPendingCount').textContent = state.pending.length.toLocaleString('pt-BR');
+        el('companyPendingCount').textContent = state.pending.length ? number(state.pending.length) : '';
+        pendingNav.classList.toggle('has-pending', state.pending.length > 0);
         if (!reports.length) {
-            root.textContent = 'Nenhum relatório a classificar.';
+            root.innerHTML = '<p class="co-empty">Nenhum relatório a classificar. Tudo em ordem.</p>';
             return;
         }
         const known = new Map(
@@ -296,7 +349,7 @@
             card.className = 'company-report-card';
             card.dataset.id = report.id;
             const draft = drafts.get(report.id);
-            card.open = Boolean(draft?.open);
+            card.open = draft ? Boolean(draft.open) : reports.length <= 3;
             const summary = document.createElement('summary');
             const title = document.createElement('strong');
             title.textContent = report.arquivo;
@@ -316,9 +369,9 @@
             const add = document.createElement('button');
             add.type = 'button';
             add.className = 'outline';
-            add.textContent = 'Adicionar período';
+            add.textContent = '+ Adicionar mês';
             const button = document.createElement('button');
-            button.className = 'outline company-confirm-link';
+            button.className = 'primary company-confirm-link';
             button.textContent = 'Confirmar vínculo';
             function updateChoices() {
                 options(period, [
@@ -338,11 +391,12 @@
                 for (const value of chosen) {
                     const li = document.createElement('li');
                     li.dataset.link = value;
-                    li.textContent = known.get(value) + ' ';
+                    li.textContent = known.get(value);
                     const remove = document.createElement('button');
                     remove.type = 'button';
-                    remove.className = 'outline';
-                    remove.textContent = 'Remover';
+                    remove.className = 'co-chip-remove';
+                    remove.textContent = '×';
+                    remove.setAttribute('aria-label', 'Remover ' + known.get(value));
                     remove.onclick = () => {
                         chosen.delete(value);
                         updateList();
@@ -356,7 +410,7 @@
             }
             for (const [text, select] of [
                 ['Empresa', company],
-                ['Período', period],
+                ['Mês', period],
             ]) {
                 const label = document.createElement('label');
                 label.textContent = text;
@@ -376,7 +430,11 @@
             const actions = document.createElement('div');
             actions.className = 'company-report-actions';
             actions.append(button);
-            if (report.available) actions.insertAdjacentHTML('beforeend', download('relatorio', report.id));
+            if (report.available)
+                actions.insertAdjacentHTML(
+                    'afterbegin',
+                    download('relatorio', report.id).replace('>Baixar<', '>Baixar relatório<')
+                );
             form.append(fields, list, actions);
             card.append(summary, form);
             updateChoices();
@@ -427,7 +485,6 @@
         if (!button) return;
         selection = { cnpj: button.dataset.cnpj, period: button.dataset.period };
         state.tab = 'xmls';
-        setDetails(false);
         search.value = '';
         switchView(false);
         openPeriod();
@@ -455,6 +512,11 @@
             search.value = '';
             render();
         };
+    el('companyCounts').onclick = event => {
+        if (!event.target.closest('[data-show-more]')) return;
+        visibleRows += ROW_PAGE;
+        render(true);
+    };
     content.onclick = async event => {
         const open = event.target.closest('button[data-id]');
         if (open) return openArchivedValidation(open);

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atalhos ao segurar o ícone do NEXFIS. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="ler_cupom"
+        android:enabled="true"
+        android:icon="@drawable/atalho_cupom"
+        android:shortcutShortLabel="@string/atalho_cupom"
+        android:shortcutLongLabel="@string/atalho_cupom_longo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="br.com.solique.xml_validator_connect"
+            android:targetClass="br.com.solique.xml_validator_connect.MainActivity">
+            <extra android:name="nexfis_link" android:value="atalho:cupom" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="conferir_cupons"
+        android:enabled="true"
+        android:icon="@drawable/atalho_conferir"
+        android:shortcutShortLabel="@string/atalho_conferir"
+        android:shortcutLongLabel="@string/atalho_conferir_longo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="br.com.solique.xml_validator_connect"
+            android:targetClass="br.com.solique.xml_validator_connect.MainActivity">
+            <extra android:name="nexfis_link" android:value="atalho:conferir" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="historico"
+        android:enabled="true"
+        android:icon="@drawable/atalho_historico"
+        android:shortcutShortLabel="@string/atalho_historico"
+        android:shortcutLongLabel="@string/atalho_historico_longo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="br.com.solique.xml_validator_connect"
+            android:targetClass="br.com.solique.xml_validator_connect.MainActivity">
+            <extra android:name="nexfis_link" android:value="atalho:historico" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -16,6 +16,10 @@
     backup-agora        faz um backup agora
     backup-restaurar    restaura um backup: -Arquivo 'C:\...\NEXFIS-backup-....7z'
 
+  Rede de casa (para o app no celular; sem criptografia, só para redes Wi-Fi de confiança):
+    rede-local          libera o NEXFIS na rede de casa, porta 4110        (ADMINISTRADOR)
+    rede-local-desligar fecha o acesso pela rede de casa                   (ADMINISTRADOR)
+
   Outras:
     reparar-linux       reinstala os componentes/scripts do Linux (após atualizações)
     atualizar           leva para o Linux as mudanças feitas em C:\NEXFIS\sistema (normal)
@@ -28,7 +32,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('verificar', 'ativar-wsl', 'criar', 'importar-teste', 'trocar', 'voltar', 'atualizar', 'status',
-        'reparar-linux', 'backup-configurar', 'backup-agora', 'backup-restaurar')]
+        'reparar-linux', 'backup-configurar', 'backup-agora', 'backup-restaurar', 'rede-local', 'rede-local-desligar')]
     [string]$Etapa,
     [string]$Pendrive,
     [string]$Arquivo,
@@ -55,6 +59,21 @@ $Tarefa = 'NEXFIS Linux'
 $TarefaBackup = 'NEXFIS Backup'
 $ConfigBackup = Join-Path $PastaLocal 'backup.json'
 $LogBackup = Join-Path $PastaLocal 'backup.log'
+$PortaRede = 4110
+$RegraFirewall = 'NEXFIS - rede de casa (app)'
+
+# Rede de casa: o Windows repassa a porta 4110 para o NEXFIS (localhost:4100). O firewall só
+# aceita aparelhos da mesma rede local, e só quando a rede do Windows está marcada como privada.
+function RedeAtual {
+    Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1
+}
+function RedeLocalLinux([string]$valor) {
+    Linux @('sh', '-c', "grep -q '^NEXFIS_REDE_LOCAL=' /etc/nexfis/nexfis.env && sed -i 's/^NEXFIS_REDE_LOCAL=.*/NEXFIS_REDE_LOCAL=$valor/' /etc/nexfis/nexfis.env || echo 'NEXFIS_REDE_LOCAL=$valor' >> /etc/nexfis/nexfis.env; systemctl restart nexfis")
+}
+function DesligarRedeLocal {
+    & netsh.exe interface portproxy delete v4tov4 listenport=$PortaRede listenaddress=0.0.0.0 2>$null | Out-Null
+    Get-NetFirewallRule -DisplayName $RegraFirewall -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+}
 
 # Downloads grandes pelo BITS (o serviço do Windows Update): rápido, com progresso e retomada.
 function Baixar([string]$url, [string]$destino) {
@@ -434,6 +453,58 @@ switch ($Etapa) {
         Ok 'backup restaurado. Entre de novo no NEXFIS (as contas são as do backup).'
     }
 
+    'rede-local' {
+        ExigirAdmin
+        Passo 'Conferindo a rede'
+        if (-not (DistroExiste)) { Falha "o Linux $Distro não existe." }
+        if (-not (Responde 4100 3)) { Falha 'o NEXFIS não responde em http://localhost:4100. Rode -Etapa status.' }
+        $rede = RedeAtual
+        if (-not $rede) { Falha 'o computador não está conectado a nenhuma rede.' }
+        $perfil = Get-NetConnectionProfile -InterfaceIndex $rede.InterfaceIndex
+        if ($perfil.NetworkCategory -ne 'Private') {
+            Falha ("a rede '$($perfil.Name)' está marcada como PÚBLICA. Se é a rede da sua casa ou escritório, abra " +
+                "Configurações > Rede e Internet > Wi-Fi (ou Ethernet) > $($perfil.Name) > Tipo de perfil de rede: Privada, e rode de novo.")
+        }
+        $ip = ($rede.IPv4Address | Select-Object -First 1).IPAddress
+        Write-Host "   Rede: $($perfil.Name) (privada) · IP deste computador: $ip"
+
+        Passo 'Ligando a rede de casa no NEXFIS'
+        RedeLocalLinux '1'
+        Start-Sleep -Seconds 3
+
+        Passo "Liberando a porta $PortaRede só para aparelhos da rede local"
+        Set-Service -Name iphlpsvc -StartupType Automatic
+        Start-Service -Name iphlpsvc
+        DesligarRedeLocal
+        & netsh.exe interface portproxy add v4tov4 listenport=$PortaRede listenaddress=0.0.0.0 connectport=4100 connectaddress=127.0.0.1
+        if ($LASTEXITCODE -ne 0) { Falha 'não foi possível criar o redirecionamento da porta.' }
+        New-NetFirewallRule -DisplayName $RegraFirewall -Description 'App NEXFIS no celular (rede de casa)' -Direction Inbound `
+            -Protocol TCP -LocalPort $PortaRede -Profile Private -RemoteAddress LocalSubnet -Action Allow | Out-Null
+
+        Passo 'Testando pelo endereço da rede'
+        $endereco = "http://${ip}:$PortaRede"
+        $ok = $false
+        foreach ($tentativa in 1..10) {
+            try {
+                $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 -Uri "$endereco/api/health"
+                if ($r.StatusCode -eq 200) { $ok = $true; break }
+            } catch { Start-Sleep -Seconds 1 }
+        }
+        if (-not $ok) { Falha "o NEXFIS não respondeu em $endereco. Rode -Etapa status e me mande a tela." }
+        Ok "NEXFIS na rede de casa: $endereco"
+        Write-Host "   No app, informe este endereço. Se o roteador mudar o IP do computador, rode esta etapa de novo"
+        Write-Host "   para ver o endereço atual (ou reserve o IP do PC nas configurações do roteador)."
+        Write-Host "   Para fechar o acesso: -Etapa rede-local-desligar" -ForegroundColor Yellow
+    }
+
+    'rede-local-desligar' {
+        ExigirAdmin
+        Passo 'Fechando o acesso pela rede de casa'
+        DesligarRedeLocal
+        if (DistroExiste) { RedeLocalLinux '0' }
+        Ok 'o NEXFIS voltou a atender só este computador (http://localhost:4100).'
+    }
+
     'status' {
         if (-not (DistroExiste)) { Falha "o Linux $Distro não existe." }
         & wsl.exe -d $Distro -u root --exec /usr/local/sbin/nexfis-status
@@ -441,6 +512,11 @@ switch ($Etapa) {
             if (Responde $porta 2) { Ok "http://localhost:$porta responde pelo Windows" }
             else { Write-Host "http://localhost:$porta não responde pelo Windows" -ForegroundColor Yellow }
         }
+        if (Get-NetFirewallRule -DisplayName $RegraFirewall -ErrorAction SilentlyContinue) {
+            $rede = RedeAtual
+            $ip = if ($rede) { ($rede.IPv4Address | Select-Object -First 1).IPAddress } else { '?' }
+            Write-Host "Rede de casa LIGADA: http://${ip}:$PortaRede (app no celular)" -ForegroundColor Yellow
+        } else { Write-Host 'Rede de casa desligada (só este computador).' }
         if (Test-Path $LogBackup) {
             Write-Host "`nÚltimos backups:"
             Get-Content -LiteralPath $LogBackup -Tail 3 | ForEach-Object { Write-Host "   $_" }

@@ -55,6 +55,14 @@ BACKUP CRIPTOGRAFADO (OneDrive todo dia + pendrive/HD quando conectado)
   - São mantidos os 14 backups mais recentes em cada destino.
   - Se um backup falhar, aparece um aviso na tela. Histórico: %LOCALAPPDATA%\NEXFIS\backup.log
 
+REDE DE CASA (APP NO CELULAR)
+  - Ligar (PowerShell como ADMINISTRADOR): ...instalar-linux.ps1 -Etapa rede-local
+    Mostra o endereço para o app, por exemplo http://192.168.0.15:4110
+  - Desligar: ...instalar-linux.ps1 -Etapa rede-local-desligar
+  - Só funciona com a rede do Windows marcada como "Privada" e só para aparelhos da mesma rede.
+  - Sem criptografia: use apenas em redes Wi-Fi de confiança (casa ou escritório).
+  - Criar o primeiro administrador e restaurar backup continuam possíveis só no próprio computador.
+
 ONDE FICA CADA COISA
   - Linux do NEXFIS: %LOCALAPPDATA%\NEXFIS\wsl (disco virtual)
   - Dentro do Linux: código em /opt/nexfis/sistema (somente leitura),

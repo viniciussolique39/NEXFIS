@@ -38,7 +38,7 @@ public sealed class InstallerWindow : Window
 {
     const string Dest = @"C:\NEXFIS";
     // Versão do sistema que este instalador entrega (igual ao BUILD do server.js).
-    const string Build = "1.1.0";
+    const string Build = "1.3.2";
     // Pasta do pacote: ao lado do .exe (pacote em ZIP) ou extraída do próprio .exe (instalador único).
     string Source = AppContext.BaseDirectory;
     string? extractedPackage;

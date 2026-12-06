@@ -39,6 +39,10 @@ function migrateSchema(db) {
         db.exec('DROP TRIGGER proteger_validacoes_delete');
         db.exec(PROTECT_VALIDATIONS_DELETE);
     }
+    // Celulares com notificações: só o hash do token fica guardado.
+    db.exec(
+        'CREATE TABLE IF NOT EXISTS dispositivos (id TEXT PRIMARY KEY, username TEXT NOT NULL, nome TEXT NOT NULL, token_hash TEXT UNIQUE NOT NULL, criado_em TEXT NOT NULL, ultimo_uso TEXT, revogado_em TEXT)'
+    );
 }
 
 function openStore(dataDir) {
@@ -341,7 +345,96 @@ function openStore(dataDir) {
                 }
             return { validacoes: ids.length, arquivos };
         });
+    // Onde uma nota (chave de 44 dígitos) aparece no histórico, da validação mais recente para a mais antiga.
+    const findByKey = (key, limit = 30) => {
+        const rows = db
+            .prepare(
+                'SELECT registro_json FROM validacoes WHERE instr(registro_json, ?) > 0 ORDER BY data DESC LIMIT ?'
+            )
+            .all(key, limit);
+        return rows
+            .map(row => maskRecord(json(row.registro_json)))
+            .map(record => ({ record, doc: (record.results || []).find(doc => doc?.chave === key) }))
+            .filter(item => item.doc);
+    };
+    // Celulares conectados (notificações do app). ------------------------------
+    const deviceRow = r =>
+        r && {
+            id: r.id,
+            username: r.username,
+            nome: r.nome,
+            criadoEm: r.criado_em,
+            ultimoUso: r.ultimo_uso,
+            revogadoEm: r.revogado_em,
+        };
+    const deviceCreate = ({ id, username, nome, tokenHash }) =>
+        db
+            .prepare('INSERT INTO dispositivos(id,username,nome,token_hash,criado_em) VALUES(?,?,?,?,?)')
+            .run(id, username, nome, tokenHash, new Date().toISOString());
+    const deviceByHash = hash =>
+        deviceRow(
+            db.prepare('SELECT * FROM dispositivos WHERE token_hash=? AND revogado_em IS NULL').get(hash)
+        );
+    const deviceGet = id => deviceRow(db.prepare('SELECT * FROM dispositivos WHERE id=?').get(id));
+    const deviceList = username =>
+        (username
+            ? db
+                  .prepare(
+                      'SELECT * FROM dispositivos WHERE revogado_em IS NULL AND username=? ORDER BY criado_em DESC'
+                  )
+                  .all(username)
+            : db.prepare('SELECT * FROM dispositivos WHERE revogado_em IS NULL ORDER BY criado_em DESC').all()
+        ).map(deviceRow);
+    const deviceTouch = id =>
+        db.prepare('UPDATE dispositivos SET ultimo_uso=? WHERE id=?').run(new Date().toISOString(), id);
+    const deviceRevoke = id =>
+        db
+            .prepare('UPDATE dispositivos SET revogado_em=? WHERE id=? AND revogado_em IS NULL')
+            .run(new Date().toISOString(), id).changes;
+    const deviceRevokeAllOf = username =>
+        db
+            .prepare('UPDATE dispositivos SET revogado_em=? WHERE username=? AND revogado_em IS NULL')
+            .run(new Date().toISOString(), username).changes;
+    const auditMaxSeq = () => db.prepare('SELECT MAX(seq) AS seq FROM auditoria').get()?.seq || 0;
+    const auditSince = (seq, actions, limit = 50) =>
+        db
+            .prepare(
+                `SELECT seq,time,usuario,action,detail_json FROM auditoria WHERE seq>? AND action IN (${actions
+                    .map(() => '?')
+                    .join(',')}) ORDER BY seq LIMIT ?`
+            )
+            .all(seq, ...actions, limit)
+            .map(r => ({
+                seq: r.seq,
+                time: r.time,
+                user: r.usuario,
+                action: r.action,
+                detail: json(r.detail_json),
+            }));
+    const auditRecent = (actions, limit = 30) =>
+        auditSince(
+            db
+                .prepare(
+                    `SELECT COALESCE(MIN(seq) - 1, 0) AS seq FROM (SELECT seq FROM auditoria WHERE action IN (${actions
+                        .map(() => '?')
+                        .join(',')}) ORDER BY seq DESC LIMIT ?)`
+                )
+                .get(...actions, limit).seq,
+            actions,
+            limit
+        );
     return {
+        auditRecent,
+        deviceCreate,
+        deviceByHash,
+        deviceGet,
+        deviceList,
+        deviceTouch,
+        deviceRevoke,
+        deviceRevokeAllOf,
+        auditMaxSeq,
+        auditSince,
+        findByKey,
         expiredSummary,
         purgeExpired,
         getUser,

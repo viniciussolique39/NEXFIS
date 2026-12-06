@@ -11,32 +11,63 @@
         query = '',
         date = '',
         limit = 25;
+    // Uma validação na lista: nome, data, composição das notas e ações.
+    function historyEntry(x, number) {
+        const r = x.resumo || {};
+        const n = key => Number(r[key]) || 0;
+        const when = new Date(x.data);
+        const dateLabel = when.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        const longDate = Number.isNaN(when.getTime())
+            ? ''
+            : `${when.toLocaleDateString('pt-BR')} às ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+        const name = x.relatorio || 'Lote sem relatório';
+        const total = n('total');
+        const reconciled = r.conciliacaoRealizada === true;
+        const parts = [
+            reconciled
+                ? ['Conformes', Number(r.conformesConciliados ?? r.ok) || 0, 'good']
+                : ['Validadas', n('ok'), 'info'],
+            ['Para revisar', n('divergentes') + n('conferir') + n('erros'), 'warning'],
+            ['Faltantes', n('faltantes'), 'critical'],
+            ['Canceladas', n('canceladas'), 'neutral'],
+        ];
+        const bar = total
+            ? `<div class="vh-bar" aria-hidden="true">${parts
+                  .filter(p => p[1] > 0)
+                  .map(p => `<span data-tone="${p[2]}" style="flex-grow:${p[1]}"></span>`)
+                  .join('')}</div>`
+            : '';
+        const chips = [
+            parts[0],
+            parts[1],
+            ...(reconciled ? [parts[2], ['Linhas sem XML', n('linhasSemXml'), 'critical']] : []),
+            ...(parts[3][1] ? [parts[3]] : []),
+        ]
+            .map(
+                ([label, value, tone]) =>
+                    `<li data-tone="${value || tone === 'good' || tone === 'info' || tone === 'neutral' ? tone : 'good'}"><span class="ov-dot" aria-hidden="true"></span>${escape(label)} <b>${number.format(value)}</b></li>`
+            )
+            .join('');
+        return `<article class="vh-entry"><div class="vh-entry-main"><div class="vh-entry-title" title="${escape(name)}">${escape(name)}</div><div class="vh-entry-meta">${escape(longDate)} · ${number.format(total)} ${total === 1 ? 'nota' : 'notas'}${reconciled ? '' : ' · <span class="vh-norep">sem relatório</span>'}</div>${bar}<ul class="vh-chips">${chips}</ul></div><div class="vh-entry-actions"><label class="vh-pick"><input type="checkbox" data-compare-validation="${escape(x.id)}" data-label="${escape(dateLabel)}" aria-label="Selecionar validação de ${escape(dateLabel)} para comparar"><span>Comparar</span></label><button class="outline v62-documents" data-id="${escape(x.id)}" type="button">Documentos</button><button class="outline history-open vh-open" data-id="${escape(x.id)}" type="button">Abrir resultados</button></div></article>`;
+    }
     async function search() {
         const params = new URLSearchParams({ q: query, date, offset, limit });
         const response = await fetch('/api/search/history?' + params);
         if (!response.ok) throw Error('Não foi possível pesquisar o histórico.');
         const data = await response.json();
         total = data.total;
+        const number = new Intl.NumberFormat('pt-BR');
         el('historyBody').innerHTML =
-            data.items
-                .map(x => {
-                    const r = x.resumo || {};
-                    const dateLabel = new Date(x.data).toLocaleString('pt-BR', {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                    });
-                    const name = x.relatorio || 'Sem relatório';
-                    const totalXml = Number(r.total) || 0;
-                    const summary = `XMLs: ${totalXml} · Validados: ${r.conciliacaoRealizada !== true ? 'sem conciliação' : Number(r.conformesConciliados ?? r.ok) || 0} · Faltantes: ${Number(r.faltantes) || 0} · Divergentes: ${Number(r.divergentes) || 0} · Erros: ${Number(r.erros) || 0}`;
-                    return `<article class="history-entry"><div class="history-entry-info"><div class="history-entry-title" title="${escape(name)}">${escape(name)}</div><div class="history-entry-meta">${escape(dateLabel)} · ${totalXml} XMLs</div><div class="history-entry-detail">${escape(summary)}</div></div><div class="history-entry-actions"><label><input type="checkbox" data-compare-validation="${escape(x.id)}" data-label="${escape(dateLabel)}" aria-label="Selecionar validação de ${escape(dateLabel)} para comparar"> Comparar</label><button class="outline history-open" data-id="${escape(x.id)}" type="button">Visualizar</button><button class="outline v62-documents" data-id="${escape(x.id)}" type="button">Documentos</button></div></article>`;
-                })
-                .join('') || '<div class="history-empty">Nenhum registro encontrado.</div>';
+            data.items.map(x => historyEntry(x, number)).join('') ||
+            `<div class="vh-empty">${query || date ? 'Nenhuma validação encontrada com esses filtros.' : 'Nenhuma validação ainda. Faça a primeira em "Nova validação".'}</div>`;
         updateHistoryComparison();
         el('v62HistoryTotal').textContent = `${total} ${total === 1 ? 'registro' : 'registros'}`;
-        el('v62HistoryCount').textContent =
-            `${total ? offset + 1 : 0}–${Math.min(total, offset + data.items.length)} de ${total}`;
+        el('v62HistoryCount').textContent = total
+            ? `Mostrando ${offset + 1}–${Math.min(total, offset + data.items.length)} de ${total}`
+            : '';
         el('v62HistoryPrev').disabled = offset === 0;
         el('v62HistoryNext').disabled = offset + limit >= total;
+        el('v62HistoryPrev').parentElement.hidden = total <= limit;
     }
     async function openDocuments(id) {
         const old = el('v62DocumentModal');

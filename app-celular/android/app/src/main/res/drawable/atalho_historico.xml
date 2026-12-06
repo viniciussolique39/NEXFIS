@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone de atalho: círculo laranja com o símbolo em escuro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFFF8906" android:pathData="M24,24m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0"/>
+    <group android:translateX="12" android:translateY="12">
+        <path android:fillColor="#00000000" android:strokeColor="#FF0B0D12" android:strokeWidth="2.2"
+            android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3,12a9,9 0,1 0,3 -6.7 M3,3v5h5 M12,7v5l3,2"/>
+    </group>
+</vector>

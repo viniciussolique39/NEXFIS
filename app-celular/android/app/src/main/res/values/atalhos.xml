@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atalho_cupom">Ler cupom</string>
+    <string name="atalho_cupom_longo">Ler o QR Code de um cupom</string>
+    <string name="atalho_conferir">Conferir cupons</string>
+    <string name="atalho_conferir_longo">Conferir vários cupons em sequência</string>
+    <string name="atalho_historico">Histórico</string>
+    <string name="atalho_historico_longo">Histórico de validações</string>
+</resources>

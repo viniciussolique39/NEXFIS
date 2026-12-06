@@ -9,7 +9,7 @@
   </title>
   <link href="/favicon.ico?v=3" rel="icon" type="image/x-icon"/>
   <link href="/favicon.png?v=3" rel="icon" sizes="512x512" type="image/png"/>
-  <link href="/style.css?v=127-lgpd" rel="stylesheet"/>
+  <link href="/style.css?v=141-painel" rel="stylesheet"/>
    <style>
     [hidden] { display: none !important; }
     .account-form { display: grid; gap: 10px; max-width: 420px; margin-top: 18px; }
@@ -31,7 +31,6 @@
     #differenceSummary #differenceExport svg { width:16px; height:16px; flex:none; }
     #differenceSummary .difference-body { border:1px solid var(--line); border-radius:10px; }
     #differenceSummary #differenceEmpty { padding:13px; }
-    #empresas .company-card { padding: clamp(16px, 2.5vw, 28px); border-radius: 16px; }
     @media (min-width: 761px) {
       .main > #auditoria { padding-inline: 87px !important; }
     }
@@ -47,71 +46,6 @@
     .competencia-grid span { color:var(--muted); font-size:.84rem; }
     .competencia-grid strong { font-size:1.1rem; }
     .competencia-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    #empresas .competencia-reprocess { background:#ffac5e; border-color:#ffac5e; color:#241609; }
-    #empresas > .settings-wrap { max-width: none; }
-    #empresas .company-explorer { display:grid; grid-template-columns:clamp(210px, 22%, 320px) minmax(0,1fr); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-    #empresas .company-sidebar { padding:16px; background:var(--bg); border-inline-end:1px solid var(--line); min-width:0; }
-    #empresas .company-sidebar h2 { margin:0 0 12px; font-size:14px; }
-    #empresas #companyTree { max-height:55vh; overflow:auto; margin-bottom:14px; }
-    #empresas #companyTree details { padding:3px 0 3px 12px; }
-    #empresas #companyTree > details { padding-left:0; }
-    #empresas #companyTree summary { cursor:pointer; padding:6px 3px; overflow-wrap:anywhere; }
-    #empresas #companyTree > details > summary { font-weight:700; }
-    #empresas #companyTree button, #empresas #companyPendingNav { text-align:left; padding:7px 9px; overflow-wrap:anywhere; }
-    #empresas #companyTree button[data-period] { display:block; width:fit-content; min-width:0; max-width:100%; white-space:normal; }
-    #empresas #companyPendingNav { width:100%; }
-    #empresas :is(#companyTree,#companyPendingNav) [aria-current], #empresas #companyPendingNav[aria-current] { background:#ffac5e; color:#241609; }
-    #empresas .company-workspace { padding:clamp(14px,2.5vw,26px); min-width:0; background:var(--panel); }
-    #empresas .company-workspace [hidden] { display:none; }
-    #empresas #companyBreadcrumb, #empresas #companyCnpj { overflow-wrap:anywhere; color:var(--muted); margin:0 0 9px; }
-    #empresas #companySearch { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:inherit; margin-bottom:12px; }
-    @media (max-width:760px) {
-      #empresas .company-explorer { grid-template-columns:minmax(0,1fr); }
-      #empresas .company-sidebar { border-inline-end:0; border-bottom:1px solid var(--line); }
-      #empresas #companyTree { max-height:32vh; }
-    }
-    #empresas select {
-      width: 100%; min-width: 0; min-height: 42px; padding: 8px 11px;
-      border: 1px solid var(--line, #405269); border-radius: 8px;
-      background: var(--bg, #111820); color: var(--text, var(--white)); font: inherit;
-    }
-    #empresas select:focus-visible, #empresas button:focus-visible, #empresas a:focus-visible {
-      outline: 2px solid #e88833; outline-offset: 2px;
-    }
-    #empresas .company-summary {
-      display: grid; gap: 6px; margin: 22px 0 16px; padding-top: 18px;
-      border-top: 1px solid var(--line, #405269);
-    }
-    #empresas #companyPeriod { margin: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
-    #empresas #companyCounts { margin: 0; font-size: 13px; }
-    #empresas .company-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-    #empresas .company-tabs button[aria-pressed="true"] {
-      color: #241609; background: #ffac5e; border-color: #ffac5e; font-weight: 750;
-    }
-    #empresas #companyDetails { margin-top: 12px; }
-    #empresas #companyContent {
-      border: 1px solid var(--line, #405269); border-radius: 10px; max-height: 62vh; max-height: 62dvh;
-    }
-    #empresas #companyContent table { width: 100%; min-width: 450px; }
-    #empresas #companyContent th, #empresas #companyContent td { padding: 10px 12px; }
-    #empresas #companyContent th {
-      position: sticky; top: 0; z-index: 1; background: var(--panel, #151a22);
-    }
-    #empresas #companyContent p { margin: 0; padding: 16px; }
-    #empresas .company-file-unavailable { color: var(--muted, #8795a9); }
-    #empresas .company-report-card { border: 1px solid var(--line,#405269); border-radius: 10px; margin-top: 10px; }
-    #empresas .company-report-card summary { cursor: pointer; padding: 12px 14px; overflow-wrap: anywhere; }
-    #empresas .company-report-card summary small { display: block; margin: 4px 0 0 16px; color: var(--muted,#8795a9); }
-    #empresas .company-report-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    #empresas #companyPending form { display:grid; gap:10px; padding:12px 14px; border-top:1px solid var(--line); }
-    #empresas .company-link-fields { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); align-items:start; gap:12px 16px; }
-    #empresas #companyPending .company-link-fields > label { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; min-width:0; margin:0; }
-    #empresas #companyPending .company-link-fields select { display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; margin:0; min-height:36px; padding:5px 8px; font-size:13px; }
-    #empresas #companyPending .company-link-fields > button { grid-column:1 / -1; justify-self:start; margin:0; max-width:100%; }
-    #empresas #companyPending button { min-height:32px; padding:5px 9px; font-size:12px; width:auto; }
-    #empresas .company-link-list { margin:0; padding-inline-start:18px; }
-    #empresas .company-link-list li { margin:4px 0; overflow-wrap:anywhere; }
-    @media (max-width:760px) { #empresas .company-link-fields { grid-template-columns:minmax(0,1fr); } }
     #auditPdfPreview {
       border: 1px solid var(--line, #344151);
       border-radius: 14px;
@@ -215,6 +149,15 @@
       <button class="nexfis-topbar-brand nexfis-home-link" id="nexfisTopbarHome" type="button" aria-label="Voltar à visão geral"><span class="nexfis-topbar-logo">N</span><span>NEXFIS</span></button>
       <div class="nexfis-topbar-actions">
         <button type="button" id="headerLogsButton" class="nexfis-header-log-button" title="Abrir log de consultas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Log de consultas</span></button>
+        <div class="av-bell" id="avisos">
+          <button type="button" id="avisosButton" class="nexfis-icon-button av-bell-button" aria-label="Avisos" title="Avisos" aria-haspopup="dialog" aria-expanded="false" aria-controls="avisosPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="av-bell-count" id="avisosCount" hidden>0</span></button>
+          <div class="av-panel" id="avisosPanel" role="dialog" aria-label="Avisos" hidden>
+            <div class="av-panel-head"><b>Avisos</b><button type="button" class="av-link" id="avisosLerTodos">Marcar todos como lidos</button></div>
+            <ul class="av-list" id="avisosLista"></ul>
+            <p class="av-empty" id="avisosVazio">Nenhum aviso por enquanto.</p>
+            <div class="av-panel-foot" id="avisosDesktop"></div>
+          </div>
+        </div>
         <button type="button" id="headerRefreshButton" class="nexfis-icon-button nexfis-refresh-button" aria-label="Atualizar dados da tela atual" title="Atualizar dados da tela atual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 18.5 6.5L20 12"/><path d="M4 12l1.5 5.5A7.5 7.5 0 0 0 18.4 15"/></svg></button>
         <div class="nexfis-header-controls" role="group" aria-label="Configurações e aparência">
           <button type="button" id="headerSettingsButton" class="nexfis-icon-button" aria-label="Abrir configurações" title="Configurações">
@@ -254,86 +197,65 @@
         <div class="nexfis-welcome"><span class="nexfis-welcome-avatar" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><div><h1>Seja bem-vindo, <span id="nexfisWelcomeName">!</span></h1><p>Acompanhe suas validações fiscais e conferências recentes.</p></div></div>
         <div class="nexfis-hero-actions"><div class="nexfis-responsible" id="nexfisResponsibleBadge" hidden><svg class="nexfis-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span id="nexfisResponsibleName"></span></div><button type="button" class="primary" id="heroStart"><span aria-hidden="true">⊕</span> Nova validação</button></div>
       </div>
-      <div class="stats overview-stats">
-        <div class="stat stat-xml"><span class="stat-icon" aria-hidden="true">▤</span><div class="stat-info"><span>XMLs processados</span><strong id="sTotal">0</strong></div></div>
-        <div class="stat stat-ok"><span class="stat-icon" aria-hidden="true">▱</span><div class="stat-info"><span>Documentos validados</span><strong id="sOk">0</strong></div></div>
-        <div class="stat stat-missing"><span class="stat-icon" aria-hidden="true">⚠</span><div class="stat-info"><span>Faltantes</span><strong id="sMissing">0</strong></div></div>
-        <div class="stat stat-bad"><span class="stat-icon" aria-hidden="true">⬡</span><div class="stat-info"><span>Inconsistências</span><strong id="sBad">0</strong></div></div>
-      </div>
-      <p id="cumulativeNote" class="cumulative-note" aria-live="polite">Carregando histórico...</p>
-      <section class="overview-recent" aria-labelledby="recentTitle">
-        <div class="overview-recent-head"><h2 id="recentTitle"><span aria-hidden="true" class="recent-icon">◴</span> Validações recentes</h2><div class="overview-recent-actions"><button type="button" class="outline" id="overviewRecentToggle" aria-expanded="false" aria-controls="overviewRecentContent">Exibir recentes ▾</button><button type="button" class="outline" id="overviewHistory">Ver histórico</button></div></div>
-        <div class="overview-recent-scroll" id="overviewRecentContent" hidden><table><thead><tr><th>Data</th><th>Relatório</th><th>Documentos</th><th>Resultado</th></tr></thead><tbody id="overviewRecentBody"><tr><td colspan="4">Carregando validações...</td></tr></tbody></table></div>
+      <section class="ov-summary" aria-labelledby="ovTitle" aria-busy="true">
+        <div class="ov-head">
+          <div><h2 id="ovTitle">Resumo das conferências</h2><p id="ovMeta" aria-live="polite">Carregando histórico...</p></div>
+          <div class="ov-period" role="group" aria-label="Período do resumo">
+            <button type="button" data-dias="30">30 dias</button><button type="button" data-dias="90">3 meses</button><button type="button" data-dias="365">12 meses</button><button type="button" data-dias="">Tudo</button>
+          </div>
+        </div>
+        <div class="ov-hero">
+          <div class="ov-hero-top">
+            <div><span class="ov-label">Notas conferidas</span><strong class="ov-hero-value" id="ovTotal">—</strong></div>
+            <div class="ov-rate"><strong id="ovRate">—</strong><span>batem com o relatório</span><small class="ov-delta" id="ovRateDelta" hidden></small></div>
+          </div>
+          <div class="ov-bar" id="ovBar" role="img" aria-label="Composição das notas conferidas"></div>
+          <ul class="ov-legend" id="ovLegend"></ul>
+        </div>
+        <div class="ov-tiles">
+          <button type="button" class="ov-tile" data-tone="good" data-categoria="ok"><span class="ov-label"><span class="ov-dot" aria-hidden="true"></span>Conformes</span><strong id="ovOk">—</strong><small id="ovOkNote">notas sem nenhum problema</small><span class="ov-more"><span class="ov-delta" id="ovOkDelta" hidden></span><span class="ov-go">Ver notas</span></span></button>
+          <button type="button" class="ov-tile" data-tone="warning" id="ovReviewTile" data-categoria="revisar"><span class="ov-label"><span class="ov-dot" aria-hidden="true"></span>Para revisar</span><strong id="ovReview">—</strong><small id="ovReviewNote">divergentes ou a conferir</small><span class="ov-more"><span class="ov-delta" id="ovReviewDelta" hidden></span><span class="ov-go">Ver notas</span></span></button>
+          <button type="button" class="ov-tile" data-tone="critical" id="ovMissingTile" data-categoria="faltantes"><span class="ov-label"><span class="ov-dot" aria-hidden="true"></span>Faltantes no relatório</span><strong id="ovMissing">—</strong><small>XMLs sem linha no relatório</small><span class="ov-more"><span class="ov-delta" id="ovMissingDelta" hidden></span><span class="ov-go">Ver notas</span></span></button>
+          <button type="button" class="ov-tile" data-tone="critical" id="ovOrphanTile" data-categoria="linhasSemXml"><span class="ov-label"><span class="ov-dot" aria-hidden="true"></span>Linhas sem XML</span><strong id="ovOrphan">—</strong><small>no relatório, sem a nota</small><span class="ov-more"><span class="ov-delta" id="ovOrphanDelta" hidden></span><span class="ov-go">Ver linhas</span></span></button>
+        </div>
       </section>
+
     </section>
     <section class="page" id="validacao">
-     <div class="nexfis-validation-heading">
-      <h1>Validar documentos</h1>
-      <p class="subtitle">Importe arquivos XML e, se necessário, um relatório fiscal para comparação.</p>
-     </div>
-     <div class="uploadgrid">
-      <div class="panel">
-       <div class="panelhead">
-        <div>
-         <h3>
-          Arquivos XML / ZIP
-         </h3>
-         <p>
-          Selecione v&aacute;rios arquivos de uma vez
-         </p>
+     <div class="vx">
+      <div class="vx-heading">
+       <h1>Nova validação</h1>
+       <p>Envie os XMLs das notas. Para conferir com as vendas, envie também o relatório da empresa.</p>
+      </div>
+      <div class="vx-steps">
+       <section class="vx-step" id="vxXmlStep" aria-labelledby="vxXmlTitle">
+        <div class="vx-step-head"><span class="vx-num" aria-hidden="true">1</span><div><h2 id="vxXmlTitle">Notas fiscais</h2><p>XMLs de NF-e e NFC-e, soltos ou compactados</p></div><span class="vx-tag">Obrigatório</span></div>
+        <div class="vx-drop" id="vxXmlDrop">
+         <input accept=".xml,.zip,.rar,.7z" id="xmlFiles" multiple="" type="file" aria-describedby="xmlHint"/>
+         <span class="vx-drop-icon"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 16V4m0 0-5 5m5-5 5 5'/><path d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/></svg></span>
+         <b>Arraste os arquivos aqui ou clique para escolher</b>
+         <small id="xmlHint">XML, ZIP, RAR ou 7z · até 150 MB por arquivo · até 100 arquivos</small>
         </div>
-        <span class="pill">
-         OBRIGAT&Oacute;RIO
-        </span>
-       </div>
-       <label class="drop">
-        <input accept=".xml,.zip,.rar,.7z" id="xmlFiles" multiple="" type="file"/>
-
-        <b>
-         Selecionar arquivos XML / ZIP
-        </b>
-        <small>
-         XML e ZIP &bull; at&eacute; 150 MB por arquivo
-        </small>
-       </label>
-       <div class="fileinfo" id="xmlInfo">
-        Nenhum arquivo selecionado
+        <div class="vx-files" id="xmlInfo" aria-live="polite"></div>
+       </section>
+       <section class="vx-step" id="vxReportStep" aria-labelledby="vxReportTitle">
+        <div class="vx-step-head"><span class="vx-num" aria-hidden="true">2</span><div><h2 id="vxReportTitle">Relatório de vendas</h2><p>Para conferir cada nota com as vendas</p></div><span class="vx-tag vx-tag-quiet">Opcional</span></div>
+        <div class="vx-drop" id="vxReportDrop">
+         <input accept=".pdf,.csv" id="reportFile" type="file" aria-describedby="reportHint"/>
+         <span class="vx-drop-icon"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 16V4m0 0-5 5m5-5 5 5'/><path d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/></svg></span>
+         <b>Arraste o relatório aqui ou clique para escolher</b>
+         <small id="reportHint">PDF ou CSV com número, série e valor de cada nota</small>
+        </div>
+        <div class="vx-files" id="reportInfo" aria-live="polite"></div>
+       </section>
+      </div>
+      <div class="vx-actions">
+       <p class="vx-plan" id="vxPlan">Escolha os XMLs para começar.</p>
+       <div class="vx-buttons">
+        <button class="outline" id="reprocess" type="button" title="Confere de novo os mesmos arquivos e compara com a validação anterior deste lote">↻ Reprocessar lote</button>
+        <button class="primary" id="run" type="button">Executar validação</button>
        </div>
       </div>
-      <div class="panel">
-       <div class="panelhead">
-        <div>
-         <h3>
-          Relat&oacute;rio fiscal
-         </h3>
-         <p>
-          Para compara&ccedil;&atilde;o de documentos
-         </p>
-        </div>
-        <span class="pill muted">
-         OPCIONAL
-        </span>
-       </div>
-       <label class="drop">
-        <input accept=".pdf,.csv" id="reportFile" type="file"/>
-
-        <b>
-         Selecionar relatório PDF / CSV
-        </b>
-        <small>
-         Relat&oacute;rio fiscal com n&uacute;mero, s&eacute;rie e valor
-        </small>
-       </label>
-       <div class="fileinfo" id="reportInfo">
-        Sem relat&oacute;rio &mdash; validar somente XMLs
-       </div>
-      </div>
-     </div>
-<div class="actionbar nexfis-run-only">
-      <button class="primary" id="run">
-       Executar validação
-      </button>
-      <button class="outline" id="reprocess" type="button" title="Executar novamente a conferência com os arquivos selecionados">↻ Reprocessar lote</button>
      </div>
      <div id="message" role="status">
      </div>
@@ -600,173 +522,232 @@
     </section>
 
     <section class="page nexfis-settings" id="configuracoes">
-      <div class="settings-wrap">
-        <header class="settings-header"><div><h1>⚙ Configurações</h1><p>Preferências, rede e informações desta instalação do NEXFIS.</p></div><button class="outline" type="button" id="cfgRefresh">↻ Atualizar</button></header>
-        <div class="settings-card"><h2>◉ Minha conta</h2>
-          <div class="settings-grid">
-            <div class="settings-field"><span>Nome</span><strong id="nexfisProfileDisplay">—</strong></div>
-            <div class="settings-field"><span>Usuário</span><strong id="accountUsername">—</strong></div>
-            <div class="settings-field"><span>Perfil</span><strong id="accountRole">—</strong></div>
+      <div class="cf">
+        <div class="cf-heading">
+          <div><h1>Configurações</h1><p>Sua conta, as pessoas com acesso, os dados e as informações desta instalação.</p></div>
+          <button class="outline" type="button" id="cfgRefresh">↻ Atualizar</button>
+        </div>
+        <div class="cf-layout">
+          <nav class="cf-nav" aria-label="Seções das configurações">
+            <a href="#cfgConta">Minha conta</a>
+            <a href="#cfgCelulares">Celulares</a>
+            <a href="#usersCard">Usuários e permissões</a>
+            <a href="#backupCard">Backup e restauração</a>
+            <a href="#lgpdCard">Privacidade (LGPD)</a>
+            <a href="#cfgAparencia">Aparência</a>
+            <a href="#cfgSistema">Sistema</a>
+            <a href="#nexfis-about">Sobre</a>
+          </nav>
+          <div class="cf-sections">
+            <section class="cf-card" id="cfgConta" aria-labelledby="cfgContaTitle">
+              <div class="cf-card-head"><h2 id="cfgContaTitle">Minha conta</h2></div>
+              <div class="cf-identity">
+                <span class="cf-avatar" id="cfgAvatar" aria-hidden="true">?</span>
+                <div class="cf-identity-text"><strong id="nexfisProfileDisplay">—</strong><span><span id="accountUsername">—</span> · <span class="cf-role" id="accountRole">—</span></span></div>
+              </div>
+              <form id="passwordForm" class="cf-form" autocomplete="on">
+                <h3>Trocar senha</h3>
+                <input type="text" name="username" autocomplete="username" hidden>
+                <div class="cf-form-grid">
+                  <label>Senha atual <input type="password" name="atual" autocomplete="current-password" required></label>
+                  <label>Nova senha <input type="password" name="nova" autocomplete="new-password" minlength="10" required aria-describedby="cfgPasswordHint"></label>
+                </div>
+                <div class="cf-form-foot"><small id="cfgPasswordHint">Mínimo de 10 caracteres: letras e números, ou só números.</small><button type="submit" class="outline">Salvar nova senha</button></div>
+                <p class="cf-status" role="status" aria-live="polite" id="passwordStatus"></p>
+              </form>
+            </section>
+
+            <section class="cf-card" id="cfgCelulares" aria-labelledby="cfgCelularesTitle">
+              <div class="cf-card-head"><h2 id="cfgCelularesTitle">Celulares conectados</h2><p id="cfgCelularesHint">Celulares que recebem as notificações do NEXFIS. Para conectar um, abra o app NEXFIS no celular, toque em ⋯ e em <b>Notificações</b>.</p></div>
+              <div class="cf-table" id="cfgCelularesTable" hidden><table><thead><tr><th>Celular</th><th id="cfgCelularesPessoa" hidden>Pessoa</th><th>Conectado em</th><th>Último contato</th><th><span class="cf-sr">Ações</span></th></tr></thead><tbody id="cfgCelularesRows"></tbody></table></div>
+              <p class="cf-empty" id="cfgCelularesEmpty">Nenhum celular conectado.</p>
+              <p class="cf-status" role="status" aria-live="polite" id="cfgCelularesStatus"></p>
+            </section>
+
+            <section class="cf-card" id="usersCard" hidden aria-labelledby="cfgUsersTitle">
+              <div class="cf-card-head"><h2 id="cfgUsersTitle">Usuários e permissões</h2><p>Quem pode entrar no NEXFIS e o que cada perfil pode fazer.</p></div>
+              <ul class="cf-roles">
+                <li><b>Administrador</b><span>tudo, inclusive contas, backup e log</span></li>
+                <li><b>Operador</b><span>valida e confere notas</span></li>
+                <li><b>Auditor</b><span>só consulta e exporta</span></li>
+              </ul>
+              <div class="cf-table"><table><thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th><span class="cf-sr">Ações</span></th></tr></thead><tbody id="usersRows"></tbody></table></div>
+              <form id="userCreateForm" class="cf-form" autocomplete="off">
+                <h3>Nova conta</h3>
+                <div class="cf-form-grid">
+                  <label>Nome completo <input name="nome" maxlength="100" required></label>
+                  <label>Usuário <input name="usuario" maxlength="40" pattern="[a-z0-9._\-]{3,40}" title="3 a 40 letras minúsculas, números, ponto, hífen ou sublinhado" required></label>
+                  <label>Perfil <select name="perfil"><option value="operador">Operador</option><option value="auditor">Auditor</option><option value="admin">Administrador</option></select></label>
+                  <label>Senha inicial <input type="password" name="senha" autocomplete="new-password" minlength="10" required></label>
+                </div>
+                <div class="cf-form-foot"><small>A pessoa pode trocar a senha depois, em Minha conta.</small><button type="submit" class="outline">Criar conta</button></div>
+                <p class="cf-status" role="status" aria-live="polite" id="usersStatus"></p>
+              </form>
+            </section>
+
+            <section class="cf-card" id="backupCard" aria-labelledby="cfgBackupTitle">
+              <div class="cf-card-head"><h2 id="cfgBackupTitle">Backup e restauração</h2><p>O arquivo contém dados fiscais confidenciais: guarde-o em local seguro.</p></div>
+              <div class="cf-split">
+                <div class="cf-block">
+                  <h3>Baixar backup</h3>
+                  <p>Gera um ZIP com o histórico de validações e os registros de auditoria.</p>
+                  <button class="primary" id="downloadBackup" type="button">Baixar backup (ZIP)</button>
+                </div>
+                <div class="cf-block">
+                  <h3>Restaurar backup</h3>
+                  <p>Antes de substituir os dados, o NEXFIS mostra o conteúdo do backup e pede confirmação.</p>
+                  <div class="cf-file">
+                    <label class="cf-file-pick" for="restoreBackupFile">Escolher arquivo ZIP</label>
+                    <input type="file" id="restoreBackupFile" accept=".zip,application/zip">
+                    <span class="cf-file-name" id="cfgRestoreName">Nenhum arquivo escolhido</span>
+                  </div>
+                  <button type="button" class="outline" id="restoreBackup">Conferir backup</button>
+                </div>
+              </div>
+              <p class="cf-status" id="backupMessage" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="cf-card" id="lgpdCard" hidden aria-labelledby="cfgLgpdTitle">
+              <div class="cf-card-head"><h2 id="cfgLgpdTitle">Privacidade e prazo de guarda (LGPD)</h2><p>As validações e os XMLs ficam guardados por 11 anos, o prazo dos documentos fiscais eletrônicos. O CPF de compradores aparece mascarado. <a href="/privacidade.html" target="_blank" rel="noopener">Ler o aviso de privacidade</a></p></div>
+              <div class="cf-row">
+                <p id="lgpdSummary">Verificando dados além do prazo...</p>
+                <button type="button" class="outline cf-danger" id="lgpdPurge" disabled>Expurgar dados vencidos</button>
+              </div>
+              <p class="cf-status" role="status" aria-live="polite" id="lgpdStatus"></p>
+            </section>
+
+            <section class="cf-card" id="cfgAparencia" aria-labelledby="cfgThemeTitle">
+              <div class="cf-card-head"><h2 id="cfgThemeTitle">Aparência</h2><p>O tema fica salvo neste navegador.</p></div>
+              <div class="cf-segmented" role="group" aria-label="Tema do NEXFIS">
+                <button type="button" data-settings-theme="light">☀ Claro</button>
+                <button type="button" data-settings-theme="dark">☾ Escuro</button>
+              </div>
+            </section>
+
+            <section class="cf-card" id="cfgSistema" aria-labelledby="cfgSystemTitle">
+              <div class="cf-card-head"><h2 id="cfgSystemTitle">Sistema</h2><p>Informações do computador onde o NEXFIS está rodando.</p></div>
+              <dl class="cf-facts">
+                <div><dt>Computador</dt><dd id="cfgHostname">Carregando…</dd></div>
+                <div><dt>Endereço</dt><dd id="cfgAddress">Carregando…</dd></div>
+                <div><dt>Porta</dt><dd id="cfgPort">Carregando…</dd></div>
+                <div><dt>Em execução há</dt><dd id="cfgUptime">Carregando…</dd></div>
+                <div><dt>Versão do NEXFIS</dt><dd id="cfgVersion">Carregando…</dd></div>
+                <div><dt>App do celular</dt><dd id="cfgAppVersion">Carregando…</dd></div>
+                <div><dt>Banco de dados</dt><dd id="cfgDatabase">NEXFIS.db · SQLite</dd></div>
+              </dl>
+              <div class="cf-row cf-row-line" id="cfgLogsRow">
+                <p><b>Log de consultas</b><span>Registro de quem acessou e o que fez. Esta tela não apaga nem altera registros.</span></p>
+                <button class="outline" type="button" id="cfgOpenLogs">Abrir log</button>
+              </div>
+            </section>
+
+            <section class="cf-card cf-about" id="nexfis-about" aria-labelledby="cfgAboutTitle">
+              <div class="cf-card-head"><h2 id="cfgAboutTitle">Sobre o NEXFIS</h2><p>Software de validação e auditoria fiscal. © 2026 Vinícius de Souza Solique.</p></div>
+              <p>O NEXFIS é software livre: você pode redistribuí-lo e modificá-lo nos termos da GNU Affero General Public License, versão 3 (AGPL-3.0), publicada pela Free Software Foundation. Ele é distribuído na esperança de ser útil, mas sem nenhuma garantia, nem mesmo a garantia implícita de comercialização ou de adequação a uma finalidade específica. Quem modificar o NEXFIS e oferecê-lo a outras pessoas, inclusive pela rede, deve disponibilizar o código-fonte da versão modificada. Componentes de terceiros mantêm as próprias licenças.</p>
+              <p class="cf-links"><a href="/codigo-fonte" target="_blank" rel="noopener">Código-fonte</a><a href="/LICENSE.txt" target="_blank" rel="noopener">Licença AGPL-3.0</a><a href="/privacidade.html" target="_blank" rel="noopener">Aviso de privacidade</a></p>
+            </section>
+            <p id="cfgStatus" role="status" aria-live="polite" class="cf-status"></p>
           </div>
-          <form id="passwordForm" class="account-form" autocomplete="on">
-            <h3>Trocar senha</h3>
-            <input type="text" name="username" autocomplete="username" hidden>
-            <label>Senha atual <input type="password" name="atual" autocomplete="current-password" required></label>
-            <label>Nova senha <input type="password" name="nova" autocomplete="new-password" minlength="10" required></label>
-            <small class="settings-muted">Mínimo de 10 caracteres: letras e números, ou só números.</small>
-            <button type="submit" class="outline">Salvar nova senha</button>
-            <p role="status" aria-live="polite" id="passwordStatus"></p>
-          </form>
         </div>
-        <div class="settings-card" id="usersCard" hidden><h2>◎ Usuários e permissões</h2>
-          <p class="settings-muted">Administrador: tudo, inclusive contas, backup e log. Operador: valida e confere. Auditor: apenas consulta e exporta.</p>
-          <div class="v62-scroll"><table><thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="usersRows"></tbody></table></div>
-          <form id="userCreateForm" class="account-form" autocomplete="off">
-            <h3>Nova conta</h3>
-            <label>Nome completo <input name="nome" maxlength="100" required></label>
-            <label>Usuário <input name="usuario" maxlength="40" pattern="[a-z0-9._\-]{3,40}" title="3 a 40 letras minúsculas, números, ponto, hífen ou sublinhado" required></label>
-            <label>Perfil <select name="perfil"><option value="operador">Operador</option><option value="auditor">Auditor</option><option value="admin">Administrador</option></select></label>
-            <label>Senha inicial <input type="password" name="senha" autocomplete="new-password" minlength="10" required></label>
-            <button type="submit" class="outline">Criar conta</button>
-            <p role="status" aria-live="polite" id="usersStatus"></p>
-          </form>
-        </div>
-        <div class="settings-card" id="lgpdCard" hidden><h2>◇ Privacidade e prazo de guarda (LGPD)</h2>
-          <p class="settings-muted">O NEXFIS guarda as validações e os XMLs por 11 anos, o prazo de guarda dos documentos fiscais eletrônicos. Depois disso, o administrador pode expurgar os dados antigos. O CPF de compradores aparece mascarado. <a href="/privacidade.html" target="_blank" rel="noopener">Ler o aviso de privacidade</a></p>
-          <p id="lgpdSummary">Verificando dados além do prazo...</p>
-          <button type="button" class="outline" id="lgpdPurge" disabled>Expurgar dados vencidos</button>
-          <p role="status" aria-live="polite" id="lgpdStatus"></p>
-        </div>
-        <div class="settings-card"><h2>▣ Servidor e rede</h2><p class="settings-muted">Dados consultados diretamente no computador onde o NEXFIS está em execução.</p>
-          <div class="settings-grid">
-            <div class="settings-field"><span>Nome do computador</span><strong id="cfgHostname">Carregando…</strong></div>
-            <div class="settings-field"><span>Porta TCP ativa</span><strong id="cfgPort">Carregando…</strong></div>
-            <div class="settings-field"><span>Endereço local</span><strong id="cfgAddress">Carregando…</strong></div>
-            <div class="settings-field"><span>Tempo em execução</span><strong id="cfgUptime">Carregando…</strong></div>
-          </div>
-          <p class="settings-note">ⓘ A porta é exibida para consulta. Sua alteração exige atualização da configuração e reinicialização controlada do serviço Windows.</p>
-        </div>
-        <div class="settings-card"><h2>◐ Aparência</h2><p class="settings-muted">Personalize o tema do portal. A escolha é armazenada neste navegador.</p>
-          <div class="settings-theme" role="group" aria-label="Tema do NEXFIS">
-            <button type="button" data-settings-theme="light">☀ Claro</button>
-            <button type="button" data-settings-theme="dark">☾ Escuro</button>
-          </div>
-        </div>
-        <div class="settings-card"><h2>▤ Histórico e auditoria</h2><p class="settings-muted">Informações sobre os registros de conferência e rastreabilidade.</p>
-          <p class="settings-note">Os registros são mantidos pelo servidor. Esta tela não apaga logs nem altera os prazos de retenção.</p>
-          <button class="outline" type="button" id="cfgOpenLogs">Abrir log de consultas</button>
-        </div>
-        <div class="settings-card"><h2>▥ Banco de dados e aplicativo</h2>
-          <div class="settings-grid">
-            <div class="settings-field"><span>Banco de dados</span><strong id="cfgDatabase">NEXFIS.db · SQLite</strong></div>
-            <div class="settings-field"><span>Versão do NEXFIS</span><strong id="cfgVersion">Carregando…</strong></div>
-          </div>
-          <p class="settings-note">Antes de atualizar o aplicativo, faça backup do arquivo NEXFIS.db e da instalação atual.</p>
-        </div>
-        <div class="settings-card"><h2>▦ Gestão e segurança</h2><p class="settings-muted">Backup e proteção dos dados locais.</p>
-          <div class="management-backup-header"><div><h3>Backup dos dados</h3><p>Exporte o histórico de validações e os registros de auditoria.</p></div><span class="management-backup-tag">Arquivo ZIP</span></div>
-          <p class="settings-note">O arquivo pode conter informações fiscais confidenciais. Armazene-o em local seguro.</p>
-          <button class="outline management-backup-btn" id="downloadBackup" type="button">Baixar backup</button>
-          <label for="restoreBackupFile">Restaurar backup ZIP</label>
-          <input type="file" id="restoreBackupFile" accept=".zip,application/zip">
-          <button type="button" class="outline" id="restoreBackup">Conferir backup</button>
-          <p id="backupMessage" role="status" aria-live="polite"></p>
-        </div>
-        <div class="settings-card" id="nexfis-about"><h2>ⓘ Sobre o NEXFIS</h2><p class="settings-muted">Software de validação e auditoria fiscal.</p><p><strong>© 2026 Vinícius de Souza Solique.</strong></p><p class="settings-muted">O NEXFIS é software livre: você pode redistribuí-lo e modificá-lo nos termos da GNU Affero General Public License, versão 3 (AGPL-3.0), publicada pela Free Software Foundation. Ele é distribuído na esperança de ser útil, mas sem nenhuma garantia, nem mesmo a garantia implícita de comercialização ou de adequação a uma finalidade específica. Quem modificar o NEXFIS e oferecê-lo a outras pessoas, inclusive pela rede, deve disponibilizar o código-fonte da versão modificada. Componentes de terceiros mantêm as próprias licenças.</p><p class="settings-muted">Desenvolvido por Vinícius de Souza Solique. <a href="/codigo-fonte" target="_blank" rel="noopener">Código-fonte</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licença</a></p></div>
-        <p id="cfgStatus" role="status" aria-live="polite" class="settings-muted"></p>
       </div>
     </section>
-    <section class="page nexfis-audit" id="auditoria">
-      <div class="audit-shell">
-        <header class="audit-heading">
-          <div><h1>Log de consultas</h1><p>Registro de atividades e verificação de integridade.</p></div>
-          <button class="outline" id="verifyAudit">Verificar integridade</button>
-        </header>
-        <p class="audit-status" id="auditStatus" role="status" aria-live="polite"></p>
-        <div class="audit-toolbar" aria-label="Filtros de logs">
-          <label>TIPO<select id="auditType"><option value="">Todos os tipos</option></select></label>
-          <label>DATA INICIAL<input id="auditStart" type="date"></label>
-          <label>DATA FINAL<input id="auditEnd" type="date"></label>
-          <label class="audit-search">BUSCA<input id="auditSearch" type="search" placeholder="Ação, usuário, IP ou detalhes..."></label>
-          <button type="button" class="outline" id="auditClear" title="Limpar filtros">Limpar</button>
-          <button type="button" class="outline" id="auditRefresh" title="Atualizar registros">↻ Atualizar</button>
+    <section class="page lg-page" id="auditoria">
+      <div class="lg">
+        <div class="lg-heading">
+          <div><h1>Log de consultas</h1><p>Tudo o que foi feito no NEXFIS, por quem e quando. Os registros são encadeados e não podem ser alterados nem apagados.</p></div>
+          <div class="lg-heading-actions">
+            <button type="button" class="outline" id="auditRefresh" title="Buscar registros novos">↻ Atualizar</button>
+            <button type="button" class="outline" id="verifyAudit">Verificar integridade</button>
+          </div>
         </div>
-        <div class="audit-table-scroll"><table class="audit-log-table"><thead><tr><th>DATA / HORA</th><th>USUÁRIO / IP</th><th>TIPO</th><th>RESULTADO DA ATIVIDADE</th><th></th></tr></thead><tbody id="auditBody"></tbody></table></div>
-        <div class="audit-pagination"><span id="auditCount" aria-live="polite"></span><div class="audit-pager"><button type="button" class="outline" id="auditPrev" aria-label="Página anterior">‹</button><span id="auditPage">Pág. 1 de 1</span><button type="button" class="outline" id="auditMore" aria-label="Próxima página">›</button></div></div>
+        <p class="lg-status" id="auditStatus" role="status" aria-live="polite"></p>
+        <div class="lg-filters" role="search" aria-label="Filtros do log">
+          <label class="lg-search"><span class="lg-search-icon"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg></span><input id="auditSearch" type="search" placeholder="Buscar por pessoa, evento, IP ou detalhe" aria-label="Buscar no log"></label>
+          <label class="lg-field"><span>Evento</span><select id="auditType"><option value="">Todos</option></select></label>
+          <label class="lg-field"><span>De</span><input id="auditStart" type="date"></label>
+          <label class="lg-field"><span>Até</span><input id="auditEnd" type="date"></label>
+          <button type="button" class="lg-clear" id="auditClear">Limpar filtros</button>
+        </div>
+        <div class="lg-table"><table><thead><tr><th>Quando</th><th>Quem</th><th>Evento</th><th>O que aconteceu</th><th><span class="cf-sr">Detalhes</span></th></tr></thead><tbody id="auditBody"></tbody></table></div>
+        <div class="lg-pagination"><span id="auditCount" aria-live="polite"></span><div class="lg-pager"><button type="button" class="outline" id="auditPrev" aria-label="Página anterior">‹ Anterior</button><span id="auditPage">Pág. 1 de 1</span><button type="button" class="outline" id="auditMore" aria-label="Próxima página">Próxima ›</button></div></div>
       </div>
-      <dialog id="auditDetails" class="audit-details-dialog" aria-labelledby="auditDetailsTitle">
-        <div class="audit-dialog-head"><h2 id="auditDetailsTitle">Detalhes do evento</h2><button type="button" class="outline" id="auditDetailsClose" aria-label="Fechar detalhes">✕</button></div>
+      <dialog id="auditDetails" class="lg-dialog" aria-labelledby="auditDetailsTitle">
+        <div class="lg-dialog-head"><h2 id="auditDetailsTitle">Detalhes do evento</h2><button type="button" class="outline" id="auditDetailsClose" aria-label="Fechar detalhes">✕</button></div>
         <dl id="auditDetailsContent"></dl>
       </dialog>
     </section>
-    <section class="page nexfis-settings" id="empresas">
-      <div class="settings-wrap">
-        <header class="settings-header"><h1>Empresas</h1><button type="button" class="outline" id="companyRefresh">Atualizar</button></header>
-        <div class="company-explorer">
-          <nav class="company-sidebar" aria-label="Pastas de empresas">
-            <h2>Pastas</h2>
-            <div id="companyTree"></div>
-            <button type="button" class="outline" id="companyPendingNav">Relatórios a classificar <span id="companyPendingCount"></span></button>
+    <section class="page co-page" id="empresas">
+      <div class="co">
+        <div class="co-heading">
+          <div><h1>Empresas</h1><p>XMLs, relatórios e validações organizados por empresa e mês de emissão.</p></div>
+          <button type="button" class="outline" id="companyRefresh">↻ Atualizar</button>
+        </div>
+        <div class="co-layout">
+          <nav class="co-sidebar" aria-label="Empresas e meses">
+            <button type="button" class="co-pending-nav" id="companyPendingNav"><span>Relatórios a classificar</span><span class="co-badge" id="companyPendingCount"></span></button>
+            <h2>Empresas</h2>
+            <div id="companyTree" class="co-tree"></div>
           </nav>
-          <div class="company-workspace">
-            <section id="companyPeriodView" aria-label="Conteúdo da pasta">
-              <p id="companyBreadcrumb"></p>
-              <h2 id="companyPeriod">Escolha uma empresa e um mês nas pastas</h2>
-              <p id="companyCnpj"></p>
+          <div class="co-workspace">
+            <section id="companyPeriodView" aria-label="Conteúdo do mês">
+              <div class="co-period-head">
+                <p id="companyBreadcrumb" class="co-breadcrumb"></p>
+                <h2 id="companyPeriod">Escolha uma empresa e um mês</h2>
+                <p id="companyCnpj" class="co-sub"></p>
+              </div>
               <div id="companyPeriodControls" hidden>
-                <section class="competencia-panel" id="companyOverview" hidden aria-label="Resumo da competência"></section>
-                <p id="companyCounts" class="settings-muted"></p>
-                <div class="company-tabs" role="group" aria-label="Conteúdo do mês">
-                  <button type="button" class="outline" data-company-tab="xmls">XMLs</button>
-                  <button type="button" class="outline" data-company-tab="reports">Relatórios</button>
-                  <button type="button" class="outline" data-company-tab="history">Histórico de validações</button>
+                <section class="co-overview" id="companyOverview" hidden aria-label="Resumo do mês"></section>
+                <div class="co-toolbar">
+                  <div class="co-tabs" role="group" aria-label="Conteúdo do mês">
+                    <button type="button" data-company-tab="xmls">XMLs <span class="co-tab-count" data-count="xmls"></span></button>
+                    <button type="button" data-company-tab="reports">Relatórios <span class="co-tab-count" data-count="reports"></span></button>
+                    <button type="button" data-company-tab="history">Validações <span class="co-tab-count" data-count="history"></span></button>
+                  </div>
+                  <label class="co-search"><span class="co-search-icon"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg></span><input type="search" id="companySearch" aria-label="Buscar no mês"></label>
                 </div>
-                <button type="button" class="outline" id="companyDetailsToggle" aria-expanded="false" aria-controls="companyDetails" disabled>Mais detalhes</button>
+                <button type="button" class="outline" id="companyDetailsToggle" aria-expanded="true" aria-controls="companyDetails" hidden>Mais detalhes</button>
               </div>
               <div id="companyDetails" hidden>
-                <input type="search" id="companySearch" aria-label="Buscar no período">
-                <div id="companyContent" class="v62-scroll" aria-live="polite"></div>
+                <div id="companyContent" class="co-table" aria-live="polite"></div>
+                <p id="companyCounts" class="co-counts"></p>
               </div>
             </section>
-            <section id="companyPendingView" hidden>
-              <h2>Relatórios a classificar</h2>
-              <p>Escolha a empresa, adicione os períodos cobertos pelo relatório e confirme o vínculo.</p>
-              <div id="companyPending"></div>
+            <section id="companyPendingView" hidden aria-labelledby="companyPendingTitle">
+              <div class="co-period-head">
+                <h2 id="companyPendingTitle">Relatórios a classificar</h2>
+                <p class="co-sub">O NEXFIS não identificou a empresa destes relatórios. Escolha a empresa e os meses que cada um cobre e confirme o vínculo.</p>
+              </div>
+              <div id="companyPending" class="co-pending"></div>
             </section>
           </div>
         </div>
-        <p id="companyStatus" role="status"></p>
+        <p id="companyStatus" class="co-status" role="status"></p>
       </div>
     </section>
     <section class="page nexfis-history" id="historico">
-      <div class="history-shell">
-        <header class="history-heading">
-          <div><h1>Histórico de validações</h1><p>Consulte e gerencie as validações realizadas.</p></div>
-          <span class="history-total" id="v62HistoryTotal">0 registros</span>
-        </header>
-        <form class="history-filters" id="v62HistoryForm" role="search">
-          <h2>Filtros</h2>
-          <div class="history-filter-fields">
-            <input id="v62HistoryQuery" type="search" placeholder="Pesquisar relatório" aria-label="Pesquisar relatório" />
-            <div class="history-date-wrap">
-              <input id="v62HistoryDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" aria-label="Data da validação no formato dia mês ano" />
-              <input id="v62HistoryCalendar" type="date" aria-label="Escolher data no calendário" title="Escolher data no calendário" />
-            </div>
+      <div class="vh">
+        <div class="vh-heading">
+          <div><h1>Histórico de validações</h1><p>Reabra, compare e exporte as conferências já feitas.</p></div>
+          <span class="vh-total" id="v62HistoryTotal">0 registros</span>
+        </div>
+        <form class="vh-filters" id="v62HistoryForm" role="search">
+          <label class="vh-search"><span class="vh-search-icon"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg></span><input id="v62HistoryQuery" type="search" placeholder="Pesquisar pelo nome do relatório" aria-label="Pesquisar pelo nome do relatório" /></label>
+          <div class="vh-date">
+            <input id="v62HistoryDate" type="text" inputmode="numeric" maxlength="10" placeholder="Data: DD/MM/AAAA" aria-label="Data da validação no formato dia mês ano" />
+            <input id="v62HistoryCalendar" type="date" aria-label="Escolher data no calendário" title="Escolher data no calendário" />
           </div>
-          <div class="history-filter-actions"><button id="v62HistorySearch" type="submit">Pesquisar</button></div>
+          <button id="v62HistorySearch" class="primary" type="submit">Pesquisar</button>
         </form>
-        <div class="history-filter-actions">
-          <p id="historyCompareSelection" role="status">Selecione duas validações na lista para comparar.</p>
-          <button id="historyCompare" class="outline" type="button" disabled>Comparar validações</button>
-          <button id="historyCompareClear" class="outline" type="button" disabled>Limpar seleção</button>
+        <div class="vh-compare" id="historyCompareBar" data-active="false">
+          <p id="historyCompareSelection" role="status">Marque duas validações para compará-las.</p>
+          <div class="vh-compare-actions"><button id="historyCompareClear" class="outline" type="button" disabled>Limpar seleção</button><button id="historyCompare" class="primary" type="button" disabled>Comparar validações</button></div>
         </div>
-        <div class="history-list" role="region" aria-label="Validações encontradas">
-          <div class="history-list-header"><span>Relatório / Data</span><span>Ações</span></div>
-          <div id="historyBody" class="history-list-body" aria-live="polite"></div>
+        <div class="vh-list" role="region" aria-label="Validações encontradas">
+          <div id="historyBody" class="vh-list-body" aria-live="polite"></div>
         </div>
-        <div class="history-pagination">
+        <div class="vh-pagination">
           <span id="v62HistoryCount" aria-live="polite"></span>
-          <div class="history-page-buttons"><button id="v62HistoryPrev" class="outline" type="button">Anterior</button><button id="v62HistoryNext" class="outline" type="button">Próxima</button></div>
+          <div class="vh-page-buttons"><button id="v62HistoryPrev" class="outline" type="button">Anterior</button><button id="v62HistoryNext" class="outline" type="button">Próxima</button></div>
         </div>
       </div>
     </section>
@@ -795,25 +776,31 @@
       <label for="nexfisAuthUser">Usuário</label>
       <input id="nexfisAuthUser" name="usuario" autocomplete="username" maxlength="40" required />
       <label for="nexfisAuthPassword">Senha</label>
-      <input id="nexfisAuthPassword" name="senha" type="password" autocomplete="current-password" required />
+      <input id="nexfisAuthPassword" name="senha" type="password" autocomplete="current-password" inputmode="numeric" required />
+      <button type="button" class="nexfis-auth-keyboard" id="nexfisAuthKeyboard">Minha senha tem letras</button>
       <small data-setup-only hidden>Mínimo de 10 caracteres: letras e números, ou só números. Guarde esta senha: ela não pode ser recuperada sem outro administrador.</small>
       <p class="nexfis-profile-error" id="nexfisAuthError" role="alert" hidden></p>
       <button type="submit" class="primary" id="nexfisAuthSubmit" disabled>Entrar</button>
       <a class="nexfis-privacy-link" href="/privacidade.html" target="_blank" rel="noopener">Aviso de privacidade</a>
     </form>
   </div>
-  <script src="/auth.js?v=2"></script>
+  <script src="/auth.js?v=4"></script>
   <script src="/theme.js?v=20261121-icon-toggle"></script>
-  <script src="/settings.js?v=126-refresh" defer></script>
-  <script src="/bootstrap.js?v=126-empresas-recolhidas"></script>
-  <script src="/validation.js?v=127-lotes-grandes"></script>
+  <script src="/settings.js?v=128-versao" defer></script>
+  <script src="/bootstrap.js?v=131-painel"></script>
+  <script src="/validation.js?v=128-validacao"></script>
   <script src="/charts.js"></script>
-  <script src="/session.js?v=126-refresh"></script>
-  <script src="/reconciliation.js?v=126-composicao" defer></script>
+  <script src="/session.js?v=127-log"></script>
+  <script src="/nota.js?v=2" defer></script>
+  <script src="/celulares.js?v=1" defer></script>
+  <script src="/avisos.js?v=2" defer></script>
+  <script src="/app-ponte.js?v=1" defer></script>
+  <script src="/painel.js?v=1" defer></script>
+  <script src="/reconciliation.js?v=127-historico" defer></script>
   <script src="/details.js?v=126-verificacoes-fiscais"></script>
   <script src="/management.js"></script>
-  <script src="/advanced.js"></script>
-  <script src="/companies.js?v=126-empresas-recolhidas" defer></script>
+  <script src="/advanced.js?v=2-historico"></script>
+  <script src="/companies.js?v=127-empresas" defer></script>
   <script src="/audit-select.js"></script>
  <script src="/nexfis-menu.js?v=1.0.19-menu2" defer></script>
  <script src="/limpar-pwa-antiga.js" defer></script>

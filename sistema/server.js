@@ -17,7 +17,7 @@ const HOST = process.env.NEXFIS_HOST || '127.0.0.1';
 const app = express().disable('x-powered-by'),
     PORT = Number(process.env.PORT || 4100);
 const VERSION = require('./package.json').version;
-const BUILD = '1.1.0';
+const BUILD = '1.3.2';
 // O Multer recebe nomes multipart em Latin-1; navegadores enviam UTF-8.
 function decodeUploadFilename(name) {
     if (typeof name !== 'string' || !/[ÃÂâ]/.test(name)) return name;
@@ -60,11 +60,20 @@ function audit(action, req, detail = {}) {
     record.hash = crypto.createHash('sha256').update(JSON.stringify(record)).digest('hex');
     store.auditAppend(record);
 }
-// O serviço aceita somente HTTP no endereço local.
+// Rede de casa (opcional, NEXFIS_REDE_LOCAL=1): aceita também o IPv4 privado do computador.
+// Só endereços IP literais: nomes de domínio continuam recusados (proteção contra DNS rebinding).
+const LAN_ENABLED = process.env.NEXFIS_REDE_LOCAL === '1';
+function isPrivateIpHost(host) {
+    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):\d{1,5}$/.exec(host || '');
+    if (!m || m.slice(1).some(part => Number(part) > 255)) return false;
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+const isLocalHost = (host, port) => [`localhost:${port}`, `127.0.0.1:${port}`].includes(host);
+// O serviço aceita HTTP no endereço local e, se ligada, na rede de casa.
 app.use((req, res, next) => {
-    const port = req.socket.localPort;
-    const hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
-    if (!hosts.includes(req.headers.host?.toLowerCase()))
+    const host = req.headers.host?.toLowerCase();
+    if (!isLocalHost(host, req.socket.localPort) && !(LAN_ENABLED && isPrivateIpHost(host)))
         return res.status(403).json({ error: 'Endereço local não autorizado.' });
     const origin = req.headers.origin;
     if (
@@ -193,6 +202,32 @@ app.use(express.static(path.join(__dirname, 'public')));
 // AGPL-3.0, seção 13: quem usa o NEXFIS pela rede recebe o caminho para o código-fonte.
 const SOURCE_URL = process.env.NEXFIS_SOURCE_URL || 'https://github.com/viniciussolique39/NEXFIS';
 app.get('/codigo-fonte', (req, res) => res.redirect(302, SOURCE_URL));
+// App do celular: versão disponível e download do APK (gerados por gerar-apk.ps1 em
+// sistema/app-celular). O app é código aberto, então não exige login; só a rede de casa chega aqui.
+const APP_DIR = process.env.NEXFIS_APP_DIR || path.join(__dirname, 'app-celular');
+function appVersion() {
+    try {
+        const info = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'versao.json'), 'utf8'));
+        const size = fs.statSync(path.join(APP_DIR, 'NEXFIS-celular.apk')).size;
+        if (!Number.isSafeInteger(info.build) || !/^[0-9a-f]{64}$/.test(info.sha256)) return null;
+        return { versao: String(info.versao || ''), build: info.build, sha256: info.sha256, tamanho: size };
+    } catch {
+        return null;
+    }
+}
+app.get('/api/app/versao', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const info = appVersion();
+    if (!info) return res.status(404).json({ error: 'Nenhuma versão do app publicada.' });
+    res.json({ ...info, url: '/app/NEXFIS-celular.apk' });
+});
+app.get('/app/NEXFIS-celular.apk', (req, res) => {
+    if (!appVersion()) return res.status(404).json({ error: 'Nenhuma versão do app publicada.' });
+    res.set('Cache-Control', 'no-store');
+    res.type('application/vnd.android.package-archive').sendFile(path.join(APP_DIR, 'NEXFIS-celular.apk'), {
+        headers: { 'Content-Disposition': 'attachment; filename="NEXFIS-celular.apk"' },
+    });
+});
 app.get('/LICENSE.txt', (req, res) =>
     res.type('text/plain; charset=utf-8').sendFile(path.join(__dirname, 'LICENSE'))
 );
@@ -735,7 +770,8 @@ async function validateBatch(req, res) {
 require('./lib/audit-report')(app, { auth, audit, store });
 require('./lib/admin-routes')(app, { auth, admin, audit, DATA, store });
 require('./lib/extended-routes')(app, { auth, admin, canValidate, audit, store });
-// Integração móvel removida: distribuição exclusiva do Portal Web.
+require('./lib/devices')(app, { auth, audit, store });
+require('./lib/overview-details')(app, { auth, store, criticalLog });
 app.get('/api/system/info', auth, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
@@ -743,8 +779,41 @@ app.get('/api/system/info', auth, (req, res) => {
         port: serverInstance?.address()?.port || PORT,
         version: VERSION,
         build: BUILD,
+        app: appVersion()?.versao || null,
         uptimeSeconds: Math.floor(process.uptime()),
         database: 'NEXFIS.db',
+    });
+});
+// Consulta de uma nota pela chave de acesso (QR Code do cupom, código de barras do DANFE ou digitada).
+// Aceita a chave pura ou o conteúdo inteiro do QR Code e pega a primeira sequência de 44 dígitos.
+app.get('/api/notas/:chave', auth, (req, res) => {
+    const key = /\d{44}/.exec(String(req.params.chave || '').replace(/[\s.\-/]/g, ''))?.[0];
+    if (!key) return res.status(400).json({ error: 'Chave de acesso inválida: são 44 números.' });
+    const found = store.findByKey(key);
+    const latest = found[0]?.doc;
+    res.json({
+        chave: key,
+        nota: latest
+            ? {
+                  numero: latest.numero,
+                  serie: latest.serie,
+                  modelo: latest.modelo,
+                  emitente: latest.emitente,
+                  cnpj: latest.cnpj,
+                  emissao: latest.emissao,
+                  valor: latest.valor,
+                  situacao: latest.situacao,
+              }
+            : null,
+        validacoes: found.map(({ record, doc }) => ({
+            id: record.id,
+            data: record.data,
+            relatorio: record.relatorio || null,
+            conciliado: record.reportProcessed === true,
+            status: doc.status,
+            valorRelatorio: doc.valorRelatorio ?? null,
+            observacoes: (doc.observacoes || []).slice(0, 5),
+        })),
     });
 });
 app.get('/api/health', (req, res) => {

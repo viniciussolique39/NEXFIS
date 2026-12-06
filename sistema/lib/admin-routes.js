@@ -32,7 +32,11 @@ function restore(db, incoming) {
             const quote = name => '"' + name.replaceAll('"', '""') + '"';
             const triggers = current.filter(entry => entry.type === 'trigger');
             for (const trigger of triggers) db.exec('DROP TRIGGER main.' + quote(trigger.name));
-            for (const table of current.filter(entry => entry.type === 'table')) {
+            // Os celulares conectados não voltam do backup: um celular desconectado depois do
+            // backup continuaria desconectado (e os atuais seguem valendo).
+            for (const table of current.filter(
+                entry => entry.type === 'table' && entry.name !== 'dispositivos'
+            )) {
                 const name = quote(table.name);
                 db.exec('DELETE FROM main.' + name);
                 db.exec('INSERT INTO main.' + name + ' SELECT * FROM incoming.' + name);
@@ -101,7 +105,11 @@ module.exports = function registerAdminRoutes(app, context) {
     });
 
     const localRestore = (req, res, next) => {
-        if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress))
+        // Pela rede de casa os pedidos chegam por um redirecionamento do Windows e parecem locais:
+        // o endereço digitado também precisa ser o do próprio computador.
+        const host = String(req.headers.host || '').toLowerCase();
+        const typedLocal = /^(localhost|127\.0\.0\.1):\d+$/.test(host);
+        if (!typedLocal || !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress))
             return res.status(403).json({ error: 'Restaure o backup no computador do servidor.' });
         next();
     };
